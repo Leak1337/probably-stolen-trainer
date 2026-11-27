@@ -80,8 +80,8 @@ Copy `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` and `manifest.xml` t
 
 [Developer modding documentation](https://github.com/dragonpan2/probably-stolen-modding)
 
-## Namensnennung / Attribution
+## Lizenz und Namensnennung / License and attribution
 
-Wenn du Code von Leak1337 aus diesem Repository mit Erlaubnis weiterverwendest, nenne bitte [Leak1337](https://github.com/Leak1337) ([probably-stolen-trainer](https://github.com/Leak1337/probably-stolen-trainer)) in deiner Dokumentation.
+Der in diesem Repository von Leak1337 geschriebene Code steht unter der [Apache License 2.0](LICENSE). Wenn du den Code oder eine bearbeitete Fassung weitergibst, lege den Lizenztext bei und übernimm den zutreffenden Herkunftshinweis aus [NOTICE](NOTICE) gemäß Abschnitt 4. Für separat lizenziertes Material gelten dessen eigene Bedingungen.
 
-If you have permission to reuse code written by Leak1337 from this repository, please include this credit in your documentation: [Leak1337](https://github.com/Leak1337) ([probably-stolen-trainer](https://github.com/Leak1337/probably-stolen-trainer)).
+Code authored by Leak1337 in this repository is available under the [Apache License 2.0](LICENSE). When redistributing the code or a derivative, include a copy of the license and preserve the applicable origin notice from [NOTICE](NOTICE) as required by section 4. Separately licensed material remains subject to its own terms.
