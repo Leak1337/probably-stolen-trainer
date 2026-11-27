@@ -4,6 +4,17 @@
 
 **[Direktdownload / Direct download (ZIP)](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip)** · [Alle Versionen / All releases](https://github.com/Leak1337/probably-stolen-trainer/releases)
 
+<details>
+<summary>Downloadzahlen</summary>
+
+GitHub zählt Downloads je Release-Datei.
+
+~~~sh
+gh api --paginate repos/Leak1337/probably-stolen-trainer/releases --jq '.[] | .tag_name as $tag | .assets[] | [$tag, .name, .download_count] | @tsv'
+~~~
+
+</details>
+
 ## Deutsch
 
 Ein Live-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut gegen Version **100-Rev13**.
