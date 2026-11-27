@@ -79,3 +79,9 @@ dotnet build -c Release -p:GameDirectory='D:\Path\to\Probably Stolen'
 Copy `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` and `manifest.xml` to `Mods\probably_stolen_trainer`.
 
 [Developer modding documentation](https://github.com/dragonpan2/probably-stolen-modding)
+
+## Namensnennung / Attribution
+
+Wenn du Code von Leak1337 aus diesem Repository mit Erlaubnis weiterverwendest, nenne bitte [Leak1337](https://github.com/Leak1337) ([probably-stolen-trainer](https://github.com/Leak1337/probably-stolen-trainer)) in deiner Dokumentation.
+
+If you have permission to reuse code written by Leak1337 from this repository, please include this credit in your documentation: [Leak1337](https://github.com/Leak1337) ([probably-stolen-trainer](https://github.com/Leak1337/probably-stolen-trainer)).
