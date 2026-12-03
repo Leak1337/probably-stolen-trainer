@@ -181,19 +181,23 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void AppendTooltipDetails(RichTextBuilder builder, GameItem item)
         {
-            var details = new List<string>();
-            if (authenticity.Value)
-                AddAuthenticity(details, ReadAuthenticity(item));
-
-            if (quality.Value)
-                AddQuality(details, item);
-
+            List<string> details = BuildItemDetails(item, authenticity.Value, quality.Value);
             if (details.Count == 0)
                 return;
 
             builder.AddLine(Text("Trainer-Analyse", "Trainer inspection"), bold: true);
             foreach (string detail in details)
                 builder.AddLine(detail);
+        }
+
+        internal static List<string> BuildItemDetails(GameItem item, bool showAuthenticity, bool showQuality)
+        {
+            var details = new List<string>();
+            if (showAuthenticity)
+                AddAuthenticity(details, ReadAuthenticity(item));
+            if (showQuality)
+                AddQuality(details, item);
+            return details;
         }
 
         internal static ItemAuthenticity ReadAuthenticity(GameItem item)
@@ -206,7 +210,7 @@ namespace ProbablyStolenTrainer
             {
                 foreach (ItemFeature feature in item.itemFeatures)
                 {
-                    if (feature?.identifier == DurabilityHelper.DURABILITY_TAG && !feature.IsFeatureMatch())
+                    if (HasMisrepresentedDurability(feature))
                         durabilityMisrepresented = true;
 
                     string id = feature?.realCondition?.identifier;
@@ -244,6 +248,18 @@ namespace ProbablyStolenTrainer
             if (durabilityMisrepresented)
                 result |= ItemAuthenticity.MisrepresentedDurability;
             return result;
+        }
+
+        private static bool HasMisrepresentedDurability(ItemFeature feature)
+        {
+            if (feature?.identifier != DurabilityHelper.DURABILITY_TAG)
+                return false;
+
+            if (feature.useCondition &&
+                (feature.realCondition?.identifier == null || feature.fakeCondition?.identifier == null))
+                return false;
+
+            return !feature.IsFeatureMatch();
         }
 
         internal static void AddAuthenticity(List<string> details, ItemAuthenticity authenticity)
@@ -290,7 +306,7 @@ namespace ProbablyStolenTrainer
                 }
             }
 
-            if (PlayerStore.HasInstance && item.IsTag(AppraisalHelper.APPRAISAL_ITEM))
+            if (item.IsTag(AppraisalHelper.APPRAISAL_ITEM) && PlayerStore.HasInstance)
             {
                 int value = AppraisalHelper.GetCorrectBaseValue(item);
                 if (value > 0)
