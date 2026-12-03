@@ -27,6 +27,10 @@ namespace ProbablyStolenTrainer
         private string quantity = "1";
         private int page;
         private bool favoritesOnly;
+        private GameGridInventory stockInventory;
+        private string stockItemId;
+        private long stockCount;
+        private float refreshStockAfter;
 
         internal static void ConfigureFavorites(ModConfig config)
         {
@@ -45,6 +49,8 @@ namespace ProbablyStolenTrainer
             quantity = "1";
             page = 0;
             favoritesOnly = false;
+            stockInventory = null;
+            stockItemId = null;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -177,11 +183,23 @@ namespace ProbablyStolenTrainer
 
             bool valid = TryGetSpawnQuantity(quantity, out int requested);
             GameGridInventory inventory = GetShopInventory();
+            if (inventory != null)
+            {
+                UpdateStockCount(inventory, selectedItem.Id);
+                GUILayout.Space(SectionGap);
+                GUILayout.Label(Text($"Im Ladenbestand · {Number(stockCount)}", $"In shop stock · {Number(stockCount)}"));
+            }
+
             GUILayout.Space(SectionGap);
             string addLabel = valid ? Text($"{Number(requested)} ins Inventar", $"Add {Number(requested)} to inventory")
                 : Text("Ins Inventar", "Add to inventory");
             if (EnabledButton(addLabel, valid && inventory != null, theme.Primary, GUILayout.Height(38)))
                 SpawnItem(inventory, selectedItem, requested);
+
+            string topUpLabel = valid ? Text($"Auf {Number(requested)} auffüllen", $"Top up to {Number(requested)}")
+                : Text("Bestand auffüllen", "Top up stock");
+            if (EnabledButton(topUpLabel, valid && inventory != null && stockCount < requested))
+                TopUpStock(inventory, selectedItem, requested);
 
             string availability = inventory == null ? Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable.")
                 : !valid ? Text("Gib eine ganze Zahl von 1 bis 50 ein.", "Enter a whole number from 1 to 50.") : "";
@@ -245,6 +263,50 @@ namespace ProbablyStolenTrainer
             return emporium != null ? emporium.invElement : null;
         }
 
+        private void UpdateStockCount(GameGridInventory inventory, string id)
+        {
+            float now = Time.realtimeSinceStartup;
+            if (stockInventory == inventory && stockItemId == id &&
+                (Event.current.type != EventType.Layout || now < refreshStockAfter))
+                return;
+
+            stockCount = ReadStockCount(inventory, id);
+            stockInventory = inventory;
+            stockItemId = id;
+            refreshStockAfter = now + 0.5f;
+        }
+
+        private static long ReadStockCount(GameGridInventory inventory, string id) =>
+            CountStock(GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned), id);
+
+        private static long CountStock(IEnumerable<GameItem> stock, string id)
+        {
+            long total = 0;
+            var counted = new HashSet<GameItem>();
+            foreach (GameItem item in stock)
+            {
+                if (item != null && item.identifier == id && item.unitCount > 0 && counted.Add(item))
+                    total += item.unitCount;
+            }
+            return total;
+        }
+
+        private static int MissingStock(int target, long current) => (int)Math.Max(0, target - current);
+
+        private void TopUpStock(GameGridInventory inventory, ItemCatalogEntry selection, int target)
+        {
+            // Recheck the live inventory before placing items. The displayed count is cached.
+            int needed = MissingStock(target, ReadStockCount(inventory, selection.Id));
+            if (needed == 0)
+            {
+                stockItemId = null;
+                message = Text("Der gewünschte Bestand ist bereits erreicht.", "The shop already has the target quantity.");
+                return;
+            }
+
+            SpawnItem(inventory, selection, needed);
+        }
+
         private void SpawnItem(GameGridInventory inventory, ItemCatalogEntry selection, int requested)
         {
             string id = selection.Id;
@@ -285,6 +347,10 @@ namespace ProbablyStolenTrainer
                 message = Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Details im Spielprotokoll.",
                     $"Added {Number(added)}/{Number(requested)} × {selection.Name}. See the game log for details.");
                 return;
+            }
+            finally
+            {
+                stockItemId = null;
             }
 
             message = added == requested

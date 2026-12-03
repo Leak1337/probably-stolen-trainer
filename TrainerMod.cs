@@ -480,13 +480,13 @@ namespace ProbablyStolenTrainer
             GUILayout.EndHorizontal();
 
             GUILayout.Space(SectionGap);
-            bool advanced = GUILayout.Toggle(control.ShowAdjustments, Text("Betrag addieren oder abziehen", "Add or subtract an amount"));
-            if (advanced != control.ShowAdjustments)
+            bool advanced = GUILayout.Toggle(control.ShowBalanceOptions, Text("Weitere Guthabenoptionen", "More balance options"));
+            if (advanced != control.ShowBalanceOptions)
             {
-                control.ShowAdjustments = advanced;
+                control.ShowBalanceOptions = advanced;
                 GUIUtility.ExitGUI();
             }
-            if (control.ShowAdjustments)
+            if (control.ShowBalanceOptions)
             {
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Text("Addieren", "Add")))
@@ -494,6 +494,8 @@ namespace ProbablyStolenTrainer
                 if (GUILayout.Button(Text("Abziehen", "Subtract")))
                     ChangeBalance(name, ref balance, control, BalanceChange.Subtract);
                 GUILayout.EndHorizontal();
+                if (GUILayout.Button(Text("Betrag als Minimum verwenden", "Use amount as minimum")))
+                    SetBalanceMinimum(name, ref balance, control);
             }
 
             if (control.Minimum is int minimum)
@@ -506,6 +508,18 @@ namespace ProbablyStolenTrainer
                 control.Minimum = balance;
             }
             GUILayout.EndVertical();
+        }
+
+        private void SetBalanceMinimum(string name, ref int balance, BalanceControl control)
+        {
+            if (!BalanceControl.TryParse(control.Input, out int minimum))
+            {
+                message = Text("Ganze Zahl von 0 bis 2.147.483.647 eingeben.", "Enter an integer from 0 to 2,147,483,647.");
+                return;
+            }
+
+            control.SetMinimum(ref balance, minimum);
+            message = Text($"Mindeststand für {name} auf {Number(minimum)} gesetzt.", $"{name} minimum set to {Number(minimum)}.");
         }
 
         private void AddBalance(string name, ref int balance, BalanceControl control, int amount)
@@ -578,7 +592,7 @@ namespace ProbablyStolenTrainer
 
         internal static string Text(string de, string en) => IsGerman ? de : en;
 
-        internal static string Number(int value) => value.ToString("N0", IsGerman ? German : English);
+        internal static string Number(long value) => value.ToString("N0", IsGerman ? German : English);
 
         private static string DecimalNumber(double value) => value.ToString("0.##", IsGerman ? German : English);
 
@@ -591,14 +605,14 @@ namespace ProbablyStolenTrainer
         private readonly List<long> changes = new List<long>(UndoLimit);
         internal string Input = "";
         internal int? Minimum;
-        internal bool ShowAdjustments;
+        internal bool ShowBalanceOptions;
         internal bool HasUndo => changes.Count > 0;
 
         internal void Reset()
         {
             Input = "";
             Minimum = null;
-            ShowAdjustments = false;
+            ShowBalanceOptions = false;
             changes.Clear();
         }
 
@@ -631,6 +645,12 @@ namespace ProbablyStolenTrainer
         }
 
         internal int ApplyMinimum(int balance) => Math.Max(balance, Minimum ?? balance);
+
+        internal void SetMinimum(ref int balance, int minimum)
+        {
+            Minimum = minimum;
+            ApplyManualChange(ref balance, ApplyMinimum(balance));
+        }
 
         internal static int Increase(int balance, int amount) => (int)Math.Min(int.MaxValue, (long)balance + amount);
 

@@ -14,9 +14,11 @@ namespace ProbablyStolenTrainer
             new ToolEntry(PanelTab.Balances, "Change credits or Wild Favor", "Credits oder Wild Favor ändern"),
             new ToolEntry(PanelTab.Balances, "Add or subtract an amount", "Betrag addieren oder abziehen", ToolOptions.BalanceAdjustments),
             new ToolEntry(PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
+            new ToolEntry(PanelTab.Balances, "Set a custom minimum balance", "Eigenen Mindeststand für Guthaben setzen", ToolOptions.BalanceAdjustments),
             new ToolEntry(PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
             new ToolEntry(PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
             new ToolEntry(PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
+            new ToolEntry(PanelTab.Items, "Check and top up shop stock", "Ladenbestand prüfen und auffüllen"),
             new ToolEntry(PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
             new ToolEntry(PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
             new ToolEntry(PanelTab.Shop, "Change or undo faction reputation", "Fraktionsruf ändern oder rückgängig machen"),
@@ -112,8 +114,8 @@ namespace ProbablyStolenTrainer
             switch (tool.Options)
             {
                 case ToolOptions.BalanceAdjustments:
-                    credits.ShowAdjustments = true;
-                    favor.ShowAdjustments = true;
+                    credits.ShowBalanceOptions = true;
+                    favor.ShowBalanceOptions = true;
                     break;
                 case ToolOptions.TradeWarnings:
                     Inspection.ShowTradeOptions = true;
