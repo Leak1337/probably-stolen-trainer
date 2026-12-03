@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -317,16 +318,17 @@ namespace ProbablyStolenTrainer
 
     internal sealed class BalanceControl
     {
-        private long lastChange;
+        private const int UndoLimit = 10;
+        private readonly List<long> changes = new List<long>(UndoLimit);
         internal string Input = "";
         internal int? Minimum;
-        internal bool HasUndo => lastChange != 0;
+        internal bool HasUndo => changes.Count > 0;
 
         internal void Reset()
         {
             Input = "";
             Minimum = null;
-            lastChange = 0;
+            changes.Clear();
         }
 
         internal void ApplyManualChange(ref int balance, int newBalance)
@@ -334,7 +336,9 @@ namespace ProbablyStolenTrainer
             if (newBalance == balance)
                 return;
 
-            lastChange = (long)newBalance - balance;
+            if (changes.Count == UndoLimit)
+                changes.RemoveAt(0);
+            changes.Add((long)newBalance - balance);
             balance = newBalance;
         }
 
@@ -343,14 +347,15 @@ namespace ProbablyStolenTrainer
             if (!HasUndo)
                 return BalanceUndoResult.Unavailable;
 
-            long previous = balance - lastChange;
+            int lastIndex = changes.Count - 1;
+            long previous = balance - changes[lastIndex];
             if (previous < int.MinValue || previous > int.MaxValue)
                 return BalanceUndoResult.Limit;
             if (Minimum is int minimum && previous < minimum)
                 return BalanceUndoResult.Minimum;
 
             balance = (int)previous;
-            lastChange = 0;
+            changes.RemoveAt(lastIndex);
             return BalanceUndoResult.Applied;
         }
 
