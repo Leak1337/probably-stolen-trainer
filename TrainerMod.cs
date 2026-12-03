@@ -11,7 +11,9 @@ namespace ProbablyStolenTrainer
 
         public void Init(ModManifest manifest)
         {
-            inspection = new InspectionOptions(ModHelper.GetConfig(manifest.ID));
+            ModConfig config = ModHelper.GetConfig(manifest.ID);
+            TrainerPanel.ConfigureLanguage(config);
+            inspection = new InspectionOptions(config);
         }
 
         public void OnEnable()
@@ -59,7 +61,7 @@ namespace ProbablyStolenTrainer
         private static readonly Color PanelBackground = new Color32(24, 30, 39, 255);
         private static readonly Color PanelHeader = new Color32(37, 48, 62, 255);
 
-        private static bool? german;
+        private static ConfigEntry<bool> german;
         private readonly BalanceControl credits = new BalanceControl();
         private readonly BalanceControl favor = new BalanceControl();
         private bool visible;
@@ -70,7 +72,11 @@ namespace ProbablyStolenTrainer
 
         internal InspectionOptions Inspection { get; set; }
 
-        private void Awake() => german ??= Application.systemLanguage == SystemLanguage.German;
+        internal static void ConfigureLanguage(ModConfig config)
+        {
+            german = config.Define("german_menu", SystemUsesGerman, "Trainer",
+                () => Text("Deutsche Menüsprache", "German menu language"));
+        }
 
         internal void ResetSession()
         {
@@ -134,7 +140,7 @@ namespace ProbablyStolenTrainer
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Text("EN", "DE"), GUILayout.Width(50)))
             {
-                german = german != true;
+                german.Set(!IsGerman);
                 message = "";
             }
             GUILayout.EndHorizontal();
@@ -305,7 +311,8 @@ namespace ProbablyStolenTrainer
 
         private static string DecimalNumber(double value) => value.ToString("0.##", IsGerman ? German : English);
 
-        private static bool IsGerman => german ?? (Application.systemLanguage == SystemLanguage.German);
+        private static bool IsGerman => german?.Value ?? SystemUsesGerman;
+        private static bool SystemUsesGerman => Application.systemLanguage == SystemLanguage.German;
     }
 
     internal sealed class BalanceControl

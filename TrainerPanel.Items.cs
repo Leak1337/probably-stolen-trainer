@@ -103,7 +103,7 @@ namespace ProbablyStolenTrainer
         private void FilterItems()
         {
             string query = search.Trim();
-            matches = catalog.Where(entry => entry.Matches(query)).ToList();
+            matches = ItemCatalogEntry.Search(catalog, query);
             selectedItem = null;
             page = 0;
             message = "";
@@ -168,6 +168,9 @@ namespace ProbablyStolenTrainer
 
     internal sealed class ItemCatalogEntry
     {
+        private static readonly CompareInfo NameComparison = CultureInfo.InvariantCulture.CompareInfo;
+        private const CompareOptions NameOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+
         internal ItemCatalogEntry(string id, string localizedName)
         {
             Id = id;
@@ -177,8 +180,32 @@ namespace ProbablyStolenTrainer
         internal string Id { get; }
         internal string Name { get; }
 
-        internal bool Matches(string query) =>
-            Id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
-            CultureInfo.InvariantCulture.CompareInfo.IndexOf(Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+        internal static List<ItemCatalogEntry> Search(List<ItemCatalogEntry> catalog, string query)
+        {
+            if (query.Length == 0)
+                return catalog;
+
+            string[] terms = query.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            return catalog
+                .Where(entry => terms.All(entry.Matches))
+                .OrderBy(entry => entry.SearchRank(query))
+                .ToList();
+        }
+
+        private bool Matches(string term) =>
+            Id.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+            NameComparison.IndexOf(Name, term, NameOptions) >= 0;
+
+        private int SearchRank(string query)
+        {
+            if (string.Equals(Id, query, StringComparison.OrdinalIgnoreCase))
+                return 0;
+            if (NameComparison.Compare(Name, query, NameOptions) == 0)
+                return 1;
+            if (Id.StartsWith(query, StringComparison.OrdinalIgnoreCase) ||
+                NameComparison.IsPrefix(Name, query, NameOptions))
+                return 2;
+            return 3;
+        }
     }
 }

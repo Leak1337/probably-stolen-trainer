@@ -12,7 +12,7 @@ Ein Live-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut gegen
 
 1. Entpacke das ZIP aus dem Direktdownload in den Ordner `Mods` neben `Probably Stolen.exe`. Die Datei `manifest.xml` liegt danach in `Mods\probably_stolen_trainer`.
 2. Aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
-3. Lade einen Spielstand oder starte ein neues Spiel. Drücke **F7**, um das Menü zu öffnen oder zu schließen. Mit **DE / EN** wechselst du die Menüsprache. Beim ersten Öffnen richtet sie sich nach der Systemsprache.
+3. Lade einen Spielstand oder starte ein neues Spiel. Drücke **F7**, um das Menü zu öffnen oder zu schließen. Mit **DE / EN** wechselst du die Menüsprache. Der Trainer speichert die Auswahl in seiner Mod-Konfiguration. Standardmäßig nutzt er bei deutscher Systemsprache Deutsch, sonst Englisch.
 
 ### Funktionen
 
@@ -20,7 +20,7 @@ Ein Live-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut gegen
 - **Guthaben setzen.** Gib eine ganze Zahl von 0 bis 2.147.483.647 ohne Tausendertrennzeichen ein und klicke **Setzen**.
 - **Guthabenänderung rückgängig machen.** Der jeweilige Knopf neben **Setzen** kehrt die letzte manuelle Trainer-Änderung für Credits oder Wild Favor um. Spätere Einnahmen und Ausgaben bleiben erhalten. Der Rückgängig-Eintrag wird pro Währung geführt und beim Laden eines Spielstands oder Starten eines neuen Spiels zurückgesetzt.
 - **Mindeststand halten.** Aktiviere die Option bei der gewünschten Währung. Fällt das Guthaben unter den Stand bei Aktivierung, füllt der Trainer es bis zu diesem Wert auf. Der Mindeststand bleibt bei geschlossenem Trainer-Menü aktiv und wird beim Laden eines Spielstands oder Starten eines neuen Spiels zurückgesetzt. Schalte ihn aus, bevor du einen niedrigeren Wert setzt.
-- **Gegenstände hinzufügen.** Öffne den Reiter **Gegenstände**, suche nach Name oder ID, wähle einen Treffer und gib eine Menge von 1 bis 50 ein. **Ins Inventar** fügt so viele Einheiten hinzu, wie im Ladeninventar Platz haben. Die Liste verwendet die Spielsprache, sofern ein lokalisierter Name verfügbar ist.
+- **Gegenstände hinzufügen.** Öffne den Reiter **Gegenstände** und suche nach Name oder ID. Bei mehreren Suchwörtern muss jedes Wort im Namen oder in der ID vorkommen. Exakte Treffer stehen zuerst. Wähle einen Treffer und gib eine Menge von 1 bis 50 ein. **Ins Inventar** fügt so viele Einheiten hinzu, wie im Ladeninventar Platz haben. Die Liste verwendet die Spielsprache, sofern ein lokalisierter Name verfügbar ist.
 - **Personen und Ware analysieren.** Unter **F7 → Analyse** schaltest du jede Anzeige einzeln ein. Die Kundenanzeige oben rechts zeigt Fahndungsstatus und Augmentierung samt Stufe. Fahre mit der Maus über Ware, um unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit zu erkennen. Je nach Ware zeigt der Tooltip die tatsächliche Reinheit, Frische, Qualität, Haltbarkeit oder den Gutachterwert. Das Spiel speichert die gewählten Anzeigeoptionen in der Mod-Konfiguration.
 - **Handelswarnung.** Bei regulären Einzelkäufen, Einzelverkäufen und Sammelverkäufen nennt ein zusätzlicher Dialog riskante Ware, die Stückzahl und die Gründe. Er prüft auch den Inhalt von Behältern im Angebot. Wähle **Abbrechen** oder **Trotzdem handeln**. Haben sich Ware, Menge oder Preis geändert, bestätige das aktuelle Angebot erneut. Die Warnung ist standardmäßig aktiv und lässt sich unter **F7 → Analyse** abschalten.
 - **Fraktionsruf bearbeiten.** Unter **F7 → Laden** wählst du eine Fraktion und änderst ihren Ruf um 10 Punkte oder setzt einen Wert zwischen −200 und +200. Das Spiel aktualisiert die Rufvorteile über seine eigene Rufberechnung.
@@ -50,7 +50,7 @@ A live mod for **Probably Stolen – Cyberpunk Shopkeeper Sim**, built against v
 
 1. Extract the direct-download ZIP into the `Mods` folder next to `Probably Stolen.exe`. The `manifest.xml` file should then be in `Mods\probably_stolen_trainer`.
 2. Enable **Probably Stolen Trainer** under **Mods** in the main menu and restart the game.
-3. Load a save or start a new game. Press **F7** to open or close the menu. Use **DE / EN** to switch languages. The menu defaults to your system language when first opened, with English as the fallback.
+3. Load a save or start a new game. Press **F7** to open or close the menu. Use **DE / EN** to switch languages. The trainer saves your choice in its mod configuration. It defaults to German on German systems and English everywhere else.
 
 ### Features
 
@@ -58,7 +58,7 @@ A live mod for **Probably Stolen – Cyberpunk Shopkeeper Sim**, built against v
 - **Set a balance.** Enter a whole number from 0 to 2,147,483,647 without thousands separators and click **Set**.
 - **Undo a balance change.** The button next to **Set** reverses your latest manual trainer change to credits or Wild Favor. Later earnings and spending are preserved. Each currency tracks its own undo, which resets when you load a save or start a new game.
 - **Keep a minimum balance.** Turn on the option for either currency. Whenever the balance drops below the amount it had when enabled, the trainer tops it up to that amount. The minimum stays active while the trainer menu is closed and resets when you load a save or start a new game. Turn it off before setting a lower balance.
-- **Add items.** Open the **Items** tab, search by name or ID, select a result, and enter a quantity from 1 to 50. **Add to inventory** adds as many units as will fit in the shop inventory. The list uses the game's language where localized names are available.
+- **Add items.** Open the **Items** tab and search by name or ID. For searches with several words, each word must appear in either the name or the ID. Exact matches appear first. Select a result and enter a quantity from 1 to 50. **Add to inventory** adds as many units as will fit in the shop inventory. The list uses the game's language where localized names are available.
 - **Inspect people and goods.** Open **F7 → Inspection** to enable each display separately. The customer panel in the top right shows wanted status and augmentation tier. Hover over an item to reveal supported counterfeits, replicas, stolen goods, contraband, and misrepresented durability. Depending on the item, the tooltip shows true purity, freshness, quality, durability, or appraisal value. The game saves the display options in the mod configuration.
 - **Trade warning.** For regular single purchases, single sales, and bulk sales, an extra confirmation lists risky goods, their quantities, and the reasons. It also checks the contents of containers in the deal. Choose **Cancel** or **Trade anyway**. If the items, quantity, or price changed, confirm the current offer again. This warning is on by default and can be disabled under **F7 → Inspection**.
 - **Edit faction reputation.** In **F7 → Shop**, select a faction and adjust its reputation by 10 points or set a value from −200 to +200. The game updates reputation perks through its own reputation logic.
