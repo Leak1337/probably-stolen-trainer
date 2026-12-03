@@ -40,6 +40,8 @@ dotnet build -c Release -p:GameDirectory='D:\Pfad\zu\Probably Stolen'
 
 Kopiere `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` und `manifest.xml` in `Mods\probably_stolen_trainer`.
 
+Prüfe nach einem Spielupdate den Build gegen den Ordner der neuen Spielversion mit `--no-incremental -warnaserror`. Fehlende Spiel-DLLs werden vor dem Kompilieren gemeldet. Die Handelswarnung überspringt Hooks mit abweichender Methodensignatur und schreibt einen Hinweis ins Spielprotokoll. Trage eine neue Spielversion erst nach der Kompatibilitätsprüfung in `manifest.xml` ein.
+
 [Modding-Dokumentation der Entwickler](https://github.com/dragonpan2/probably-stolen-modding)
 
 ## English
@@ -77,6 +79,8 @@ dotnet build -c Release -p:GameDirectory='D:\Path\to\Probably Stolen'
 ```
 
 Copy `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` and `manifest.xml` to `Mods\probably_stolen_trainer`.
+
+After a game update, build against the new game's installation folder with `--no-incremental -warnaserror`. The build reports missing game DLLs before compilation. Trade warnings skip hooks whose method signatures have changed and write a message to the game log. Add the new game version to `manifest.xml` after verifying compatibility.
 
 [Developer modding documentation](https://github.com/dragonpan2/probably-stolen-modding)
 

@@ -11,6 +11,7 @@ namespace ProbablyStolenTrainer
     {
         private const int PageSize = 4;
         private static object pending;
+        private static bool active;
         private static bool resuming;
 
         internal static ConfigEntry<bool> Option { get; private set; }
@@ -23,15 +24,31 @@ namespace ProbablyStolenTrainer
 
         internal static void Reset() => pending = null;
 
+        internal static void Start() => active = true;
+
         internal static void Stop()
         {
+            active = false;
             Reset();
-            Option = null;
         }
 
-        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.OnOfferAcceptClick))]
+        private static bool CanPatch(string methodName, Type[] parameters)
+        {
+            var method = AccessTools.DeclaredMethod(typeof(NegociationUIManager), methodName, parameters);
+            if (method != null && !method.IsStatic && method.ReturnType == typeof(void))
+                return true;
+
+            UnityEngine.Debug.LogWarning($"Probably Stolen Trainer: trade warning hook {methodName} has an unsupported signature.");
+            return false;
+        }
+
+        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.OnOfferAcceptClick), new Type[] { })]
         private static class SingleOfferPatch
         {
+            [HarmonyPrepare]
+            private static bool Prepare() =>
+                CanPatch(nameof(NegociationUIManager.OnOfferAcceptClick), Type.EmptyTypes);
+
             private static bool Prefix(NegociationUIManager __instance)
             {
                 if (!TryGetTradeStore(out PlayerStore store) || !TryGetSingleOffer(store, out GameItem item, out bool buying))
@@ -44,9 +61,13 @@ namespace ProbablyStolenTrainer
             }
         }
 
-        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.SellMultiple))]
+        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.SellMultiple), typeof(List<GameItem>), typeof(bool))]
         private static class BulkSalePatch
         {
+            [HarmonyPrepare]
+            private static bool Prepare() =>
+                CanPatch(nameof(NegociationUIManager.SellMultiple), new[] { typeof(List<GameItem>), typeof(bool) });
+
             private static bool Prefix(NegociationUIManager __instance, List<GameItem> __0, bool __1)
             {
                 if (!TryGetTradeStore(out PlayerStore store) || __0 == null || __0.Count == 0)
@@ -59,7 +80,7 @@ namespace ProbablyStolenTrainer
         private static bool TryGetTradeStore(out PlayerStore store)
         {
             store = null;
-            if (resuming || Option?.Value != true || !PlayerStore.HasInstance || NegociationUIManager.IsTradeLocked())
+            if (!active || resuming || Option?.Value != true || !PlayerStore.HasInstance || NegociationUIManager.IsTradeLocked())
                 return false;
 
             store = PlayerStore.Instance;
@@ -157,11 +178,15 @@ namespace ProbablyStolenTrainer
                 entries.Add($"{offset + 1}–{end} / {warnings.Length}");
 
             // Der native Dialog schließt nach dem Callback / The native dialog closes after its callback.
-            Action onConfirm = hasMore
-                ? () => ModHelper.StartCoroutine(Option.Config.ModId, ShowNextPage(dialog, token, warnings, buying, end, confirm))
-                : confirm;
+            Action onConfirm = hasMore ? NextPage : confirm;
             dialog.OpenPanel(string.Join("\n", entries), hasMore ? Text("Weiter", "Next") : Text("Trotzdem handeln", "Trade anyway"),
                 Text("Abbrechen", "Cancel"), onConfirm, () => { if (pending == token) Reset(); });
+
+            void NextPage()
+            {
+                if (pending == token)
+                    ModHelper.StartCoroutine(Option.Config.ModId, ShowNextPage(dialog, token, warnings, buying, end, confirm));
+            }
         }
 
         private static IEnumerator ShowNextPage(GenericConfirmationUIManager dialog, object token, TradeLine[] warnings,

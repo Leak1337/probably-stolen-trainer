@@ -9,32 +9,48 @@ namespace ProbablyStolenTrainer
     {
         private TrainerPanel panel;
         private InspectionOptions inspection;
+        private bool enabled;
 
         public void Init(ModManifest manifest)
         {
             ModConfig config = ModHelper.GetConfig(manifest.ID);
             TrainerPanel.ConfigureLanguage(config);
             inspection = new InspectionOptions(config);
+            TradeWarnings.Initialize(config);
         }
 
         public void OnEnable()
         {
+            if (enabled)
+                return;
+
+            enabled = true;
             ModHook.OnGameLoadedNormal += CreatePanel;
             ModHook.OnNewGameStarted += OnNewGame;
             ModHook.OnCreateTooltipLate += inspection.AppendItemDetails;
+            TradeWarnings.Start();
+
+            if (PlayerStore.HasInstance)
+                CreatePanel();
         }
 
         public void OnDisable()
         {
+            if (!enabled)
+                return;
+
+            enabled = false;
             ModHook.OnGameLoadedNormal -= CreatePanel;
             ModHook.OnNewGameStarted -= OnNewGame;
             ModHook.OnCreateTooltipLate -= inspection.AppendItemDetails;
             TradeWarnings.Stop();
 
-            if (panel != null)
+            TrainerPanel previousPanel = panel;
+            panel = null;
+            if (previousPanel != null)
             {
-                panel.gameObject.SetActive(false);
-                UnityEngine.Object.Destroy(panel.gameObject);
+                previousPanel.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(previousPanel.gameObject);
             }
         }
 
@@ -42,6 +58,9 @@ namespace ProbablyStolenTrainer
 
         private void CreatePanel()
         {
+            if (!enabled)
+                return;
+
             if (panel == null)
             {
                 // Gehört zur Spielszene / Owned by the gameplay scene.

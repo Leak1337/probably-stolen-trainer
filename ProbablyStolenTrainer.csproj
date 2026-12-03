@@ -13,7 +13,12 @@
     </Reference>
   </ItemGroup>
   <Target Name="CheckGameDirectory" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(GameDirectory)' == '' Or !Exists('$(ManagedDirectory)\Assembly-CSharp.dll')"
+    <Error Condition="'$(GameDirectory)' == '' Or !Exists('$(ManagedDirectory)')"
            Text="Gib mit -p:GameDirectory=... den Spielordner an. / Set the game folder with -p:GameDirectory=..." />
+    <ItemGroup>
+      <MissingGameAssembly Include="@(GameAssembly)" Condition="!Exists('$(ManagedDirectory)\%(GameAssembly.Identity).dll')" />
+    </ItemGroup>
+    <Error Condition="'@(MissingGameAssembly)' != ''"
+           Text="Fehlende Spiel-DLLs / Missing game DLLs in '$(ManagedDirectory)': @(MissingGameAssembly->'%(Identity).dll', ', ')." />
   </Target>
 </Project>

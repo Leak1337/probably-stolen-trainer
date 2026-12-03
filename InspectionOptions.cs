@@ -18,7 +18,6 @@ namespace ProbablyStolenTrainer
             augmentedCustomers = Define(config, "show_augmented_customers", "Augmentierte Kunden erkennen", "Identify augmented customers");
             authenticity = Define(config, "show_authenticity", "Fälschungen, Diebesgut und Schmuggelware erkennen", "Identify fakes, stolen goods, and contraband");
             quality = Define(config, "show_quality", "Wahre Qualität und Gutachterwert anzeigen", "Show true quality and appraisal value");
-            TradeWarnings.Initialize(config);
         }
 
         private static ConfigEntry<bool> Define(ModConfig config, string key, string de, string en) =>
