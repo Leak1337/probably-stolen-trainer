@@ -76,14 +76,25 @@ namespace ProbablyStolenTrainer
 
     public sealed partial class TrainerPanel : MonoBehaviour
     {
-        private const float WindowWidth = 460;
-        private const float WindowHeight = 425;
+        private const float WindowWidth = 560;
+        private const float WindowHeight = 460;
+        private const float HeaderHeight = 46;
+        private const float PanelPadding = 12;
+        private const float TabHeight = 29;
+        private const float TabGap = 5;
+        private const int TabCount = 5;
         private static readonly Rect DefaultWindow = new Rect(24, 40, WindowWidth, WindowHeight);
         private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
         private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
-        private static readonly Color PanelBorder = new Color32(68, 86, 105, 255);
-        private static readonly Color PanelBackground = new Color32(24, 30, 39, 255);
-        private static readonly Color PanelHeader = new Color32(37, 48, 62, 255);
+        private static readonly Color PanelBorder = new Color32(63, 83, 106, 255);
+        private static readonly Color PanelBackground = new Color32(18, 26, 37, 255);
+        private static readonly Color PanelHeader = new Color32(30, 43, 59, 255);
+        private static readonly Color ControlBackground = new Color32(35, 50, 67, 255);
+        private static readonly Color ControlHover = new Color32(50, 69, 89, 255);
+        private static readonly Color SelectedBackground = new Color32(37, 74, 81, 255);
+        private static readonly Color Accent = new Color32(140, 233, 207, 255);
+        private static readonly string[] EnglishTabs = { "Balances", "Items", "Inspection", "Shop", "Maintenance" };
+        private static readonly string[] GermanTabs = { "Guthaben", "Gegenstände", "Analyse", "Laden", "Wartung" };
 
         private static ConfigEntry<bool> german;
         private readonly BalanceControl credits = new BalanceControl();
@@ -95,6 +106,9 @@ namespace ProbablyStolenTrainer
         private Rect window = DefaultWindow;
         private Vector2 scrollPosition;
         private GUIStyle titleStyle;
+        private GUIStyle controlStyle;
+        private GUIStyle feedbackStyle;
+        private GUIStyle balanceStyle;
 
         private enum PanelTab
         {
@@ -179,7 +193,7 @@ namespace ProbablyStolenTrainer
                     int screenWidth = Screen.width;
                     int screenHeight = Screen.height;
                     window = FitWindow(window, screenWidth, screenHeight);
-                    window = GUI.Window(GetInstanceID(), window, DrawPanel, GUIContent.none);
+                    window = GUI.Window(GetInstanceID(), window, DrawPanel, GUIContent.none, GUIStyle.none);
                     window = FitWindow(window, screenWidth, screenHeight);
                 }
             }
@@ -201,45 +215,131 @@ namespace ProbablyStolenTrainer
 
         private void DrawPanel(int id)
         {
-            DrawPanelBackground();
+            Color previousColor = GUI.color;
+            Color previousContent = GUI.contentColor;
+            Color previousBackground = GUI.backgroundColor;
+            try
+            {
+                GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
+                PreparePanelStyles();
+                DrawHeader();
+                DrawTabs();
 
-            GUILayout.BeginArea(new Rect(8, 28, Math.Max(1, window.width - 16), Math.Max(1, window.height - 36)));
-            scrollPosition = GUILayout.BeginScrollView(scrollPosition);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Text("Sprache", "Language"));
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button(Text("EN", "DE"), GUILayout.Width(50)))
+                GUILayout.BeginArea(GetContentBounds(window.width, window.height));
+                scrollPosition = GUILayout.BeginScrollView(scrollPosition);
+                DrawSelectedTab();
+                GUILayout.Space(8);
+                GUILayout.Label(message, feedbackStyle);
+                GUILayout.EndScrollView();
+                GUILayout.EndArea();
+
+                // Leave the header buttons outside the drag region.
+                GUI.DragWindow(new Rect(0, 0, Math.Max(0, window.width - 140), HeaderHeight));
+            }
+            finally
+            {
+                GUI.color = previousColor;
+                GUI.contentColor = previousContent;
+                GUI.backgroundColor = previousBackground;
+            }
+        }
+
+        private void PreparePanelStyles()
+        {
+            if (titleStyle != null)
+                return;
+
+            titleStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                clipping = TextClipping.Clip,
+                fontSize = 17,
+                fontStyle = FontStyle.Bold
+            };
+            titleStyle.normal.textColor = Color.white;
+            controlStyle = new GUIStyle(titleStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 12 };
+            controlStyle.hover.textColor = Color.white;
+            controlStyle.active.textColor = Color.white;
+            controlStyle.focused.textColor = Accent;
+            balanceStyle = new GUIStyle(titleStyle) { fontSize = 19 };
+            balanceStyle.normal.textColor = Accent;
+            feedbackStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
+            feedbackStyle.normal.textColor = Accent;
+        }
+
+        private void DrawHeader()
+        {
+            DrawSurface(new Rect(0, 0, window.width, window.height), PanelBorder);
+            DrawSurface(new Rect(1, 1, window.width - 2, window.height - 2), PanelBackground);
+            DrawSurface(new Rect(1, 1, window.width - 2, HeaderHeight - 1), PanelHeader);
+            DrawSurface(new Rect(1, 1, 3, HeaderHeight - 1), Accent);
+
+            GUI.Label(new Rect(PanelPadding, 0, Math.Max(0, window.width - 152), HeaderHeight),
+                window.width < 380 ? "Trainer" : "Probably Stolen Trainer", titleStyle);
+            if (DrawChromeButton(new Rect(window.width - 138, 9, 36, 28), Text("EN", "DE"), false))
             {
                 german.Set(!IsGerman);
                 message = "";
+                GUIUtility.ExitGUI();
             }
-            GUILayout.EndHorizontal();
+            if (DrawChromeButton(new Rect(window.width - 96, 9, 84, 28), Text("Schließen · F7", "Close · F7"), false))
+            {
+                visible = false;
+                GUIUtility.ExitGUI();
+            }
+        }
 
-            GUILayout.Space(6);
-            var nextTab = (PanelTab)GUILayout.Toolbar((int)selectedTab, new[]
+        private void DrawTabs()
+        {
+            string[] labels = IsGerman ? GermanTabs : EnglishTabs;
+            for (int index = 0; index < labels.Length; index++)
             {
-                Text("Guthaben", "Balances"), Text("Gegenstände", "Items"), Text("Analyse", "Inspection"),
-                Text("Laden", "Shop"), Text("Wartung", "Maintenance")
-            });
-            if (nextTab != selectedTab)
-            {
-                selectedTab = nextTab;
+                var tab = (PanelTab)index;
+                if (!DrawChromeButton(GetTabBounds(window.width, index), labels[index], selectedTab == tab) || selectedTab == tab)
+                    continue;
+
+                selectedTab = tab;
                 scrollPosition = Vector2.zero;
                 message = "";
                 GUIUtility.ExitGUI();
             }
+        }
 
-            GUILayout.Space(8);
-            DrawSelectedTab();
+        private bool DrawChromeButton(Rect bounds, string label, bool selected)
+        {
+            Color background = selected ? SelectedBackground :
+                bounds.Contains(Event.current.mousePosition) ? ControlHover : ControlBackground;
+            DrawSurface(bounds, background);
+            if (selected)
+                DrawSurface(new Rect(bounds.x, bounds.yMax - 2, bounds.width, 2), Accent);
+            return GUI.Button(bounds, label, controlStyle);
+        }
 
-            GUILayout.Space(8);
-            GUILayout.Label(message);
-            if (GUILayout.Button(Text("Schließen (F7)", "Close (F7)"), GUILayout.Height(26)))
-                visible = false;
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
+        private static void DrawSurface(Rect bounds, Color color)
+        {
+            if (Event.current.type != EventType.Repaint || bounds.width <= 0 || bounds.height <= 0)
+                return;
 
-            GUI.DragWindow(new Rect(0, 0, window.width, 23));
+            GUI.color = color;
+            GUI.DrawTexture(bounds, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
+
+        private static int TabColumns(float width) => width >= 480 ? TabCount : width >= 290 ? 3 : 2;
+
+        private static Rect GetTabBounds(float width, int index)
+        {
+            int columns = TabColumns(width);
+            float tabWidth = Math.Max(0, (width - 2 * PanelPadding - (columns - 1) * TabGap) / columns);
+            return new Rect(PanelPadding + index % columns * (tabWidth + TabGap),
+                HeaderHeight + PanelPadding + index / columns * (TabHeight + TabGap), tabWidth, TabHeight);
+        }
+
+        private static Rect GetContentBounds(float width, float height)
+        {
+            float top = GetTabBounds(width, TabCount - 1).yMax + PanelPadding;
+            return new Rect(PanelPadding, top, Math.Max(1, width - 2 * PanelPadding),
+                Math.Max(1, height - top - PanelPadding));
         }
 
         private void DrawSelectedTab()
@@ -306,39 +406,13 @@ namespace ProbablyStolenTrainer
             error is MemberAccessException || error is TypeLoadException ||
             (error is TypeInitializationException initialization && IsGameApiError(initialization.InnerException));
 
-        private void DrawPanelBackground()
-        {
-            if (Event.current.type != EventType.Repaint)
-                return;
-
-            Color previous = GUI.color;
-            try
-            {
-                GUI.color = PanelBorder;
-                GUI.DrawTexture(new Rect(0, 0, window.width, window.height), Texture2D.whiteTexture);
-                GUI.color = PanelBackground;
-                GUI.DrawTexture(new Rect(1, 1, window.width - 2, window.height - 2), Texture2D.whiteTexture);
-                GUI.color = PanelHeader;
-                GUI.DrawTexture(new Rect(1, 1, window.width - 2, 23), Texture2D.whiteTexture);
-
-                if (titleStyle == null)
-                {
-                    titleStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
-                    titleStyle.normal.textColor = Color.white;
-                }
-
-                GUI.color = Color.white;
-                GUI.Label(new Rect(10, 2, window.width - 20, 22), "Probably Stolen Trainer", titleStyle);
-            }
-            finally
-            {
-                GUI.color = previous;
-            }
-        }
-
         private void DrawBalance(string name, ref int balance, BalanceControl control, int small, int large)
         {
-            GUILayout.Label($"{name}   {Number(balance)}");
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(name, titleStyle);
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(Number(balance), balanceStyle);
+            GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button($"+{Number(small)}", GUILayout.Height(26)))
                 AddBalance(name, ref balance, control, small);

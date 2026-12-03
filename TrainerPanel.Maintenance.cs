@@ -9,7 +9,7 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawMaintenance(PlayerStore store)
         {
-            GUILayout.Label(Text("Gesundheit", "Health"));
+            GUILayout.Label(Text("Gesundheit", "Health"), titleStyle);
             HealthData health = store.healthData;
             if (health != null)
             {
@@ -29,7 +29,7 @@ namespace ProbablyStolenTrainer
             }
 
             GUILayout.Space(16);
-            GUILayout.Label(Text("Eigenes Ladeninventar", "Owned shop inventory"));
+            GUILayout.Label(Text("Eigenes Ladeninventar", "Owned shop inventory"), titleStyle);
             EmporiumEntry emporium = EmporiumEntry.Instance;
             GameGridInventory inventory = emporium != null ? emporium.invElement : null;
             if (inventory == null)

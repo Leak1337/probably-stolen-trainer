@@ -26,7 +26,7 @@ A live mod for **Probably Stolen – Cyberpunk Shopkeeper Sim**, built against v
 - **Edit faction reputation.** In **F7 → Shop**, select a faction and adjust its reputation by 10 points or set a value from −200 to +200. The game updates reputation perks through its own reputation logic.
 - **Refill scavenging attempts.** Open **F7 → Shop** while at the Dumping Grounds. The button restores the usual number of attempts and resets the injury risk tied to the attempt count. Any current injury still applies.
 - **Maintenance.** Open **F7 → Maintenance** to treat wounds, restore durability on owned items in the shop inventory, or refill owned rechargeable power sources.
-- The F7 menu stays in view when the resolution changes. Drag the title bar to move it, or press **Shift+F7** to reset its position. Scroll the contents when space is limited.
+- The F7 menu keeps its tabs, language switch, and close button visible while you scroll. Drag the title bar to move it, or press **Shift+F7** to reset its position.
 
 The game's regular save process keeps your current balances. To remove the mod, disable it, close the game, and delete `Mods\probably_stolen_trainer`.
 
@@ -66,7 +66,7 @@ Ein Live-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut gegen
 - **Fraktionsruf bearbeiten.** Unter **F7 → Laden** wählst du eine Fraktion und änderst ihren Ruf um 10 Punkte oder setzt einen Wert zwischen −200 und +200. Das Spiel aktualisiert die Rufvorteile über seine eigene Rufberechnung.
 - **Suchversuche auffüllen.** Öffne **F7 → Laden** auf dem Schrottplatz. Die Schaltfläche füllt die üblichen Suchversuche auf und setzt das von der Versuchsanzahl abhängige Verletzungsrisiko zurück. Eine aktuelle Verletzung wirkt weiter.
 - **Wartung.** Öffne **F7 → Wartung**, um Verletzungen zu behandeln, die Haltbarkeit eigener Gegenstände im Ladeninventar wiederherzustellen oder eigene wiederaufladbare Energiequellen aufzufüllen.
-- Das F7-Menü bleibt bei Auflösungswechseln im sichtbaren Bereich. Ziehe es an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Bei wenig Platz lässt sich der Inhalt scrollen.
+- Die Reiter, der Sprachwechsel und der Schließen-Knopf bleiben beim Scrollen sichtbar. Ziehe das F7-Menü an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück.
 
 Das Spiel übernimmt die aktuellen Guthaben beim regulären Speichern. Zum Entfernen deaktiviere den Mod und lösche bei geschlossenem Spiel den Ordner `Mods\probably_stolen_trainer`.
 

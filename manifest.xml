@@ -3,7 +3,7 @@
   <ID>probably_stolen_trainer</ID>
   <Name>Probably Stolen Trainer</Name>
   <Author>Local</Author>
-  <ModVersion>1.6</ModVersion>
+  <ModVersion>1.7</ModVersion>
   <Description>EN: Trainer with warnings for risky trades. Press F7 in-game. DE: Trainer mit Handelswarnung für riskante Ware. Im Spiel F7 drücken.</Description>
   <GameVersions>
     <Version>1.0.0.13</Version>
