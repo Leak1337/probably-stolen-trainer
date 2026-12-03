@@ -35,6 +35,7 @@ namespace ProbablyStolenTrainer
         private void DrawReputation(PlayerStore store)
         {
             GUILayout.Label(Text("Fraktionsruf", "Faction reputation"), titleStyle);
+            GUILayout.Space(SectionGap);
             var factions = store.storeReputations;
             if (factions == null || factions.Count == 0)
             {
@@ -64,6 +65,7 @@ namespace ProbablyStolenTrainer
 
             double current = faction.GetReputationExact();
             GUILayout.Label(Text($"Aktueller Ruf · {DecimalNumber(current)}", $"Current reputation · {DecimalNumber(current)}"));
+            GUILayout.Space(SectionGap);
 
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("−10"))
@@ -132,6 +134,7 @@ namespace ProbablyStolenTrainer
         private void DrawScavenging(PlayerStore store)
         {
             GUILayout.Label(Text("Schrottplatz", "Dumping Grounds"), titleStyle);
+            GUILayout.Space(SectionGap);
             MapUIManager map = GetDumpingGroundsMap();
             if (map == null)
             {

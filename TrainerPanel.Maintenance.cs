@@ -13,6 +13,7 @@ namespace ProbablyStolenTrainer
         {
             GUILayout.BeginVertical(cardStyle);
             GUILayout.Label(Text("Gesundheit", "Health"), titleStyle);
+            GUILayout.Space(SectionGap);
             HealthData health = store.healthData;
             if (health != null)
             {
@@ -34,8 +35,8 @@ namespace ProbablyStolenTrainer
             GUILayout.EndVertical();
             GUILayout.BeginVertical(cardStyle);
             GUILayout.Label(Text("Eigenes Ladeninventar", "Owned shop inventory"), titleStyle);
-            EmporiumEntry emporium = EmporiumEntry.Instance;
-            GameGridInventory inventory = emporium != null ? emporium.invElement : null;
+            GUILayout.Space(SectionGap);
+            GameGridInventory inventory = GetShopInventory();
             if (inventory == null)
             {
                 GUILayout.Label(Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable."));

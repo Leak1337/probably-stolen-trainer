@@ -16,7 +16,7 @@ namespace ProbablyStolenTrainer
             new ToolEntry(PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
             new ToolEntry(PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
             new ToolEntry(PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
-            new ToolEntry(PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände", ToolOptions.ItemPresets),
+            new ToolEntry(PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
             new ToolEntry(PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
             new ToolEntry(PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
             new ToolEntry(PanelTab.Shop, "Change or undo faction reputation", "Fraktionsruf ändern oder rückgängig machen"),
@@ -68,6 +68,7 @@ namespace ProbablyStolenTrainer
 
             GUILayout.BeginVertical(cardStyle);
             GUILayout.Label(Text("Werkzeug suchen", "Find a tool"), titleStyle);
+            GUILayout.Space(SectionGap);
             GUI.SetNextControlName(ToolSearchField);
             string query = GUILayout.TextField(toolQuery);
             if (focusFinder && current.type == EventType.Repaint)
@@ -87,6 +88,7 @@ namespace ProbablyStolenTrainer
             if (submit && toolMatches.Count != 0)
                 OpenTool(toolMatches[0]);
 
+            GUILayout.Space(SectionGap);
             foreach (ToolEntry tool in toolMatches)
             {
                 if (GUILayout.Button(Text(tool.German, tool.English), navStyle))
@@ -113,9 +115,6 @@ namespace ProbablyStolenTrainer
                     credits.ShowAdjustments = true;
                     favor.ShowAdjustments = true;
                     break;
-                case ToolOptions.ItemPresets:
-                    showQuantityPresets = true;
-                    break;
                 case ToolOptions.TradeWarnings:
                     Inspection.ShowTradeOptions = true;
                     break;
@@ -126,7 +125,7 @@ namespace ProbablyStolenTrainer
             NavigateTo(tool.Tab);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, ItemPresets, TradeWarnings, Maintenance }
+        private enum ToolOptions { None, BalanceAdjustments, TradeWarnings, Maintenance }
 
         private sealed class ToolEntry
         {

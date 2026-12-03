@@ -77,12 +77,14 @@ namespace ProbablyStolenTrainer
 
     public sealed partial class TrainerPanel : MonoBehaviour
     {
-        private const float WindowWidth = 600;
-        private const float WindowHeight = 510;
-        private const float HeaderHeight = 50;
-        private const float PanelPadding = 12;
-        private const float TabHeight = 36;
-        private const float TabGap = 5;
+        private const float WindowWidth = 700;
+        private const float WindowHeight = 550;
+        private const float HeaderHeight = 54;
+        private const float PanelPadding = 16;
+        private const float PanelGap = 14;
+        private const float SectionGap = 9;
+        private const float TabHeight = 38;
+        private const float TabGap = 7;
         private const int TabCount = 5;
         private static readonly Rect DefaultWindow = new Rect(24, 40, WindowWidth, WindowHeight);
         private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
@@ -222,7 +224,7 @@ namespace ProbablyStolenTrainer
         }
 
         internal static float GetMenuScale(int screenWidth, int screenHeight) =>
-            Math.Clamp(Math.Min(screenWidth / 720f, screenHeight / 650f), 1f, 3.2f);
+            Math.Clamp(Math.Min(screenWidth / 820f, screenHeight / 650f), 1f, 3.2f);
 
         internal static Rect FitWindow(Rect bounds, int screenWidth, int screenHeight)
         {
@@ -283,15 +285,15 @@ namespace ProbablyStolenTrainer
 
             GUI.Label(new Rect(PanelPadding, 0, Math.Max(0, window.width - 242), HeaderHeight),
                 window.width < 470 ? "Trainer" : "Probably Stolen Trainer", titleStyle);
-            if (DrawChromeButton(new Rect(window.width - 228, 8, 70, 34), Text("Suchen", "Find"), findingTool))
+            if (DrawChromeButton(new Rect(window.width - 228, 9, 70, 36), Text("Suchen", "Find"), findingTool))
                 ToggleToolFinder();
-            if (DrawChromeButton(new Rect(window.width - 152, 8, 40, 34), Text("EN", "DE"), false))
+            if (DrawChromeButton(new Rect(window.width - 152, 9, 40, 36), Text("EN", "DE"), false))
             {
                 german.Set(!IsGerman);
                 message = "";
                 GUIUtility.ExitGUI();
             }
-            if (DrawChromeButton(new Rect(window.width - 106, 8, 94, 34), Text("Schließen", "Close · F7"), false))
+            if (DrawChromeButton(new Rect(window.width - 106, 9, 90, 36), Text("Schließen", "Close · F7"), false))
             {
                 visible = false;
                 findingTool = false;
@@ -423,6 +425,7 @@ namespace ProbablyStolenTrainer
             GUILayout.FlexibleSpace();
             GUILayout.Label(Number(balance), balanceStyle);
             GUILayout.EndHorizontal();
+            GUILayout.Space(SectionGap);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button($"+{Number(small)}"))
                 AddBalance(name, ref balance, control, small);
@@ -430,6 +433,7 @@ namespace ProbablyStolenTrainer
                 AddBalance(name, ref balance, control, large);
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(SectionGap);
             GUILayout.BeginHorizontal();
             GUILayout.Label(Text("Betrag", "Amount"), GUILayout.Width(68));
             control.Input = GUILayout.TextField(control.Input);
@@ -439,6 +443,7 @@ namespace ProbablyStolenTrainer
                 UndoBalance(name, ref balance, control);
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(SectionGap);
             bool advanced = GUILayout.Toggle(control.ShowAdjustments, Text("Betrag addieren oder abziehen", "Add or subtract an amount"));
             if (advanced != control.ShowAdjustments)
             {

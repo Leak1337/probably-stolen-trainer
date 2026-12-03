@@ -9,6 +9,7 @@ namespace ProbablyStolenTrainer
         private readonly List<Texture2D> themeTextures = new List<Texture2D>();
         private GUISkin panelSkin;
         private GUIStyle titleStyle;
+        private GUIStyle itemTitleStyle;
         private GUIStyle controlStyle;
         private GUIStyle selectedControlStyle;
         private GUIStyle navStyle;
@@ -49,7 +50,12 @@ namespace ProbablyStolenTrainer
             SetState(skin.textField.hover, field, Color.white);
             SetState(skin.textField.active, fieldFocused, Color.white);
             SetState(skin.textField.focused, fieldFocused, Color.white);
-            skin.toggle = new GUIStyle(skin.toggle) { fontSize = 15, wordWrap = true };
+            skin.toggle = new GUIStyle(skin.toggle)
+            {
+                fontSize = 15,
+                wordWrap = true,
+                margin = new RectOffset(2, 2, 4, 4)
+            };
 
             titleStyle = new GUIStyle(skin.label)
             {
@@ -59,6 +65,7 @@ namespace ProbablyStolenTrainer
                 fontSize = 20,
                 fontStyle = FontStyle.Bold
             };
+            itemTitleStyle = new GUIStyle(titleStyle) { wordWrap = true };
             balanceStyle = new GUIStyle(titleStyle) { fontSize = 24 };
             balanceStyle.normal.textColor = Accent;
             feedbackStyle = new GUIStyle(skin.label)
@@ -76,8 +83,9 @@ namespace ProbablyStolenTrainer
             primaryButtonStyle = MakeButton(accent, accentHover, accent, PanelBackground);
             cardStyle = new GUIStyle
             {
-                padding = new RectOffset(10, 10, 8, 8),
-                margin = new RectOffset(0, 4, 0, 6),
+                stretchWidth = true,
+                padding = new RectOffset(15, 15, 13, 13),
+                margin = new RectOffset(0, 2, 0, 12),
                 border = new RectOffset(10, 10, 10, 10)
             };
             cardStyle.normal.background = card;
@@ -87,12 +95,13 @@ namespace ProbablyStolenTrainer
         {
             var style = new GUIStyle
             {
+                stretchWidth = true,
                 alignment = TextAnchor.MiddleCenter,
                 clipping = TextClipping.Clip,
                 fontSize = 15,
                 fontStyle = FontStyle.Bold,
-                margin = new RectOffset(2, 2, 2, 2),
-                padding = new RectOffset(8, 8, 6, 6),
+                margin = new RectOffset(4, 4, 3, 3),
+                padding = new RectOffset(9, 9, 7, 7),
                 border = new RectOffset(10, 10, 10, 10)
             };
             SetState(style.normal, normal, text);

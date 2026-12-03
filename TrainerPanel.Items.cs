@@ -14,6 +14,7 @@ namespace ProbablyStolenTrainer
     {
         private const int PageSize = 5;
         private const int MaximumQuantity = 50;
+        private const string ItemSearchField = "ProbablyStolenTrainer.ItemSearch";
         private static readonly string[] QuantityPresets = { "1", "5", "10", "25", "50" };
         private static ConfigEntry<string> savedFavorites;
         private static HashSet<string> favorites;
@@ -26,7 +27,6 @@ namespace ProbablyStolenTrainer
         private string quantity = "1";
         private int page;
         private bool favoritesOnly;
-        private bool showQuantityPresets;
 
         internal static void ConfigureFavorites(ModConfig config)
         {
@@ -45,7 +45,6 @@ namespace ProbablyStolenTrainer
             quantity = "1";
             page = 0;
             favoritesOnly = false;
-            showQuantityPresets = false;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -55,12 +54,41 @@ namespace ProbablyStolenTrainer
             if (catalog == null || (Event.current.type == EventType.Layout && catalogLocale != locale))
                 LoadCatalog(locale);
 
-            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
+            float width = GetContentBounds(window.width, window.height).width;
+            bool split = width >= 600;
+            if (split)
+                GUILayout.BeginHorizontal();
+
+            float paneWidth = (width - PanelGap - 20) / 2;
+            DrawItemCatalog(split ? GUILayout.Width(paneWidth) : GUILayout.ExpandWidth(true));
+            if (split)
+                GUILayout.Space(PanelGap);
+            DrawItemActions(split ? GUILayout.Width(paneWidth) : GUILayout.ExpandWidth(true));
+
+            if (split)
+                GUILayout.EndHorizontal();
+        }
+
+        private void DrawItemCatalog(GUILayoutOption width)
+        {
+            GUILayout.BeginVertical(cardStyle, width);
+            GUILayout.Label(Text("Katalog", "Catalog"), titleStyle);
+            GUILayout.Space(SectionGap);
             GUILayout.Label(Text("Nach Name oder ID suchen", "Search by name or ID"));
             GUILayout.BeginHorizontal();
+            Event current = Event.current;
+            bool submit = current.type == EventType.KeyDown &&
+                (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter) &&
+                GUI.GetNameOfFocusedControl() == ItemSearchField;
+            if (submit)
+                current.Use();
+            GUI.SetNextControlName(ItemSearchField);
             string nextSearch = GUILayout.TextField(search);
-            bool nextFavoritesOnly = GUILayout.Toggle(favoritesOnly, Text("Favoriten", "Favorites"));
+            bool clear = EnabledButton("×", search.Length > 0, 40);
             GUILayout.EndHorizontal();
+            bool nextFavoritesOnly = GUILayout.Toggle(favoritesOnly, Text("Nur Favoriten", "Favorites only"));
+            if (clear)
+                nextSearch = "";
             if (nextSearch != search || nextFavoritesOnly != favoritesOnly)
             {
                 search = nextSearch;
@@ -71,22 +99,23 @@ namespace ProbablyStolenTrainer
 
             int first = page * PageSize;
             int last = Math.Min(first + PageSize, matches.Count);
+            if (submit && first < last)
+                SelectItem(matches[first]);
+
+            GUILayout.Space(SectionGap);
             for (int index = first; index < last; index++)
             {
                 ItemCatalogEntry entry = matches[index];
                 if (GUILayout.Button(entry.Name, entry == selectedItem ? selectedNavStyle : navStyle))
-                {
-                    selectedItem = entry;
-                    message = "";
-                    GUIUtility.ExitGUI();
-                }
+                    SelectItem(entry);
             }
 
             if (matches.Count == 0)
                 GUILayout.Label(Text("Keine Treffer", "No results"));
 
+            GUILayout.Space(SectionGap);
             GUILayout.BeginHorizontal();
-            bool previousPage = EnabledButton(Text("Zurück", "Previous"), page > 0, 82);
+            bool previousPage = EnabledButton(Text("Zurück", "Previous"), page > 0, 88);
             GUILayout.FlexibleSpace();
             if (matches.Count > 0)
                 GUILayout.Label($"{Number(first + 1)}–{Number(last)} / {Number(matches.Count)}");
@@ -99,48 +128,75 @@ namespace ProbablyStolenTrainer
                 GUIUtility.ExitGUI();
             }
             GUILayout.EndVertical();
-
-            if (selectedItem != null)
-                DrawItemActions();
         }
 
-        private void DrawItemActions()
+        private void SelectItem(ItemCatalogEntry item)
         {
-            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
-            GUILayout.BeginHorizontal();
+            selectedItem = item;
+            message = "";
+            GUI.FocusControl("");
+            GUIUtility.ExitGUI();
+        }
+
+        private void DrawItemActions(GUILayoutOption width)
+        {
+            GUILayout.BeginVertical(cardStyle, width);
+            if (selectedItem == null)
+            {
+                GUILayout.Label(Text("Gegenstand auswählen", "Select an item"), itemTitleStyle);
+                GUILayout.Label(Text("Wähle einen Treffer aus dem Katalog.", "Pick a result from the catalog."));
+                GUILayout.EndVertical();
+                return;
+            }
+
+            GUILayout.Label(selectedItem.Name, itemTitleStyle);
             GUILayout.Label(selectedItem.Id);
-            GUILayout.FlexibleSpace();
+            GUILayout.Space(SectionGap);
             bool saved = favorites.Contains(selectedItem.Id);
             string favoriteLabel = saved ? Text("Favorit entfernen", "Remove favorite") : Text("Als Favorit speichern", "Save favorite");
             if (GUILayout.Button(favoriteLabel))
                 ToggleFavorite(selectedItem.Id);
+
+            GUILayout.Space(SectionGap);
+            GUILayout.Label(Text("Menge (1–50)", "Quantity (1–50)"));
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("−", GUILayout.Width(40)))
+                AdjustQuantity(-1);
+            quantity = GUILayout.TextField(quantity);
+            if (GUILayout.Button("+", GUILayout.Width(40)))
+                AdjustQuantity(1);
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Text("Menge", "Qty"), GUILayout.Width(44));
-            quantity = GUILayout.TextField(quantity, GUILayout.Width(48));
-            if (GUILayout.Button(Text("Ins Inventar", "Add to inventory"), primaryButtonStyle))
-                SpawnSelectedItem();
+            foreach (string preset in QuantityPresets)
+            {
+                if (GUILayout.Button(preset))
+                    quantity = preset;
+            }
             GUILayout.EndHorizontal();
 
-            bool showPresets = GUILayout.Toggle(showQuantityPresets, Text("Mengenvorgaben anzeigen", "Show quantity presets"));
-            if (showPresets != showQuantityPresets)
-            {
-                showQuantityPresets = showPresets;
-                GUIUtility.ExitGUI();
-            }
-            if (showQuantityPresets)
-            {
-                GUILayout.BeginHorizontal();
-                foreach (string preset in QuantityPresets)
-                {
-                    if (GUILayout.Button(preset))
-                        quantity = preset;
-                }
-                GUILayout.EndHorizontal();
-            }
+            bool valid = TryGetSpawnQuantity(quantity, out int requested);
+            GameGridInventory inventory = GetShopInventory();
+            GUILayout.Space(SectionGap);
+            string addLabel = valid ? Text($"{Number(requested)} ins Inventar", $"Add {Number(requested)} to inventory")
+                : Text("Ins Inventar", "Add to inventory");
+            if (EnabledButton(addLabel, valid && inventory != null, primaryButtonStyle, GUILayout.Height(38)))
+                SpawnItem(inventory, selectedItem, requested);
+
+            string availability = inventory == null ? Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable.")
+                : !valid ? Text("Gib eine ganze Zahl von 1 bis 50 ein.", "Enter a whole number from 1 to 50.") : "";
+            GUILayout.Label(availability);
             GUILayout.EndVertical();
         }
+
+        private void AdjustQuantity(int step)
+        {
+            int amount = TryGetSpawnQuantity(quantity, out int current) ? Math.Clamp(current + step, 1, MaximumQuantity) : 1;
+            quantity = amount.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static bool TryGetSpawnQuantity(string input, out int amount) =>
+            BalanceControl.TryParse(input, out amount) && amount >= 1 && amount <= MaximumQuantity;
 
         private void LoadCatalog(Locale locale)
         {
@@ -159,12 +215,13 @@ namespace ProbablyStolenTrainer
 
         private void FilterItems()
         {
+            string selectedId = selectedItem?.Id;
             string query = search.Trim();
             matches = ItemCatalogEntry.Search(catalog, query);
             if (favoritesOnly)
                 matches = matches.Where(entry => favorites.Contains(entry.Id)).ToList();
-            selectedItem = null;
-            page = 0;
+            selectedItem = selectedId == null ? null : matches.FirstOrDefault(entry => entry.Id == selectedId);
+            page = selectedItem == null ? 0 : matches.IndexOf(selectedItem) / PageSize;
             message = "";
         }
 
@@ -182,23 +239,15 @@ namespace ProbablyStolenTrainer
             }
         }
 
-        private void SpawnSelectedItem()
+        private static GameGridInventory GetShopInventory()
         {
-            if (!BalanceControl.TryParse(quantity, out int requested) || requested < 1 || requested > MaximumQuantity)
-            {
-                message = Text($"Menge zwischen 1 und {MaximumQuantity} eingeben.", $"Enter a quantity from 1 to {MaximumQuantity}.");
-                return;
-            }
-
             EmporiumEntry emporium = EmporiumEntry.Instance;
-            GameGridInventory inventory = emporium != null ? emporium.invElement : null;
-            if (inventory == null)
-            {
-                message = Text("Ladeninventar gerade nicht verfügbar.", "Shop inventory is currently unavailable.");
-                return;
-            }
+            return emporium != null ? emporium.invElement : null;
+        }
 
-            string id = selectedItem.Id;
+        private void SpawnItem(GameGridInventory inventory, ItemCatalogEntry selection, int requested)
+        {
+            string id = selection.Id;
             if (!DirectoryMaster.Has<GameItem>(id))
             {
                 message = Text("Der Gegenstand ist nicht mehr verfügbar.", "This item is no longer available.");
@@ -233,13 +282,15 @@ namespace ProbablyStolenTrainer
             catch (Exception failure) when (!IsGameApiError(failure))
             {
                 UnityEngine.Debug.LogException(failure);
-                message = Text($"{added}/{requested} hinzugefügt. Fehler im Spielprotokoll.", $"Added {added}/{requested}. See the game log for the error.");
+                message = Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Details im Spielprotokoll.",
+                    $"Added {Number(added)}/{Number(requested)} × {selection.Name}. See the game log for details.");
                 return;
             }
 
             message = added == requested
-                ? Text($"{added}× hinzugefügt.", $"Added {added}.")
-                : Text($"{added}/{requested} hinzugefügt. Kein passender Platz.", $"Added {added}/{requested}. No suitable space.");
+                ? Text($"{Number(added)} × {selection.Name} hinzugefügt.", $"Added {Number(added)} × {selection.Name}.")
+                : Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Kein passender Platz.",
+                    $"Added {Number(added)}/{Number(requested)} × {selection.Name}. No suitable space for more.");
         }
     }
 
