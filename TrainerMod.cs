@@ -16,6 +16,7 @@ namespace ProbablyStolenTrainer
         {
             ModConfig config = ModHelper.GetConfig(manifest.ID);
             TrainerPanel.ConfigureLanguage(config);
+            TrainerPanel.ConfigureFavorites(config);
             inspection = new InspectionOptions(config);
             TradeWarnings.Initialize(config);
         }
@@ -76,23 +77,24 @@ namespace ProbablyStolenTrainer
 
     public sealed partial class TrainerPanel : MonoBehaviour
     {
-        private const float WindowWidth = 560;
-        private const float WindowHeight = 460;
-        private const float HeaderHeight = 46;
-        private const float PanelPadding = 12;
-        private const float TabHeight = 29;
+        private const float WindowWidth = 784;
+        private const float WindowHeight = 554;
+        private const float HeaderHeight = 64;
+        private const float PanelPadding = 16;
+        private const float RailWidth = 171;
+        private const float TabHeight = 35;
         private const float TabGap = 5;
         private const int TabCount = 5;
         private static readonly Rect DefaultWindow = new Rect(24, 40, WindowWidth, WindowHeight);
         private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
         private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
-        private static readonly Color PanelBorder = new Color32(63, 83, 106, 255);
-        private static readonly Color PanelBackground = new Color32(18, 26, 37, 255);
-        private static readonly Color PanelHeader = new Color32(30, 43, 59, 255);
-        private static readonly Color ControlBackground = new Color32(35, 50, 67, 255);
-        private static readonly Color ControlHover = new Color32(50, 69, 89, 255);
-        private static readonly Color SelectedBackground = new Color32(37, 74, 81, 255);
-        private static readonly Color Accent = new Color32(140, 233, 207, 255);
+        private static readonly Color PanelBorder = new Color32(54, 65, 78, 255);
+        private static readonly Color PanelBackground = new Color32(17, 22, 30, 255);
+        private static readonly Color PanelHeader = new Color32(23, 30, 39, 255);
+        private static readonly Color ControlBackground = new Color32(32, 43, 55, 255);
+        private static readonly Color ControlHover = new Color32(47, 64, 77, 255);
+        private static readonly Color SelectedBackground = new Color32(29, 66, 65, 255);
+        private static readonly Color Accent = new Color32(122, 240, 197, 255);
         private static readonly string[] EnglishTabs = { "Balances", "Items", "Inspection", "Shop", "Maintenance" };
         private static readonly string[] GermanTabs = { "Guthaben", "Gegenstände", "Analyse", "Laden", "Wartung" };
 
@@ -103,12 +105,9 @@ namespace ProbablyStolenTrainer
         private bool visible;
         private PanelTab selectedTab;
         private string message = "";
+        private string visibleMessage = "";
         private Rect window = DefaultWindow;
         private Vector2 scrollPosition;
-        private GUIStyle titleStyle;
-        private GUIStyle controlStyle;
-        private GUIStyle feedbackStyle;
-        private GUIStyle balanceStyle;
 
         private enum PanelTab
         {
@@ -218,19 +217,26 @@ namespace ProbablyStolenTrainer
             Color previousColor = GUI.color;
             Color previousContent = GUI.contentColor;
             Color previousBackground = GUI.backgroundColor;
+            GUISkin previousSkin = GUI.skin;
             try
             {
                 GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
                 PreparePanelStyles();
+                GUI.skin = panelSkin;
                 DrawHeader();
                 DrawTabs();
 
-                GUILayout.BeginArea(GetContentBounds(window.width, window.height));
-                scrollPosition = GUILayout.BeginScrollView(scrollPosition);
+                Rect content = GetContentBounds(window.width, window.height);
+                GUILayout.BeginArea(content);
+                if (content.height >= 110)
+                    GUILayout.Label((IsGerman ? GermanTabs : EnglishTabs)[(int)selectedTab], workspaceTitleStyle);
+                if (Event.current.type == EventType.Layout)
+                    visibleMessage = message;
+                scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.ExpandHeight(true));
                 DrawSelectedTab();
-                GUILayout.Space(8);
-                GUILayout.Label(message, feedbackStyle);
                 GUILayout.EndScrollView();
+                if (!string.IsNullOrEmpty(visibleMessage))
+                    GUILayout.Label(visibleMessage, feedbackStyle);
                 GUILayout.EndArea();
 
                 // Leave the header buttons outside the drag region.
@@ -238,33 +244,11 @@ namespace ProbablyStolenTrainer
             }
             finally
             {
+                GUI.skin = previousSkin;
                 GUI.color = previousColor;
                 GUI.contentColor = previousContent;
                 GUI.backgroundColor = previousBackground;
             }
-        }
-
-        private void PreparePanelStyles()
-        {
-            if (titleStyle != null)
-                return;
-
-            titleStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                clipping = TextClipping.Clip,
-                fontSize = 17,
-                fontStyle = FontStyle.Bold
-            };
-            titleStyle.normal.textColor = Color.white;
-            controlStyle = new GUIStyle(titleStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 12 };
-            controlStyle.hover.textColor = Color.white;
-            controlStyle.active.textColor = Color.white;
-            controlStyle.focused.textColor = Accent;
-            balanceStyle = new GUIStyle(titleStyle) { fontSize = 19 };
-            balanceStyle.normal.textColor = Accent;
-            feedbackStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
-            feedbackStyle.normal.textColor = Accent;
         }
 
         private void DrawHeader()
@@ -272,17 +256,17 @@ namespace ProbablyStolenTrainer
             DrawSurface(new Rect(0, 0, window.width, window.height), PanelBorder);
             DrawSurface(new Rect(1, 1, window.width - 2, window.height - 2), PanelBackground);
             DrawSurface(new Rect(1, 1, window.width - 2, HeaderHeight - 1), PanelHeader);
-            DrawSurface(new Rect(1, 1, 3, HeaderHeight - 1), Accent);
+            DrawSurface(new Rect(1, HeaderHeight - 1, window.width - 2, 1), PanelBorder);
 
             GUI.Label(new Rect(PanelPadding, 0, Math.Max(0, window.width - 152), HeaderHeight),
                 window.width < 380 ? "Trainer" : "Probably Stolen Trainer", titleStyle);
-            if (DrawChromeButton(new Rect(window.width - 138, 9, 36, 28), Text("EN", "DE"), false))
+            if (DrawChromeButton(new Rect(window.width - 138, 16, 36, 32), Text("EN", "DE"), false))
             {
                 german.Set(!IsGerman);
                 message = "";
                 GUIUtility.ExitGUI();
             }
-            if (DrawChromeButton(new Rect(window.width - 96, 9, 84, 28), Text("Schließen · F7", "Close · F7"), false))
+            if (DrawChromeButton(new Rect(window.width - 96, 16, 80, 32), Text("Schließen", "Close · F7"), false))
             {
                 visible = false;
                 GUIUtility.ExitGUI();
@@ -291,11 +275,18 @@ namespace ProbablyStolenTrainer
 
         private void DrawTabs()
         {
+            bool vertical = UsesSidebar(window.width, window.height);
+            if (vertical)
+            {
+                DrawSurface(new Rect(1, HeaderHeight, RailWidth - 1, window.height - HeaderHeight - 1), PanelHeader);
+                DrawSurface(new Rect(RailWidth, HeaderHeight, 1, window.height - HeaderHeight - 1), PanelBorder);
+            }
+
             string[] labels = IsGerman ? GermanTabs : EnglishTabs;
             for (int index = 0; index < labels.Length; index++)
             {
                 var tab = (PanelTab)index;
-                if (!DrawChromeButton(GetTabBounds(window.width, index), labels[index], selectedTab == tab) || selectedTab == tab)
+                if (!DrawChromeButton(GetTabBounds(window.width, window.height, index), labels[index], selectedTab == tab, vertical) || selectedTab == tab)
                     continue;
 
                 selectedTab = tab;
@@ -305,14 +296,12 @@ namespace ProbablyStolenTrainer
             }
         }
 
-        private bool DrawChromeButton(Rect bounds, string label, bool selected)
+        private bool DrawChromeButton(Rect bounds, string label, bool selected, bool alignLeft = false)
         {
-            Color background = selected ? SelectedBackground :
-                bounds.Contains(Event.current.mousePosition) ? ControlHover : ControlBackground;
-            DrawSurface(bounds, background);
+            GUIStyle style = alignLeft ? navStyle : controlStyle;
             if (selected)
-                DrawSurface(new Rect(bounds.x, bounds.yMax - 2, bounds.width, 2), Accent);
-            return GUI.Button(bounds, label, controlStyle);
+                style = alignLeft ? selectedNavStyle : selectedControlStyle;
+            return GUI.Button(bounds, label, style);
         }
 
         private static void DrawSurface(Rect bounds, Color color)
@@ -325,10 +314,14 @@ namespace ProbablyStolenTrainer
             GUI.color = Color.white;
         }
 
-        private static int TabColumns(float width) => width >= 480 ? TabCount : width >= 290 ? 3 : 2;
+        private static int TabColumns(float width) => width >= 480 ? TabCount : width >= 250 ? 3 : 2;
+        private static bool UsesSidebar(float width, float height) => width >= 615 && height >= 320;
 
-        private static Rect GetTabBounds(float width, int index)
+        private static Rect GetTabBounds(float width, float height, int index)
         {
+            if (UsesSidebar(width, height))
+                return new Rect(PanelPadding, HeaderHeight + PanelPadding + index * (TabHeight + TabGap), RailWidth - 2 * PanelPadding, TabHeight);
+
             int columns = TabColumns(width);
             float tabWidth = Math.Max(0, (width - 2 * PanelPadding - (columns - 1) * TabGap) / columns);
             return new Rect(PanelPadding + index % columns * (tabWidth + TabGap),
@@ -337,10 +330,14 @@ namespace ProbablyStolenTrainer
 
         private static Rect GetContentBounds(float width, float height)
         {
-            float top = GetTabBounds(width, TabCount - 1).yMax + PanelPadding;
-            return new Rect(PanelPadding, top, Math.Max(1, width - 2 * PanelPadding),
+            bool vertical = UsesSidebar(width, height);
+            float left = vertical ? RailWidth + PanelPadding : PanelPadding;
+            float top = vertical ? HeaderHeight + PanelPadding : GetTabBounds(width, height, TabCount - 1).yMax + PanelPadding;
+            return new Rect(left, top, Math.Max(1, width - left - PanelPadding),
                 Math.Max(1, height - top - PanelPadding));
         }
+
+        private bool UseContentColumns => GetContentBounds(window.width, window.height).width >= 545;
 
         private void DrawSelectedTab()
         {
@@ -374,7 +371,7 @@ namespace ProbablyStolenTrainer
                     DrawItems();
                     break;
                 case PanelTab.Inspection:
-                    Inspection.DrawOptions();
+                    Inspection.DrawOptions(cardStyle, titleStyle);
                     break;
                 case PanelTab.Shop:
                     DrawStoreTools(PlayerStore.Instance);
@@ -391,9 +388,13 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawBalances(PlayerStore store)
         {
+            bool columns = UseContentColumns;
+            if (columns)
+                GUILayout.BeginHorizontal();
             DrawBalance("Credits", ref store.playerCash, credits, 1000, 10000);
-            GUILayout.Space(10);
             DrawBalance("Wild Favor", ref store.wildFavor, favor, 100, 1000);
+            if (columns)
+                GUILayout.EndHorizontal();
         }
 
         private void MarkTabUnavailable(PanelTab tab, Exception error)
@@ -408,26 +409,30 @@ namespace ProbablyStolenTrainer
 
         private void DrawBalance(string name, ref int balance, BalanceControl control, int small, int large)
         {
-            GUILayout.BeginHorizontal();
+            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
             GUILayout.Label(name, titleStyle);
-            GUILayout.FlexibleSpace();
             GUILayout.Label(Number(balance), balanceStyle);
-            GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button($"+{Number(small)}", GUILayout.Height(26)))
+            if (GUILayout.Button($"+{Number(small)}"))
                 AddBalance(name, ref balance, control, small);
-            if (GUILayout.Button($"+{Number(large)}", GUILayout.Height(26)))
+            if (GUILayout.Button($"+{Number(large)}"))
                 AddBalance(name, ref balance, control, large);
             GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Text("Neuer Stand", "New balance"), GUILayout.Width(105));
+            GUILayout.Space(6);
+            GUILayout.Label(Text("Betrag", "Amount"));
             control.Input = GUILayout.TextField(control.Input);
-            if (GUILayout.Button(Text("Setzen", "Set"), GUILayout.Width(75)))
-                SetBalance(name, ref balance, control);
-            if (EnabledButton(Text("Rückgängig", "Undo"), control.HasUndo, 92))
-                UndoBalance(name, ref balance, control);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Text("Setzen", "Set"), primaryButtonStyle))
+                ChangeBalance(name, ref balance, control, BalanceChange.Set);
+            if (GUILayout.Button(Text("Addieren", "Add")))
+                ChangeBalance(name, ref balance, control, BalanceChange.Add);
+            if (GUILayout.Button(Text("Abziehen", "Subtract")))
+                ChangeBalance(name, ref balance, control, BalanceChange.Subtract);
             GUILayout.EndHorizontal();
+
+            if (EnabledButton(Text("Änderung rückgängig", "Undo change"), control.HasUndo))
+                UndoBalance(name, ref balance, control);
 
             if (control.Minimum is int minimum)
             {
@@ -438,6 +443,7 @@ namespace ProbablyStolenTrainer
             {
                 control.Minimum = balance;
             }
+            GUILayout.EndVertical();
         }
 
         private void AddBalance(string name, ref int balance, BalanceControl control, int amount)
@@ -448,11 +454,17 @@ namespace ProbablyStolenTrainer
             message = added == 0 ? Text("Obergrenze erreicht", "Upper limit reached") : $"+{Number(added)} {name}";
         }
 
-        private void SetBalance(string name, ref int balance, BalanceControl control)
+        private void ChangeBalance(string name, ref int balance, BalanceControl control, BalanceChange change)
         {
-            if (!BalanceControl.TryParse(control.Input, out int value))
+            if (!BalanceControl.TryParse(control.Input, out int amount))
             {
                 message = Text("Ganze Zahl von 0 bis 2.147.483.647 eingeben.", "Enter an integer from 0 to 2,147,483,647.");
+                return;
+            }
+
+            if (!BalanceControl.TryGetTarget(balance, amount, change, out int value))
+            {
+                message = Text("Das Ergebnis muss zwischen 0 und 2.147.483.647 liegen.", "The resulting balance must be between 0 and 2,147,483,647.");
                 return;
             }
 
@@ -482,19 +494,25 @@ namespace ProbablyStolenTrainer
             }
         }
 
-        private static bool EnabledButton(string label, bool enabled, float width)
+        private static bool EnabledButton(string label, bool enabled, params GUILayoutOption[] options)
+            => EnabledButton(label, enabled, GUI.skin.button, options);
+
+        private static bool EnabledButton(string label, bool enabled, GUIStyle style, params GUILayoutOption[] options)
         {
             bool previous = GUI.enabled;
             GUI.enabled = previous && enabled;
             try
             {
-                return GUILayout.Button(label, GUILayout.Width(width));
+                return GUILayout.Button(label, style, options);
             }
             finally
             {
                 GUI.enabled = previous;
             }
         }
+
+        private static bool EnabledButton(string label, bool enabled, float width) =>
+            EnabledButton(label, enabled, GUILayout.Width(width));
 
         internal static string Text(string de, string en) => IsGerman ? de : en;
 
@@ -552,8 +570,23 @@ namespace ProbablyStolenTrainer
 
         internal static int Increase(int balance, int amount) => (int)Math.Min(int.MaxValue, (long)balance + amount);
 
+        internal static bool TryGetTarget(int balance, int amount, BalanceChange change, out int target)
+        {
+            long result = amount;
+            if (change == BalanceChange.Add)
+                result = (long)balance + amount;
+            else if (change == BalanceChange.Subtract)
+                result = (long)balance - amount;
+
+            target = 0;
+            if (result < 0 || result > int.MaxValue)
+                return false;
+            target = (int)result;
+            return true;
+        }
+
         internal static bool TryParse(string input, out int value) =>
-            int.TryParse(input, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+            int.TryParse(input?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out value);
     }
 
     internal enum BalanceUndoResult
@@ -562,5 +595,12 @@ namespace ProbablyStolenTrainer
         Applied,
         Minimum,
         Limit
+    }
+
+    internal enum BalanceChange
+    {
+        Set,
+        Add,
+        Subtract
     }
 }

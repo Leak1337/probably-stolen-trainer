@@ -9,6 +9,7 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawMaintenance(PlayerStore store)
         {
+            GUILayout.BeginVertical(cardStyle);
             GUILayout.Label(Text("Gesundheit", "Health"), titleStyle);
             HealthData health = store.healthData;
             if (health != null)
@@ -28,23 +29,27 @@ namespace ProbablyStolenTrainer
                 }
             }
 
-            GUILayout.Space(16);
+            GUILayout.EndVertical();
+            GUILayout.BeginVertical(cardStyle);
             GUILayout.Label(Text("Eigenes Ladeninventar", "Owned shop inventory"), titleStyle);
             EmporiumEntry emporium = EmporiumEntry.Instance;
             GameGridInventory inventory = emporium != null ? emporium.invElement : null;
             if (inventory == null)
             {
                 GUILayout.Label(Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable."));
+                GUILayout.EndVertical();
                 return;
             }
 
-            if (GUILayout.Button(Text("Haltbarkeit wiederherstellen", "Restore durability"), GUILayout.Width(225)))
-                MaintainStock(inventory, RepairStockItem, Text("Reparierte Inventareinträge", "Inventory entries repaired"));
-
-            if (GUILayout.Button(Text("Energiequellen aufladen", "Recharge power sources"), GUILayout.Width(225)))
-                MaintainStock(inventory, RechargeStockItem, Text("Aufgeladene Inventareinträge", "Inventory entries recharged"));
+            if (GUILayout.Button(Text("Ladeninventar warten", "Service shop inventory"), primaryButtonStyle))
+                MaintainStock(inventory, repair: true, recharge: true);
+            if (GUILayout.Button(Text("Haltbarkeit wiederherstellen", "Restore durability")))
+                MaintainStock(inventory, repair: true, recharge: false);
+            if (GUILayout.Button(Text("Energiequellen aufladen", "Recharge power sources")))
+                MaintainStock(inventory, repair: false, recharge: true);
 
             GUILayout.Label(Text("Energiequellen müssen wiederaufladbar sein.", "Power sources must be rechargeable."));
+            GUILayout.EndVertical();
         }
 
         private static void TreatWounds(HealthData health)
@@ -54,16 +59,21 @@ namespace ProbablyStolenTrainer
             health.isWoundStable = true;
         }
 
-        private void MaintainStock(GameGridInventory inventory, Func<GameItem, bool> maintain, string resultLabel)
+        private void MaintainStock(GameGridInventory inventory, bool repair, bool recharge)
         {
-            int changed = 0;
+            int repaired = 0;
+            int recharged = 0;
             string status = "";
             try
             {
                 foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned))
                 {
-                    if (item != null && maintain(item))
-                        changed++;
+                    if (item == null)
+                        continue;
+                    if (repair && RepairStockItem(item))
+                        repaired++;
+                    if (recharge && RechargeStockItem(item))
+                        recharged++;
                 }
             }
             catch (Exception failure) when (!IsGameApiError(failure))
@@ -72,7 +82,10 @@ namespace ProbablyStolenTrainer
                 status = Text("\nWartung abgebrochen. Details im Spielprotokoll.", "\nMaintenance stopped. See the game log for details.");
             }
 
-            message = $"{resultLabel} · {Number(changed)}{status}";
+            string repairs = Text($"Repariert: {Number(repaired)}", $"Repaired: {Number(repaired)}");
+            string charges = Text($"Aufgeladen: {Number(recharged)}", $"Recharged: {Number(recharged)}");
+            string result = repair && recharge ? $"{repairs} · {charges}" : repair ? repairs : charges;
+            message = result + status;
         }
 
         private static bool RepairStockItem(GameItem item)

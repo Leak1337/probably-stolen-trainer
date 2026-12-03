@@ -21,29 +21,30 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 #### Trade warnings and inspection
 
 - **Trade warnings are on by default.** Regular single purchases, single sales, and bulk sales are checked, including items inside containers. The warning lists each flagged item, its quantity, and the reason: supported counterfeits, replicas, stolen goods, contraband, or misrepresented durability.
-- Choose **Cancel** or **Trade anyway**. Longer lists span multiple pages. After the dialog closes, the trainer checks the offer again. Changes to items, quantities, prices, or container contents require fresh confirmation. Turn warnings off under **F7 → Inspection**.
+- Choose **Cancel** or **Trade anyway**. Longer lists span multiple pages. After the dialog closes, the trainer checks the offer again. Changes to items, quantities, prices, or container contents require fresh confirmation. Under **F7 → Inspection**, control warnings for purchases and sales separately or turn them all off.
 - **Customer panel:** Enable wanted status and augmentation separately. The panel appears in the upper-right corner and shows the augmentation tier when applicable.
 - **Item tooltips:** Switch on authenticity and quality separately. Depending on the item, tooltips can show genuine or counterfeit status, replicas, stolen goods, contraband, misrepresented durability, true purity, wine quality, freshness, condition, expiry status, actual durability, or appraisal value. Inspection settings are saved in the mod configuration.
+- **Quick settings:** Show or hide all customer and tooltip overlays together.
 
 #### Balances and inventory
 
 - **Credits:** Add **1,000** or **10,000**. **Wild Favor:** Add **100** or **1,000**.
-- **Set:** Enter a whole number from **0** to **2,147,483,647**, without separators.
+- Enter a whole number without separators, then choose **Set**, **Add**, or **Subtract**. The resulting balance must be between **0** and **2,147,483,647**.
 - **Undo:** Reverse up to ten manual trainer changes for each currency. Later income and spending are preserved.
 - **Keep current balance as minimum:** Tops up the selected currency whenever it drops below the captured balance, even with the menu closed. Turn off the minimum before setting a lower balance. Minimums and undo history reset when a save is loaded or a new game starts. Current balances are kept by the game's normal save process.
-- **Items:** Search the paginated list by name or internal ID. Each search word must appear in either the name or the ID, and exact matches appear first. Item names use the game language when available. Choose an item, enter a quantity from **1 to 50**, and click **Add to inventory**. Only as many as fit will be added.
+- **Items:** Search by name or ID, or filter to your saved favorites. Exact matches appear first. Item names use the game language when available. Select an item and choose a quantity preset or enter **1 to 50**, then click **Add to inventory**. Only as many as fit will be added.
 
 #### Shop and maintenance
 
-- **Faction reputation:** Select a faction, then adjust by **±10** or set a value from **−200 to +200**. Reputation perks update through the game's own logic.
-- **Scavenging:** At the **Dumping Grounds**, view remaining attempts and refill them to the normal allowance. This resets the injury risk tied to the attempt count; it does not remove an existing injury.
-- **Maintenance:** Treat wounds, restore the durability of owned items in shop inventory, or recharge owned rechargeable power sources. The panel reports how many entries were repaired or recharged.
+- **Faction reputation:** Adjust by **±10**, set a value from **−200 to +200**, or undo the last manual reputation change for the selected faction. Reputation perks update through the game's own logic.
+- **Scavenging:** At the **Dumping Grounds**, view remaining attempts and restore one attempt or refill the full allowance. Refilling lowers the injury risk tied to the attempt count. Existing injuries are handled in **Maintenance**.
+- **Maintenance:** Treat wounds, repair owned items, or recharge owned rechargeable power sources. **Service shop inventory** repairs and recharges in one pass and reports both counts.
 
 ### Installation
 
 1. Close the game and extract the ZIP into the `Mods` folder next to `Probably Stolen.exe`. The resulting path should be `Mods\probably_stolen_trainer\manifest.xml`, with the trainer DLL in the same folder.
 2. Start the game, enable **Probably Stolen Trainer** in the main menu under **Mods**, and restart.
-3. Load a save or start a new game. Press **F7** to open or close the trainer. Drag the title bar to move it or press **Shift+F7** to reset its position. The tabs and header controls stay visible while you scroll. The menu starts in English. Use **DE** to switch to German or **EN** to switch back. The trainer saves your choice.
+3. Load a save or start a new game. Press **F7** to open or close the trainer. The sidebar becomes tabs on smaller screens. Navigation stays visible as you scroll. Drag the title bar to move the window or press **Shift+F7** to reset its position. The menu starts in English. Use **DE** to switch to German or **EN** to switch back. The trainer saves your choice.
 
 **Uninstall:** Disable the mod, close the game, and remove `Mods\probably_stolen_trainer`. This does not undo changes already stored in your save.
 
@@ -65,12 +66,12 @@ Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Traine
 
 ### Funktionen (DE)
 
-- **Analyse und Handelswarnung:** Einzelkäufe, Einzelverkäufe und Sammelverkäufe werden inklusive Behälterinhalt auf unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit geprüft. Der Dialog nennt Ware, Stückzahl und Grund, bei längeren Listen auf mehreren Seiten. Du kannst abbrechen oder trotzdem handeln. Nach dem Schließen des Dialogs prüft der Trainer das Angebot erneut. Änderungen an Ware, Menge, Preis oder Behälterinhalt müssen erneut bestätigt werden. Die Warnung ist standardmäßig an und unter **Analyse** abschaltbar.
-- **Kunden und Ware prüfen:** Fahndungsstatus und Augmentierung samt Stufe oben rechts einblenden. Bei Waren lassen sich Echtheit und wahre Qualität getrennt zuschalten. Je nach Ware siehst du unter anderem Reinheit, Weinqualität, Frische, Zustand, Ablaufstatus, Haltbarkeit und Gutachterwert. Die Mod speichert die Anzeigeoptionen.
-- **Guthaben:** Credits um **1.000 / 10.000**, Wild Favor um **100 / 1.000** erhöhen oder einen Wert von **0 bis 2.147.483.647** ohne Trennzeichen setzen. Mit **Rückgängig** lassen sich bis zu zehn manuelle Trainer-Änderungen je Währung zurücknehmen. Spätere Einnahmen und Ausgaben bleiben erhalten. Ein Mindeststand füllt das Guthaben auch bei geschlossenem Menü auf. Vor einem niedrigeren Zielwert den Mindeststand ausschalten. Mindeststände und Rückgängig-Verlauf werden beim Laden oder Neustart einer Partie zurückgesetzt. Aktuelle Guthaben speichert das Spiel regulär.
-- **Gegenstände:** Nach Name oder interner ID suchen. Jedes Suchwort muss im Namen oder in der ID vorkommen. Exakte Treffer stehen zuerst. Lege **1 bis 50** Exemplare ins Ladeninventar, soweit Platz ist. Verfügbare lokalisierte Namen folgen der Spielsprache.
-- **Laden:** Fraktionsruf um **±10** ändern oder **−200 bis +200** setzen. Auf dem Schrottplatz die verbleibenden Suchversuche sehen und auffüllen. Das setzt das versuchsabhängige Verletzungsrisiko zurück, heilt aber keine bestehende Verletzung.
-- **Wartung:** Wunden behandeln, Haltbarkeit eigener Waren im Ladeninventar wiederherstellen und eigene wiederaufladbare Energiequellen aufladen. Das Menü zeigt an, wie viele Inventareinträge repariert oder aufgeladen wurden.
+- **Analyse und Handelswarnung:** Einzelkäufe, Einzelverkäufe und Sammelverkäufe werden inklusive Behälterinhalt auf unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit geprüft. Der Dialog nennt Ware, Stückzahl und Grund, bei längeren Listen auf mehreren Seiten. Nach dem Schließen prüft der Trainer das Angebot erneut. Änderungen an Ware, Menge, Preis oder Behälterinhalt müssen erneut bestätigt werden. Unter **Analyse** lassen sich Warnungen für Käufe und Verkäufe getrennt einstellen oder ganz abschalten.
+- **Kunden und Ware prüfen:** Blende Fahndungsstatus und Augmentierung samt Stufe oben rechts ein. Bei Waren lassen sich Echtheit und wahre Qualität getrennt zuschalten. Je nach Ware siehst du unter anderem Reinheit, Weinqualität, Frische, Zustand, Ablaufstatus, Haltbarkeit und Gutachterwert. Die Schnelleinstellungen schalten alle Anzeigen gemeinsam ein oder aus. Der Trainer speichert die Auswahl.
+- **Guthaben:** Credits um **1.000 / 10.000**, Wild Favor um **100 / 1.000** erhöhen. Eigene Beträge kannst du setzen, addieren oder abziehen. Das Ergebnis muss zwischen **0 und 2.147.483.647** liegen. Mit **Rückgängig** lassen sich bis zu zehn manuelle Änderungen je Währung zurücknehmen. Spätere Einnahmen und Ausgaben bleiben erhalten. Ein Mindeststand füllt das Guthaben auch bei geschlossenem Menü auf. Vor einem niedrigeren Zielwert den Mindeststand ausschalten. Mindeststände und Rückgängig-Verlauf werden beim Laden oder Neustart einer Partie zurückgesetzt. Aktuelle Guthaben speichert das Spiel regulär.
+- **Gegenstände:** Nach Name oder interner ID suchen oder nach gespeicherten Favoriten filtern. Exakte Treffer stehen zuerst. Wähle eine Mengen-Voreinstellung oder gib **1 bis 50** ein. Der Trainer fügt so viele Exemplare hinzu, wie ins Ladeninventar passen. Verfügbare lokalisierte Namen folgen der Spielsprache.
+- **Laden:** Fraktionsruf um **±10** ändern, **−200 bis +200** setzen oder die letzte manuelle Rufänderung je Fraktion rückgängig machen. Auf dem Schrottplatz kannst du einen Suchversuch oder alle auffüllen. Auffüllen senkt das versuchsabhängige Verletzungsrisiko. Bestehende Verletzungen kannst du unter **Wartung** behandeln.
+- **Wartung:** Wunden behandeln, Haltbarkeit eigener Waren im Ladeninventar wiederherstellen und eigene wiederaufladbare Energiequellen aufladen. **Ladeninventar warten** repariert und lädt in einem Durchgang und zeigt beide Anzahlen.
 
 ### Installation (DE)
 

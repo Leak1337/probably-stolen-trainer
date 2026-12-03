@@ -26,9 +26,20 @@ namespace ProbablyStolenTrainer
         private static ConfigEntry<bool> Define(ModConfig config, string key, string de, string en) =>
             config.Define(key, false, "Inspection", () => Text(de, en));
 
-        internal void DrawOptions()
+        internal void DrawOptions(GUIStyle card, GUIStyle heading)
         {
-            GUILayout.Label(Text("Aktueller Kunde", "Current customer"));
+            GUILayout.BeginVertical(card);
+            GUILayout.Label(Text("Schnelleinstellungen", "Quick settings"), heading);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Text("Alle Anzeigen an", "Show all overlays")))
+                SetOverlays(true);
+            if (GUILayout.Button(Text("Alle Anzeigen aus", "Hide all overlays")))
+                SetOverlays(false);
+            GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(card);
+            GUILayout.Label(Text("Aktueller Kunde", "Current customer"), heading);
             if (customerUnavailable)
                 DrawUnavailable();
             else
@@ -36,8 +47,9 @@ namespace ProbablyStolenTrainer
                 DrawToggle(wantedCustomers);
                 DrawToggle(augmentedCustomers);
             }
-            GUILayout.Space(12);
-            GUILayout.Label(Text("Im Infofenster der Ware", "In item tooltips"));
+            GUILayout.EndVertical();
+            GUILayout.BeginVertical(card);
+            GUILayout.Label(Text("Im Infofenster der Ware", "In item tooltips"), heading);
             if (tooltipUnavailable)
                 DrawUnavailable();
             else
@@ -45,22 +57,53 @@ namespace ProbablyStolenTrainer
                 DrawToggle(authenticity);
                 DrawToggle(quality);
             }
-            GUILayout.Space(12);
-            GUILayout.Label(Text("Beim Handeln", "When trading"));
+            GUILayout.EndVertical();
+            GUILayout.BeginVertical(card);
+            GUILayout.Label(Text("Beim Handeln", "When trading"), heading);
             if (TradeWarnings.ApiUnavailable)
                 DrawUnavailable();
             else
+            {
                 DrawToggle(TradeWarnings.Option);
+                bool enabled = GUI.enabled;
+                GUI.enabled = enabled && TradeWarnings.Option.Value;
+                try
+                {
+                    DrawToggle(TradeWarnings.Purchases);
+                    DrawToggle(TradeWarnings.Sales);
+                }
+                finally
+                {
+                    GUI.enabled = enabled;
+                }
+            }
+            GUILayout.EndVertical();
+        }
+
+        private void SetOverlays(bool value)
+        {
+            if (!customerUnavailable)
+            {
+                SetOption(wantedCustomers, value);
+                SetOption(augmentedCustomers, value);
+            }
+            if (!tooltipUnavailable)
+            {
+                SetOption(authenticity, value);
+                SetOption(quality, value);
+            }
         }
 
         private static void DrawUnavailable() =>
             GUILayout.Label(Text("Spiel-API nicht kompatibel. Details im Spielprotokoll.", "Incompatible game API. See the game log."));
 
         private static void DrawToggle(ConfigEntry<bool> option)
+            => SetOption(option, GUILayout.Toggle(option.Value, option.Label()));
+
+        private static void SetOption(ConfigEntry<bool> option, bool value)
         {
-            bool next = GUILayout.Toggle(option.Value, option.Label());
-            if (next != option.Value)
-                option.Set(next);
+            if (value != option.Value)
+                option.Set(value);
         }
 
         internal void DrawCustomer(PlayerStore store)

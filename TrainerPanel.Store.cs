@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using UnityEngine;
@@ -11,19 +12,24 @@ namespace ProbablyStolenTrainer
         private const int MaxReputation = 200;
         private int factionIndex;
         private string reputationInput = "";
+        private readonly Dictionary<StoreReputation, double> reputationUndo = new Dictionary<StoreReputation, double>();
 
         private void ResetStoreTools()
         {
             factionIndex = 0;
             reputationInput = "";
+            reputationUndo.Clear();
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawStoreTools(PlayerStore store)
         {
+            GUILayout.BeginVertical(cardStyle);
             DrawReputation(store);
-            GUILayout.Space(16);
+            GUILayout.EndVertical();
+            GUILayout.BeginVertical(cardStyle);
             DrawScavenging(store);
+            GUILayout.EndVertical();
         }
 
         private void DrawReputation(PlayerStore store)
@@ -77,6 +83,8 @@ namespace ProbablyStolenTrainer
                     message = Text("Ganze Zahl von −200 bis 200 eingeben.", "Enter a whole number from −200 to 200.");
             }
             GUILayout.EndHorizontal();
+            if (EnabledButton(Text("Rufänderung rückgängig", "Undo reputation change"), reputationUndo.ContainsKey(faction)))
+                UndoReputation(faction);
         }
 
         private static bool TryParseReputation(string input, out int value) =>
@@ -94,9 +102,31 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
+            double previous = faction.GetReputationExact();
             faction.SetReputation(Math.Clamp(value, MinReputation, MaxReputation));
-            string amount = DecimalNumber(faction.GetReputationExact());
+            double current = faction.GetReputationExact();
+            double delta = current - previous;
+            if (double.IsNaN(delta) || double.IsInfinity(delta))
+                reputationUndo.Remove(faction);
+            else if (delta != 0)
+                reputationUndo[faction] = delta;
+            string amount = DecimalNumber(current);
             message = Text($"Ruf gesetzt · {amount}", $"Reputation set · {amount}");
+        }
+
+        private void UndoReputation(StoreReputation faction)
+        {
+            double previous = faction.GetReputationExact() - reputationUndo[faction];
+            if (double.IsNaN(previous) || previous < MinReputation || previous > MaxReputation)
+            {
+                message = Text("Rückgängig würde den Rufbereich überschreiten.", "Undo would exceed the reputation range.");
+                return;
+            }
+
+            faction.SetReputation(previous);
+            reputationUndo.Remove(faction);
+            string amount = DecimalNumber(faction.GetReputationExact());
+            message = Text($"Ruf rückgängig · {amount}", $"Reputation undone · {amount}");
         }
 
         private void DrawScavenging(PlayerStore store)
@@ -117,12 +147,21 @@ namespace ProbablyStolenTrainer
 
             int remaining = Math.Max(0, ScavHelper.GetScavTimeLeft());
             GUILayout.Label(Text($"Übrige Suchversuche · {Number(remaining)}", $"Remaining scavenging attempts · {Number(remaining)}"));
-            if (EnabledButton(Text("Suchversuche auffüllen", "Refill scavenging attempts"), store.scavengingAttempts > 0, 220))
+            bool canRefill = store.scavengingAttempts > 0;
+            GUILayout.BeginHorizontal();
+            if (EnabledButton(Text("Einen Versuch auffüllen", "Restore one attempt"), canRefill))
+            {
+                store.scavengingAttempts--;
+                map.UpdateScavUI();
+                message = Text("Ein Suchversuch aufgefüllt.", "One scavenging attempt restored.");
+            }
+            if (EnabledButton(Text("Alle Versuche auffüllen", "Refill all attempts"), canRefill))
             {
                 ScavHelper.ResetScavenging();
                 map.UpdateScavUI();
                 message = Text("Suchversuche aufgefüllt.", "Scavenging attempts refilled.");
             }
+            GUILayout.EndHorizontal();
         }
 
         private static MapUIManager GetDumpingGroundsMap()

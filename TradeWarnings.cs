@@ -17,12 +17,18 @@ namespace ProbablyStolenTrainer
         private static bool resuming;
 
         internal static ConfigEntry<bool> Option { get; private set; }
+        internal static ConfigEntry<bool> Purchases { get; private set; }
+        internal static ConfigEntry<bool> Sales { get; private set; }
         internal static bool ApiUnavailable { get; private set; }
 
         internal static void Initialize(ModConfig config)
         {
             Option = config.Define("warn_risky_trade", true, "Inspection",
                 () => Text("Vor riskanter Ware beim Handel warnen", "Warn about risky goods when trading"));
+            Purchases = config.Define("warn_risky_purchases", true, "Inspection",
+                () => Text("Bei Käufen warnen", "Warn on purchases"));
+            Sales = config.Define("warn_risky_sales", true, "Inspection",
+                () => Text("Bei Verkäufen warnen", "Warn on sales"));
         }
 
         internal static void Reset()
@@ -143,6 +149,8 @@ namespace ProbablyStolenTrainer
         {
             if (advancing)
                 return false;
+            if (!IsEnabledFor(buying))
+                return true;
 
             GenericConfirmationUIManager dialog = GenericConfirmationUIManager.Instance;
             if (dialog == null || dialog.panel == null)
@@ -221,7 +229,7 @@ namespace ProbablyStolenTrainer
             if (warnings.Length > PageSize)
                 entries.Add($"{offset + 1}–{end} / {warnings.Length}");
 
-            Action onConfirm = () => ContinueAfterDialog(dialog, token, hasMore ? OpenNextPage : completeTrade);
+            Action onConfirm = () => ContinueAfterDialog(dialog, token, buying, hasMore ? OpenNextPage : completeTrade);
             dialog.OpenPanel(string.Join("\n", entries), hasMore ? Text("Weiter", "Next") : Text("Trotzdem handeln", "Trade anyway"),
                 Text("Abbrechen", "Cancel"), onConfirm, () => { if (pending == token) Reset(); });
 
@@ -234,7 +242,10 @@ namespace ProbablyStolenTrainer
             }
         }
 
-        private static void ContinueAfterDialog(GenericConfirmationUIManager dialog, object token, Action continuation)
+        private static bool IsEnabledFor(bool buying) =>
+            Option?.Value == true && (buying ? Purchases : Sales)?.Value == true;
+
+        private static void ContinueAfterDialog(GenericConfirmationUIManager dialog, object token, bool buying, Action continuation)
         {
             if (pending != token || advancing)
                 return;
@@ -244,12 +255,16 @@ namespace ProbablyStolenTrainer
 
             bool QueueContinuation()
             {
-                ModHelper.StartCoroutine(Option.Config.ModId, WaitForDialogToClose(dialog, token, continuation));
-                return true;
+                if (ModHelper.StartCoroutine(Option.Config.ModId, WaitForDialogToClose(dialog, token, buying, continuation)) != null)
+                    return true;
+
+                Reset();
+                UnityEngine.Debug.LogWarning("Probably Stolen Trainer: could not schedule the trade confirmation. Confirm the offer again.");
+                return false;
             }
         }
 
-        private static IEnumerator WaitForDialogToClose(GenericConfirmationUIManager dialog, object token, Action continuation)
+        private static IEnumerator WaitForDialogToClose(GenericConfirmationUIManager dialog, object token, bool buying, Action continuation)
         {
             // The game closes its confirmation after the callback returns.
             yield return null;
@@ -257,7 +272,7 @@ namespace ProbablyStolenTrainer
                 yield break;
 
             advancing = false;
-            if (Option?.Value != true || dialog == null || dialog.panel == null || dialog.panel.activeSelf)
+            if (!IsEnabledFor(buying) || dialog == null || dialog.panel == null || dialog.panel.activeSelf)
             {
                 Reset();
                 yield break;

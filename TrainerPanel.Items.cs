@@ -14,6 +14,9 @@ namespace ProbablyStolenTrainer
     {
         private const int PageSize = 6;
         private const int MaximumQuantity = 50;
+        private static readonly string[] QuantityPresets = { "1", "5", "10", "25", "50" };
+        private static ConfigEntry<string> savedFavorites;
+        private static HashSet<string> favorites;
 
         private List<ItemCatalogEntry> catalog;
         private Locale catalogLocale;
@@ -22,6 +25,14 @@ namespace ProbablyStolenTrainer
         private string search = "";
         private string quantity = "1";
         private int page;
+        private bool favoritesOnly;
+
+        internal static void ConfigureFavorites(ModConfig config)
+        {
+            savedFavorites = config.Define("favorite_items", "", "Items", () => Text("Gespeicherte Favoriten", "Saved favorites"));
+            favorites = new HashSet<string>((savedFavorites.Value ?? "").Split(new[] { '\n' },
+                StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+        }
 
         private void ResetItems()
         {
@@ -32,6 +43,7 @@ namespace ProbablyStolenTrainer
             search = "";
             quantity = "1";
             page = 0;
+            favoritesOnly = false;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -41,13 +53,19 @@ namespace ProbablyStolenTrainer
             if (catalog == null || (Event.current.type == EventType.Layout && catalogLocale != locale))
                 LoadCatalog(locale);
 
+            bool columns = UseContentColumns;
+            if (columns)
+                GUILayout.BeginHorizontal();
+            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
+            GUILayout.Label(Text("Nach Name oder ID suchen", "Search by name or ID"));
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Text("Name oder ID", "Name or ID"), GUILayout.Width(95));
             string nextSearch = GUILayout.TextField(search);
+            bool nextFavoritesOnly = GUILayout.Toggle(favoritesOnly, Text("Favoriten", "Favorites"));
             GUILayout.EndHorizontal();
-            if (nextSearch != search)
+            if (nextSearch != search || nextFavoritesOnly != favoritesOnly)
             {
                 search = nextSearch;
+                favoritesOnly = nextFavoritesOnly;
                 FilterItems();
                 GUIUtility.ExitGUI();
             }
@@ -57,8 +75,7 @@ namespace ProbablyStolenTrainer
             for (int index = first; index < last; index++)
             {
                 ItemCatalogEntry entry = matches[index];
-                string label = entry == selectedItem ? $"> {entry.Name}" : entry.Name;
-                if (GUILayout.Button(label, GUILayout.Height(22)))
+                if (GUILayout.Button(entry.Name, entry == selectedItem ? selectedNavStyle : navStyle))
                 {
                     selectedItem = entry;
                     message = "";
@@ -81,16 +98,29 @@ namespace ProbablyStolenTrainer
                 page += nextPage ? 1 : -1;
                 GUIUtility.ExitGUI();
             }
+            GUILayout.EndVertical();
 
-            GUILayout.Space(6);
-            GUILayout.Label(selectedItem?.Id ?? Text("Gegenstand auswählen", "Select an item"));
+            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
+            GUILayout.Label(selectedItem?.Id ?? Text("Gegenstand auswählen", "Select an item"), titleStyle);
+            bool saved = selectedItem != null && favorites.Contains(selectedItem.Id);
+            string favoriteLabel = saved ? Text("Favorit entfernen", "Remove favorite") : Text("Als Favorit speichern", "Save favorite");
+            if (EnabledButton(favoriteLabel, selectedItem != null))
+                ToggleFavorite(selectedItem.Id);
+
+            GUILayout.Label(Text($"Menge (1–{MaximumQuantity})", $"Quantity (1–{MaximumQuantity})"));
+            quantity = GUILayout.TextField(quantity);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Text($"Menge (1–{MaximumQuantity})", $"Quantity (1–{MaximumQuantity})"), GUILayout.Width(120));
-            quantity = GUILayout.TextField(quantity, GUILayout.Width(60));
-            GUILayout.FlexibleSpace();
-            if (EnabledButton(Text("Ins Inventar", "Add to inventory"), selectedItem != null, 140))
-                SpawnSelectedItem();
+            foreach (string preset in QuantityPresets)
+            {
+                if (GUILayout.Button(preset))
+                    quantity = preset;
+            }
             GUILayout.EndHorizontal();
+            if (EnabledButton(Text("Ins Inventar", "Add to inventory"), selectedItem != null, primaryButtonStyle))
+                SpawnSelectedItem();
+            GUILayout.EndVertical();
+            if (columns)
+                GUILayout.EndHorizontal();
         }
 
         private void LoadCatalog(Locale locale)
@@ -112,9 +142,25 @@ namespace ProbablyStolenTrainer
         {
             string query = search.Trim();
             matches = ItemCatalogEntry.Search(catalog, query);
+            if (favoritesOnly)
+                matches = matches.Where(entry => favorites.Contains(entry.Id)).ToList();
             selectedItem = null;
             page = 0;
             message = "";
+        }
+
+        private void ToggleFavorite(string id)
+        {
+            bool added = favorites.Add(id);
+            if (!added)
+                favorites.Remove(id);
+            savedFavorites.Set(string.Join("\n", favorites.OrderBy(itemId => itemId, StringComparer.Ordinal)));
+
+            if (favoritesOnly && !added)
+            {
+                FilterItems();
+                GUIUtility.ExitGUI();
+            }
         }
 
         private void SpawnSelectedItem()
