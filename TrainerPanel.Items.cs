@@ -27,6 +27,8 @@ namespace ProbablyStolenTrainer
         private string quantity = "1";
         private int page;
         private bool favoritesOnly;
+        private string lastAddedId;
+        private int lastAddedCount;
         private GameGridInventory stockInventory;
         private string stockItemId;
         private long stockCount;
@@ -49,6 +51,8 @@ namespace ProbablyStolenTrainer
             quantity = "1";
             page = 0;
             favoritesOnly = false;
+            lastAddedId = null;
+            lastAddedCount = 0;
             stockInventory = null;
             stockItemId = null;
         }
@@ -100,6 +104,13 @@ namespace ProbablyStolenTrainer
                 search = nextSearch;
                 favoritesOnly = nextFavoritesOnly;
                 FilterItems();
+                GUIUtility.ExitGUI();
+            }
+
+            if (lastAddedId != null && GUILayout.Button(Text("Zuletzt hinzugefügt auswählen", "Select last added item")))
+            {
+                RecallLastItem();
+                GUI.FocusControl("");
                 GUIUtility.ExitGUI();
             }
 
@@ -157,6 +168,11 @@ namespace ProbablyStolenTrainer
 
             GUILayout.Label(selectedItem.Name, theme.ItemTitle);
             GUILayout.Label(selectedItem.Id);
+            if (GUILayout.Button(Text("Item-ID kopieren", "Copy item ID")))
+            {
+                GUIUtility.systemCopyBuffer = selectedItem.Id;
+                message = Text("Item-ID kopiert.", "Item ID copied.");
+            }
             GUILayout.Space(SectionGap);
             bool saved = favorites.Contains(selectedItem.Id);
             string favoriteLabel = saved ? Text("Favorit entfernen", "Remove favorite") : Text("Als Favorit speichern", "Save favorite");
@@ -241,6 +257,22 @@ namespace ProbablyStolenTrainer
             selectedItem = selectedId == null ? null : matches.FirstOrDefault(entry => entry.Id == selectedId);
             page = selectedItem == null ? 0 : matches.IndexOf(selectedItem) / PageSize;
             message = "";
+        }
+
+        private void RecallLastItem()
+        {
+            ItemCatalogEntry previous = catalog.Find(entry => entry.Id == lastAddedId);
+            if (previous == null)
+            {
+                message = Text("Der letzte Gegenstand ist nicht mehr verfügbar.", "The last item is no longer available.");
+                return;
+            }
+
+            favoritesOnly = false;
+            search = previous.Id;
+            selectedItem = previous;
+            quantity = lastAddedCount.ToString(CultureInfo.InvariantCulture);
+            FilterItems();
         }
 
         private void ToggleFavorite(string id)
@@ -351,6 +383,11 @@ namespace ProbablyStolenTrainer
             finally
             {
                 stockItemId = null;
+                if (added > 0)
+                {
+                    lastAddedId = id;
+                    lastAddedCount = added;
+                }
             }
 
             message = added == requested
