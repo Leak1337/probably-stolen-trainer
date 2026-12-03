@@ -29,11 +29,12 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 #### Balances and inventory
 
 - **Credits:** Add **1,000** or **10,000**. **Wild Favor:** Add **100** or **1,000**.
-- Enter a whole number without separators and choose **Set**. Open **More balance options** to add it, subtract it, or use it as the minimum. The resulting balance must be between **0** and **2,147,483,647**.
+- Enter a whole number without separators and choose **Set**. Turn on **Add or subtract an amount** to adjust the existing balance. The resulting balance must be between **0** and **2,147,483,647**.
 - **Undo:** Reverse up to ten manual trainer changes for each currency. Later income and spending are preserved.
-- **Minimum balance:** Keep the current balance or enter a custom minimum. The trainer tops up the selected currency whenever it drops below that amount, even with the menu closed. Turn off the minimum before setting a lower balance. Minimums and undo history reset when a save is loaded or a new game starts. The game saves current balances normally.
+- **Keep current balance as minimum:** Tops up the selected currency whenever it drops below the captured balance, even with the menu closed. Turn off the minimum before setting a lower balance. Minimums and undo history reset when a save is loaded or a new game starts. The game saves current balances normally.
 - **Items:** Search by name or ID, or filter to your saved favorites. Exact matches appear first. Press **Enter** in the search field to select the first visible result. Check the item name and ID, then set the quantity with **− / +**, a preset, or a number from **1 to 50**. The add button shows the requested quantity, and the result shows how many fit.
-- **Top up stock:** Check how many units of the selected item you own in the shop, including those in containers. **Top up to** uses the entered quantity as a target and adds only the missing units that fit.
+
+**Unreleased on `main`:** The Items tab counts owned units, including those in containers. **Top up to** fills only the missing quantity. **More balance options** lets you use the entered amount as a custom minimum.
 
 #### Shop and maintenance
 
@@ -69,11 +70,12 @@ Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Traine
 
 - **Analyse und Handelswarnung:** Einzelkäufe, Einzelverkäufe und Sammelverkäufe werden inklusive Behälterinhalt auf unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit geprüft. Der Dialog nennt Ware, Stückzahl und Grund, bei längeren Listen auf mehreren Seiten. Nach dem Schließen prüft der Trainer das Angebot erneut. Änderungen an Ware, Menge, Preis oder Behälterinhalt müssen erneut bestätigt werden. Unter **Analyse** lassen sich Warnungen für Käufe und Verkäufe getrennt einstellen oder ganz abschalten.
 - **Kunden und Ware prüfen:** Blende Fahndungsstatus und Augmentierung samt Stufe oben rechts ein. Bei Waren lassen sich Echtheit und wahre Qualität getrennt zuschalten. Je nach Ware siehst du unter anderem Reinheit, Weinqualität, Frische, Zustand, Ablaufstatus, Haltbarkeit und Gutachterwert. Die Schnelleinstellungen schalten alle Anzeigen gemeinsam ein oder aus. Der Trainer speichert die Auswahl.
-- **Guthaben:** Credits um **1.000 / 10.000**, Wild Favor um **100 / 1.000** erhöhen. Eigene Beträge kannst du setzen, addieren oder abziehen. Unter **Weitere Guthabenoptionen** kannst du den eingegebenen Betrag als Mindeststand verwenden. Das Guthaben muss zwischen **0 und 2.147.483.647** liegen. Mit **Rückgängig** lassen sich bis zu zehn manuelle Änderungen je Währung zurücknehmen. Spätere Einnahmen und Ausgaben bleiben erhalten. Ein Mindeststand füllt das Guthaben auch bei geschlossenem Menü auf. Vor einem niedrigeren Zielwert den Mindeststand ausschalten. Mindeststände und Rückgängig-Verlauf werden beim Laden oder Neustart einer Partie zurückgesetzt. Aktuelle Guthaben speichert das Spiel regulär.
+- **Guthaben:** Credits um **1.000 / 10.000**, Wild Favor um **100 / 1.000** erhöhen. Eigene Beträge kannst du setzen, addieren oder abziehen. Das Ergebnis muss zwischen **0 und 2.147.483.647** liegen. Mit **Rückgängig** lassen sich bis zu zehn manuelle Änderungen je Währung zurücknehmen. Spätere Einnahmen und Ausgaben bleiben erhalten. Ein Mindeststand füllt das Guthaben auch bei geschlossenem Menü auf. Vor einem niedrigeren Zielwert den Mindeststand ausschalten. Mindeststände und Rückgängig-Verlauf werden beim Laden oder Neustart einer Partie zurückgesetzt. Aktuelle Guthaben speichert das Spiel regulär.
 - **Gegenstände:** Nach Name oder interner ID suchen oder nach gespeicherten Favoriten filtern. Exakte Treffer stehen zuerst. Mit **Enter** im Suchfeld wählst du den ersten sichtbaren Treffer. Prüfe Name und ID und wähle die Menge mit **− / +**, einer Voreinstellung oder einer Zahl von **1 bis 50**. Die Schaltfläche zeigt die gewünschte Menge, die Rückmeldung die tatsächlich hinzugefügte Anzahl.
-- **Bestand auffüllen:** Der Trainer zählt deine Exemplare des ausgewählten Gegenstands im Laden, auch in Behältern. Mit **Auf … auffüllen** verwendest du die eingegebene Menge als Ziel. Der Trainer fügt nur die fehlenden Exemplare hinzu, für die Platz ist.
 - **Laden:** Fraktionsruf um **±10** ändern, **−200 bis +200** setzen oder die letzte manuelle Rufänderung je Fraktion rückgängig machen. Auf dem Schrottplatz kannst du einen Suchversuch oder alle auffüllen. Auffüllen senkt das versuchsabhängige Verletzungsrisiko. Bestehende Verletzungen kannst du unter **Wartung** behandeln.
 - **Wartung:** Wunden behandeln, Haltbarkeit eigener Waren im Ladeninventar wiederherstellen und eigene wiederaufladbare Energiequellen aufladen. **Ladeninventar warten** repariert und lädt in einem Durchgang und zeigt beide Anzahlen.
+
+**Noch unveröffentlicht auf `main`:** Der Gegenstände-Reiter zählt eigene Exemplare, auch in Behältern. **Auf … auffüllen** ergänzt nur die fehlende Menge. Unter **Weitere Guthabenoptionen** lässt sich der eingegebene Betrag als Mindeststand verwenden.
 
 ### Installation (DE)
 
