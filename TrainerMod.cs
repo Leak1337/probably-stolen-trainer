@@ -109,7 +109,7 @@ namespace ProbablyStolenTrainer
 
         internal static void ConfigureLanguage(ModConfig config)
         {
-            german = config.Define("german_menu", SystemUsesGerman, "Trainer",
+            german = config.Define("german_menu", false, "Trainer",
                 () => Text("Deutsche Menüsprache", "German menu language"));
         }
 
@@ -428,8 +428,7 @@ namespace ProbablyStolenTrainer
 
         private static string DecimalNumber(double value) => value.ToString("0.##", IsGerman ? German : English);
 
-        private static bool IsGerman => german?.Value ?? SystemUsesGerman;
-        private static bool SystemUsesGerman => Application.systemLanguage == SystemLanguage.German;
+        private static bool IsGerman => german?.Value == true;
     }
 
     internal sealed class BalanceControl

@@ -1,48 +1,8 @@
 # Probably Stolen Trainer
 
-[Deutsch](#deutsch) · [English](#english)
+[English](#english) · [Deutsch](#deutsch)
 
-**[Direktdownload / Direct download (ZIP)](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip)** · [Alle Versionen / All releases](https://github.com/Leak1337/probably-stolen-trainer/releases)
-
-## Deutsch
-
-Ein Live-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut gegen Version **100-Rev13**.
-
-### Installation
-
-1. Entpacke das ZIP aus dem Direktdownload in den Ordner `Mods` neben `Probably Stolen.exe`. Die Datei `manifest.xml` liegt danach in `Mods\probably_stolen_trainer`.
-2. Aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
-3. Lade einen Spielstand oder starte ein neues Spiel. Drücke **F7**, um das Menü zu öffnen oder zu schließen. Mit **DE / EN** wechselst du die Menüsprache. Der Trainer speichert die Auswahl in seiner Mod-Konfiguration. Standardmäßig nutzt er bei deutscher Systemsprache Deutsch, sonst Englisch.
-
-### Funktionen
-
-- **Credits** um 1.000 oder 10.000 und **Wild Favor** um 100 oder 1.000 erhöhen.
-- **Guthaben setzen.** Gib eine ganze Zahl von 0 bis 2.147.483.647 ohne Tausendertrennzeichen ein und klicke **Setzen**.
-- **Guthabenänderungen rückgängig machen.** Mit dem jeweiligen Knopf neben **Setzen** kannst du bis zu zehn manuelle Trainer-Änderungen pro Währung Schritt für Schritt rückgängig machen. Spätere Einnahmen und Ausgaben bleiben erhalten. Beim Laden eines Spielstands oder Starten eines neuen Spiels wird der Verlauf geleert.
-- **Mindeststand halten.** Aktiviere die Option bei der gewünschten Währung. Fällt das Guthaben unter den Stand bei Aktivierung, füllt der Trainer es bis zu diesem Wert auf. Der Mindeststand bleibt bei geschlossenem Trainer-Menü aktiv und wird beim Laden eines Spielstands oder Starten eines neuen Spiels zurückgesetzt. Schalte ihn aus, bevor du einen niedrigeren Wert setzt.
-- **Gegenstände hinzufügen.** Öffne den Reiter **Gegenstände** und suche nach Name oder ID. Bei mehreren Suchwörtern muss jedes Wort im Namen oder in der ID vorkommen. Exakte Treffer stehen zuerst. Wähle einen Treffer und gib eine Menge von 1 bis 50 ein. **Ins Inventar** fügt so viele Einheiten hinzu, wie im Ladeninventar Platz haben. Die Liste verwendet die Spielsprache, sofern ein lokalisierter Name verfügbar ist.
-- **Personen und Ware analysieren.** Unter **F7 → Analyse** schaltest du jede Anzeige einzeln ein. Die Kundenanzeige oben rechts zeigt Fahndungsstatus und Augmentierung samt Stufe. Fahre mit der Maus über Ware, um unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit zu erkennen. Je nach Ware zeigt der Tooltip die tatsächliche Reinheit, Frische, Qualität, Haltbarkeit oder den Gutachterwert. Das Spiel speichert die gewählten Anzeigeoptionen in der Mod-Konfiguration.
-- **Handelswarnung.** Bei regulären Einzelkäufen, Einzelverkäufen und Sammelverkäufen nennt ein zusätzlicher Dialog riskante Ware, die Stückzahl und die Gründe. Er prüft auch den Inhalt von Behältern im Angebot. Wähle **Abbrechen** oder **Trotzdem handeln**. Haben sich Ware, Menge oder Preis geändert, bestätige das aktuelle Angebot erneut. Die Warnung ist standardmäßig aktiv und lässt sich unter **F7 → Analyse** abschalten.
-- **Fraktionsruf bearbeiten.** Unter **F7 → Laden** wählst du eine Fraktion und änderst ihren Ruf um 10 Punkte oder setzt einen Wert zwischen −200 und +200. Das Spiel aktualisiert die Rufvorteile über seine eigene Rufberechnung.
-- **Suchversuche auffüllen.** Öffne **F7 → Laden** auf dem Schrottplatz. Die Schaltfläche füllt die üblichen Suchversuche auf und setzt das von der Versuchsanzahl abhängige Verletzungsrisiko zurück. Eine aktuelle Verletzung wirkt weiter.
-- **Wartung.** Öffne **F7 → Wartung**, um Verletzungen zu behandeln, die Haltbarkeit eigener Gegenstände im Ladeninventar wiederherzustellen oder eigene wiederaufladbare Energiequellen aufzufüllen.
-- Das F7-Menü bleibt bei Auflösungswechseln im sichtbaren Bereich. Ziehe es an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Bei wenig Platz lässt sich der Inhalt scrollen.
-
-Das Spiel übernimmt die aktuellen Guthaben beim regulären Speichern. Zum Entfernen deaktiviere den Mod und lösche bei geschlossenem Spiel den Ordner `Mods\probably_stolen_trainer`.
-
-### Kompilieren
-
-Führe den Befehl im Quellcodeordner mit dem .NET SDK aus und ersetze den Beispielpfad durch den Ordner mit `Probably Stolen.exe`.
-
-```powershell
-dotnet build -c Release -p:GameDirectory='D:\Pfad\zu\Probably Stolen'
-```
-
-Kopiere `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` und `manifest.xml` in `Mods\probably_stolen_trainer`.
-
-Prüfe nach einem Spielupdate den Build gegen den Ordner der neuen Spielversion mit `--no-incremental -warnaserror`. Fehlende Spiel-DLLs werden vor dem Kompilieren gemeldet. Die Handelswarnung überspringt Hooks mit abweichender Methodensignatur und schreibt einen Hinweis ins Spielprotokoll. Trage eine neue Spielversion erst nach der Kompatibilitätsprüfung in `manifest.xml` ein.
-
-[Modding-Dokumentation der Entwickler](https://github.com/dragonpan2/probably-stolen-modding)
+**[Direct download / Direktdownload (ZIP)](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip)** · [All releases / Alle Versionen](https://github.com/Leak1337/probably-stolen-trainer/releases)
 
 ## English
 
@@ -52,7 +12,7 @@ A live mod for **Probably Stolen – Cyberpunk Shopkeeper Sim**, built against v
 
 1. Extract the direct-download ZIP into the `Mods` folder next to `Probably Stolen.exe`. The `manifest.xml` file should then be in `Mods\probably_stolen_trainer`.
 2. Enable **Probably Stolen Trainer** under **Mods** in the main menu and restart the game.
-3. Load a save or start a new game. Press **F7** to open or close the menu. Use **DE / EN** to switch languages. The trainer saves your choice in its mod configuration. It defaults to German on German systems and English everywhere else.
+3. Load a save or start a new game. Press **F7** to open or close the menu. The menu defaults to English. Choose **DE** to switch to German or **EN** to switch back. The trainer saves your choice.
 
 ### Features
 
@@ -84,10 +44,50 @@ After a game update, build against the new game's installation folder with `--no
 
 [Developer modding documentation](https://github.com/dragonpan2/probably-stolen-modding)
 
-## Lizenz und Herkunft / License and attribution
+## Deutsch
 
-**Original-Repository / Original project:** [Leak1337/probably-stolen-trainer](https://github.com/Leak1337/probably-stolen-trainer).
+Ein Live-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut gegen Version **100-Rev13**.
 
-Der eigene, nicht separat gekennzeichnete Projektcode auf diesem Stand steht unter [GPL-3.0-only](LICENSE). Bei Weitergabe gelten die Quellcodepflichten der GPL. Gemäß § 7(b) muss der Herkunftshinweis mit dem Link zum Original-Repository aus [NOTICE](NOTICE) bei übernommenem geschütztem Code erhalten bleiben, auch in Ausschnitten. Die reine private Nutzung löst keine Pflicht zur Offenlegung aus. Für bereits unter [Apache 2.0](LICENSE-APACHE-2.0) bereitgestellte Fassungen bleiben die damaligen Rechte bestehen. Fremdmaterial und ausdrücklich anders lizenzierte Dateien behalten ihre eigenen Bedingungen. Das Spiel und seine Dateien werden dadurch nicht lizenziert.
+### Installation
+
+1. Entpacke das ZIP aus dem Direktdownload in den Ordner `Mods` neben `Probably Stolen.exe`. Die Datei `manifest.xml` liegt danach in `Mods\probably_stolen_trainer`.
+2. Aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
+3. Lade einen Spielstand oder starte ein neues Spiel. Drücke **F7**, um das Menü zu öffnen oder zu schließen. Das Menü ist standardmäßig auf Englisch. Wähle **DE**, um auf Deutsch zu wechseln, oder **EN**, um zu Englisch zurückzukehren. Der Trainer speichert deine Auswahl.
+
+### Funktionen
+
+- **Credits** um 1.000 oder 10.000 und **Wild Favor** um 100 oder 1.000 erhöhen.
+- **Guthaben setzen.** Gib eine ganze Zahl von 0 bis 2.147.483.647 ohne Tausendertrennzeichen ein und klicke **Setzen**.
+- **Guthabenänderungen rückgängig machen.** Mit dem jeweiligen Knopf neben **Setzen** kannst du bis zu zehn manuelle Trainer-Änderungen pro Währung Schritt für Schritt rückgängig machen. Spätere Einnahmen und Ausgaben bleiben erhalten. Beim Laden eines Spielstands oder Starten eines neuen Spiels wird der Verlauf geleert.
+- **Mindeststand halten.** Aktiviere die Option bei der gewünschten Währung. Fällt das Guthaben unter den Stand bei Aktivierung, füllt der Trainer es bis zu diesem Wert auf. Der Mindeststand bleibt bei geschlossenem Trainer-Menü aktiv und wird beim Laden eines Spielstands oder Starten eines neuen Spiels zurückgesetzt. Schalte ihn aus, bevor du einen niedrigeren Wert setzt.
+- **Gegenstände hinzufügen.** Öffne den Reiter **Gegenstände** und suche nach Name oder ID. Bei mehreren Suchwörtern muss jedes Wort im Namen oder in der ID vorkommen. Exakte Treffer stehen zuerst. Wähle einen Treffer und gib eine Menge von 1 bis 50 ein. **Ins Inventar** fügt so viele Einheiten hinzu, wie im Ladeninventar Platz haben. Die Liste verwendet die Spielsprache, sofern ein lokalisierter Name verfügbar ist.
+- **Personen und Ware analysieren.** Unter **F7 → Analyse** schaltest du jede Anzeige einzeln ein. Die Kundenanzeige oben rechts zeigt Fahndungsstatus und Augmentierung samt Stufe. Fahre mit der Maus über Ware, um unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit zu erkennen. Je nach Ware zeigt der Tooltip die tatsächliche Reinheit, Frische, Qualität, Haltbarkeit oder den Gutachterwert. Das Spiel speichert die gewählten Anzeigeoptionen in der Mod-Konfiguration.
+- **Handelswarnung.** Bei regulären Einzelkäufen, Einzelverkäufen und Sammelverkäufen nennt ein zusätzlicher Dialog riskante Ware, die Stückzahl und die Gründe. Er prüft auch den Inhalt von Behältern im Angebot. Wähle **Abbrechen** oder **Trotzdem handeln**. Haben sich Ware, Menge oder Preis geändert, bestätige das aktuelle Angebot erneut. Die Warnung ist standardmäßig aktiv und lässt sich unter **F7 → Analyse** abschalten.
+- **Fraktionsruf bearbeiten.** Unter **F7 → Laden** wählst du eine Fraktion und änderst ihren Ruf um 10 Punkte oder setzt einen Wert zwischen −200 und +200. Das Spiel aktualisiert die Rufvorteile über seine eigene Rufberechnung.
+- **Suchversuche auffüllen.** Öffne **F7 → Laden** auf dem Schrottplatz. Die Schaltfläche füllt die üblichen Suchversuche auf und setzt das von der Versuchsanzahl abhängige Verletzungsrisiko zurück. Eine aktuelle Verletzung wirkt weiter.
+- **Wartung.** Öffne **F7 → Wartung**, um Verletzungen zu behandeln, die Haltbarkeit eigener Gegenstände im Ladeninventar wiederherzustellen oder eigene wiederaufladbare Energiequellen aufzufüllen.
+- Das F7-Menü bleibt bei Auflösungswechseln im sichtbaren Bereich. Ziehe es an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Bei wenig Platz lässt sich der Inhalt scrollen.
+
+Das Spiel übernimmt die aktuellen Guthaben beim regulären Speichern. Zum Entfernen deaktiviere den Mod und lösche bei geschlossenem Spiel den Ordner `Mods\probably_stolen_trainer`.
+
+### Kompilieren
+
+Führe den Befehl im Quellcodeordner mit dem .NET SDK aus und ersetze den Beispielpfad durch den Ordner mit `Probably Stolen.exe`.
+
+```powershell
+dotnet build -c Release -p:GameDirectory='D:\Pfad\zu\Probably Stolen'
+```
+
+Kopiere `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` und `manifest.xml` in `Mods\probably_stolen_trainer`.
+
+Prüfe nach einem Spielupdate den Build gegen den Ordner der neuen Spielversion mit `--no-incremental -warnaserror`. Fehlende Spiel-DLLs werden vor dem Kompilieren gemeldet. Die Handelswarnung überspringt Hooks mit abweichender Methodensignatur und schreibt einen Hinweis ins Spielprotokoll. Trage eine neue Spielversion erst nach der Kompatibilitätsprüfung in `manifest.xml` ein.
+
+[Modding-Dokumentation der Entwickler](https://github.com/dragonpan2/probably-stolen-modding)
+
+## License and attribution / Lizenz und Herkunft
+
+**Original project / Original-Repository** [Leak1337/probably-stolen-trainer](https://github.com/Leak1337/probably-stolen-trainer).
 
 The project's original code at this revision is licensed under [GPL-3.0-only](LICENSE), except where separate terms are stated. Distribution is subject to the GPL's corresponding source requirements. Under section 7(b), preserve the original repository URL in the attribution notice in [NOTICE](NOTICE) when distributing covered code, including copyrightable excerpts. Private use does not require disclosure. Earlier copies made available under [Apache 2.0](LICENSE-APACHE-2.0) retain their existing terms. Third-party material and files expressly licensed separately retain their own terms. This does not license the game or its files.
+
+Der eigene, nicht separat gekennzeichnete Projektcode auf diesem Stand steht unter [GPL-3.0-only](LICENSE). Bei Weitergabe gelten die Quellcodepflichten der GPL. Gemäß § 7(b) muss der Herkunftshinweis mit dem Link zum Original-Repository aus [NOTICE](NOTICE) bei übernommenem geschütztem Code erhalten bleiben, auch in Ausschnitten. Die reine private Nutzung löst keine Pflicht zur Offenlegung aus. Für bereits unter [Apache 2.0](LICENSE-APACHE-2.0) bereitgestellte Fassungen bleiben die damaligen Rechte bestehen. Fremdmaterial und ausdrücklich anders lizenzierte Dateien behalten ihre eigenen Bedingungen. Das Spiel und seine Dateien werden dadurch nicht lizenziert.
