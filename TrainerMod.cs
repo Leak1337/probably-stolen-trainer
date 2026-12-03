@@ -16,6 +16,7 @@ namespace ProbablyStolenTrainer
         {
             ModConfig config = ModHelper.GetConfig(manifest.ID);
             TrainerPanel.ConfigureLanguage(config);
+            TrainerPanel.ConfigureMenuLayout(config);
             TrainerPanel.ConfigureFavorites(config);
             inspection = new InspectionOptions(config);
             TradeWarnings.Initialize(config);
@@ -208,14 +209,15 @@ namespace ProbablyStolenTrainer
             float scale = GetMenuScale(screenWidth, screenHeight);
             int width = (int)(screenWidth / scale);
             int height = (int)(screenHeight / scale);
-            window = FitWindow(window, width, height);
+            bool classic = UsesClassicMenu;
+            window = FitWindow(window, width, height, classic);
 
             Matrix4x4 previousMatrix = GUI.matrix;
             try
             {
                 GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
                 window = GUI.Window(GetInstanceID(), window, DrawPanel, GUIContent.none, GUIStyle.none);
-                window = FitWindow(window, width, height);
+                window = FitWindow(window, width, height, classic);
             }
             finally
             {
@@ -226,10 +228,10 @@ namespace ProbablyStolenTrainer
         internal static float GetMenuScale(int screenWidth, int screenHeight) =>
             Math.Clamp(Math.Min(screenWidth / 820f, screenHeight / 650f), 1f, 3.2f);
 
-        internal static Rect FitWindow(Rect bounds, int screenWidth, int screenHeight)
+        internal static Rect FitWindow(Rect bounds, int screenWidth, int screenHeight, bool classic)
         {
-            float width = Math.Min(WindowWidth, screenWidth);
-            float height = Math.Min(WindowHeight, screenHeight);
+            float width = Math.Min(classic ? ClassicWidth : WindowWidth, screenWidth);
+            float height = Math.Min(classic ? ClassicHeight : WindowHeight, screenHeight);
             return new Rect(
                 Math.Clamp(bounds.x, 0, screenWidth - width),
                 Math.Clamp(bounds.y, 0, screenHeight - height),
@@ -245,13 +247,26 @@ namespace ProbablyStolenTrainer
             try
             {
                 GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
-                PreparePanelStyles();
-                GUI.skin = panelSkin;
+                bool classic = UsesClassicMenu;
+                ApplyPanelTheme(classic, previousSkin);
                 HandleFinderShortcut();
-                DrawHeader();
-                DrawTabs();
+                Rect content;
+                Rect dragRegion;
+                if (classic)
+                {
+                    DrawClassicChrome();
+                    content = GetClassicContentBounds(window.width, window.height);
+                    dragRegion = new Rect(0, 0, window.width, ClassicHeaderHeight);
+                }
+                else
+                {
+                    float dragWidth = DrawHeader();
+                    DrawTabs();
+                    content = GetContentBounds(window.width, window.height);
+                    dragRegion = new Rect(0, 0, dragWidth, HeaderHeight);
+                }
 
-                GUILayout.BeginArea(GetContentBounds(window.width, window.height));
+                GUILayout.BeginArea(content);
                 if (Event.current.type == EventType.Layout)
                     visibleMessage = message;
                 scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.ExpandHeight(true));
@@ -261,11 +276,10 @@ namespace ProbablyStolenTrainer
                     DrawSelectedTab();
                 GUILayout.EndScrollView();
                 if (!findingTool && !string.IsNullOrEmpty(visibleMessage))
-                    GUILayout.Label(visibleMessage, feedbackStyle);
+                    GUILayout.Label(visibleMessage, theme.Feedback);
                 GUILayout.EndArea();
 
-                // Leave the header buttons outside the drag region.
-                GUI.DragWindow(new Rect(0, 0, Math.Max(0, window.width - 230), HeaderHeight));
+                GUI.DragWindow(dragRegion);
             }
             finally
             {
@@ -276,29 +290,51 @@ namespace ProbablyStolenTrainer
             }
         }
 
-        private void DrawHeader()
+        private float DrawHeader()
         {
             DrawSurface(new Rect(0, 0, window.width, window.height), PanelBorder);
             DrawSurface(new Rect(1, 1, window.width - 2, window.height - 2), PanelBackground);
             DrawSurface(new Rect(1, 1, window.width - 2, HeaderHeight - 1), PanelHeader);
             DrawSurface(new Rect(1, HeaderHeight - 1, window.width - 2, 1), PanelBorder);
 
-            GUI.Label(new Rect(PanelPadding, 0, Math.Max(0, window.width - 242), HeaderHeight),
-                window.width < 470 ? "Trainer" : "Probably Stolen Trainer", titleStyle);
-            if (DrawChromeButton(new Rect(window.width - 228, 9, 70, 36), Text("Suchen", "Find"), findingTool))
+            bool compact = window.width < 430;
+            float right = window.width - PanelPadding;
+            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 38 : 90, 9, 36),
+                compact ? "×" : Text("Schließen", "Close · F7"), false))
+                CloseMenu();
+            if (DrawChromeButton(TakeHeaderButton(ref right, 40, 9, 36), Text("EN", "DE"), false))
+                ToggleLanguage();
+            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 56 : 70, 9, 36), Text("Suchen", "Find"), findingTool))
                 ToggleToolFinder();
-            if (DrawChromeButton(new Rect(window.width - 152, 9, 40, 36), Text("EN", "DE"), false))
-            {
-                german.Set(!IsGerman);
-                message = "";
-                GUIUtility.ExitGUI();
-            }
-            if (DrawChromeButton(new Rect(window.width - 106, 9, 90, 36), Text("Schließen", "Close · F7"), false))
-            {
-                visible = false;
-                findingTool = false;
-                GUIUtility.ExitGUI();
-            }
+            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 69 : 88, 9, 36), Text("Klassik", "Classic"), false))
+                ToggleMenuLayout();
+
+            float titleWidth = Math.Max(0, right - PanelPadding);
+            GUI.Label(new Rect(PanelPadding, 0, titleWidth, HeaderHeight),
+                titleWidth < 245 ? "Trainer" : "Probably Stolen Trainer", theme.Title);
+            return Math.Max(0, right);
+        }
+
+        private static Rect TakeHeaderButton(ref float right, float width, float y, float height)
+        {
+            right -= width;
+            var bounds = new Rect(right, y, width, height);
+            right -= 6;
+            return bounds;
+        }
+
+        private void ToggleLanguage()
+        {
+            german.Set(!IsGerman);
+            message = "";
+            GUIUtility.ExitGUI();
+        }
+
+        private void CloseMenu()
+        {
+            visible = false;
+            findingTool = false;
+            GUIUtility.ExitGUI();
         }
 
         private void DrawTabs()
@@ -326,7 +362,7 @@ namespace ProbablyStolenTrainer
         }
 
         private bool DrawChromeButton(Rect bounds, string label, bool selected) =>
-            GUI.Button(bounds, label, selected ? selectedControlStyle : controlStyle);
+            GUI.Button(bounds, label, selected ? theme.SelectedControl : theme.Control);
 
         private static void DrawSurface(Rect bounds, Color color)
         {
@@ -386,7 +422,7 @@ namespace ProbablyStolenTrainer
                     DrawItems();
                     break;
                 case PanelTab.Inspection:
-                    Inspection.DrawOptions(cardStyle, titleStyle);
+                    Inspection.DrawOptions(theme.Section, theme.Title);
                     break;
                 case PanelTab.Shop:
                     DrawStoreTools(PlayerStore.Instance);
@@ -419,11 +455,11 @@ namespace ProbablyStolenTrainer
 
         private void DrawBalance(string name, ref int balance, BalanceControl control, int small, int large)
         {
-            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
+            GUILayout.BeginVertical(theme.Section, GUILayout.MinWidth(240));
             GUILayout.BeginHorizontal();
-            GUILayout.Label(name, titleStyle);
+            GUILayout.Label(name, theme.Title);
             GUILayout.FlexibleSpace();
-            GUILayout.Label(Number(balance), balanceStyle);
+            GUILayout.Label(Number(balance), theme.Balance);
             GUILayout.EndHorizontal();
             GUILayout.Space(SectionGap);
             GUILayout.BeginHorizontal();
@@ -437,7 +473,7 @@ namespace ProbablyStolenTrainer
             GUILayout.BeginHorizontal();
             GUILayout.Label(Text("Betrag", "Amount"), GUILayout.Width(68));
             control.Input = GUILayout.TextField(control.Input);
-            if (GUILayout.Button(Text("Setzen", "Set"), primaryButtonStyle, GUILayout.Width(76)))
+            if (GUILayout.Button(Text("Setzen", "Set"), theme.Primary, GUILayout.Width(76)))
                 ChangeBalance(name, ref balance, control, BalanceChange.Set);
             if (EnabledButton(Text("Rückgängig", "Undo"), control.HasUndo, 98))
                 UndoBalance(name, ref balance, control);

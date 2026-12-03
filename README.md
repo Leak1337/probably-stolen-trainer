@@ -44,7 +44,7 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 
 1. Close the game and extract the ZIP into the `Mods` folder next to `Probably Stolen.exe`. The resulting path should be `Mods\probably_stolen_trainer\manifest.xml`, with the trainer DLL in the same folder.
 2. Start the game, enable **Probably Stolen Trainer** in the main menu under **Mods**, and restart.
-3. Load a save or start a new game. Press **F7** to open or close the trainer. The menu scales with the game resolution. Use the tabs across the top, or choose **Find** (**Ctrl+K**) to search for a tool and jump to it. Drag the title bar to move the window or press **Shift+F7** to reset its position. The menu starts in English. Use **DE** to switch to German or **EN** to switch back. The trainer saves your choice.
+3. Load a save or start a new game. Press **F7** to open or close the trainer. Choose **Classic** for the compact menu or **Modern** to switch back. Both layouts share the same tools and settings. Use the tabs across the top or choose **Find** (**Ctrl+K**) to jump to a tool. Drag the title bar to move the window or press **Shift+F7** to reset its position. The trainer saves the layout and language you choose.
 
 **Uninstall:** Disable the mod, close the game, and remove `Mods\probably_stolen_trainer`. This does not undo changes already stored in your save.
 
@@ -62,7 +62,7 @@ After a game update, build against the new installation folder with `--no-increm
 
 ## Deutsch
 
-Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Trainer v1.7** wurde gegen **100-Rev13 (1.0.0.13)** gebaut. Im geladenen Spiel öffnet und schließt **F7** das Menü. Seine Größe passt sich der Spielauflösung an. Nutze die Reiter oben oder öffne **Suchen** mit **Strg+K**, um direkt zu einem Werkzeug zu springen. Ziehe das Fenster an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Das Menü startet auf Englisch. Mit **DE** wechselst du auf Deutsch, mit **EN** zurück auf Englisch. Der Trainer speichert deine Auswahl.
+Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Trainer v1.7** wurde gegen **100-Rev13 (1.0.0.13)** gebaut. Im geladenen Spiel öffnet und schließt **F7** das Menü. Mit **Klassik** wechselst du zum kompakten Menü und mit **Modern** zurück. Beide Ansichten verwenden dieselben Funktionen und Einstellungen. Nutze die Reiter oben oder öffne **Suchen** mit **Strg+K**, um direkt zu einem Werkzeug zu springen. Ziehe das Fenster an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Der Trainer speichert die gewählte Ansicht und Sprache.
 
 ### Funktionen (DE)
 

@@ -66,8 +66,8 @@ namespace ProbablyStolenTrainer
             if (submit)
                 current.Use();
 
-            GUILayout.BeginVertical(cardStyle);
-            GUILayout.Label(Text("Werkzeug suchen", "Find a tool"), titleStyle);
+            GUILayout.BeginVertical(theme.Section);
+            GUILayout.Label(Text("Werkzeug suchen", "Find a tool"), theme.Title);
             GUILayout.Space(SectionGap);
             GUI.SetNextControlName(ToolSearchField);
             string query = GUILayout.TextField(toolQuery);
@@ -91,7 +91,7 @@ namespace ProbablyStolenTrainer
             GUILayout.Space(SectionGap);
             foreach (ToolEntry tool in toolMatches)
             {
-                if (GUILayout.Button(Text(tool.German, tool.English), navStyle))
+                if (GUILayout.Button(Text(tool.German, tool.English), theme.Navigation))
                     OpenTool(tool);
             }
             GUILayout.EndVertical();

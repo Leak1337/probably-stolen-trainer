@@ -71,8 +71,8 @@ namespace ProbablyStolenTrainer
 
         private void DrawItemCatalog(GUILayoutOption width)
         {
-            GUILayout.BeginVertical(cardStyle, width);
-            GUILayout.Label(Text("Katalog", "Catalog"), titleStyle);
+            GUILayout.BeginVertical(theme.Section, width);
+            GUILayout.Label(Text("Katalog", "Catalog"), theme.Title);
             GUILayout.Space(SectionGap);
             GUILayout.Label(Text("Nach Name oder ID suchen", "Search by name or ID"));
             GUILayout.BeginHorizontal();
@@ -106,7 +106,7 @@ namespace ProbablyStolenTrainer
             for (int index = first; index < last; index++)
             {
                 ItemCatalogEntry entry = matches[index];
-                if (GUILayout.Button(entry.Name, entry == selectedItem ? selectedNavStyle : navStyle))
+                if (GUILayout.Button(entry.Name, entry == selectedItem ? theme.SelectedNavigation : theme.Navigation))
                     SelectItem(entry);
             }
 
@@ -140,16 +140,16 @@ namespace ProbablyStolenTrainer
 
         private void DrawItemActions(GUILayoutOption width)
         {
-            GUILayout.BeginVertical(cardStyle, width);
+            GUILayout.BeginVertical(theme.Section, width);
             if (selectedItem == null)
             {
-                GUILayout.Label(Text("Gegenstand auswählen", "Select an item"), itemTitleStyle);
+                GUILayout.Label(Text("Gegenstand auswählen", "Select an item"), theme.ItemTitle);
                 GUILayout.Label(Text("Wähle einen Treffer aus dem Katalog.", "Pick a result from the catalog."));
                 GUILayout.EndVertical();
                 return;
             }
 
-            GUILayout.Label(selectedItem.Name, itemTitleStyle);
+            GUILayout.Label(selectedItem.Name, theme.ItemTitle);
             GUILayout.Label(selectedItem.Id);
             GUILayout.Space(SectionGap);
             bool saved = favorites.Contains(selectedItem.Id);
@@ -180,7 +180,7 @@ namespace ProbablyStolenTrainer
             GUILayout.Space(SectionGap);
             string addLabel = valid ? Text($"{Number(requested)} ins Inventar", $"Add {Number(requested)} to inventory")
                 : Text("Ins Inventar", "Add to inventory");
-            if (EnabledButton(addLabel, valid && inventory != null, primaryButtonStyle, GUILayout.Height(38)))
+            if (EnabledButton(addLabel, valid && inventory != null, theme.Primary, GUILayout.Height(38)))
                 SpawnItem(inventory, selectedItem, requested);
 
             string availability = inventory == null ? Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable.")

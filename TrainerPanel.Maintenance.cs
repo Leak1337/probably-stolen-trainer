@@ -11,8 +11,8 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawMaintenance(PlayerStore store)
         {
-            GUILayout.BeginVertical(cardStyle);
-            GUILayout.Label(Text("Gesundheit", "Health"), titleStyle);
+            GUILayout.BeginVertical(theme.Section);
+            GUILayout.Label(Text("Gesundheit", "Health"), theme.Title);
             GUILayout.Space(SectionGap);
             HealthData health = store.healthData;
             if (health != null)
@@ -33,8 +33,8 @@ namespace ProbablyStolenTrainer
             }
 
             GUILayout.EndVertical();
-            GUILayout.BeginVertical(cardStyle);
-            GUILayout.Label(Text("Eigenes Ladeninventar", "Owned shop inventory"), titleStyle);
+            GUILayout.BeginVertical(theme.Section);
+            GUILayout.Label(Text("Eigenes Ladeninventar", "Owned shop inventory"), theme.Title);
             GUILayout.Space(SectionGap);
             GameGridInventory inventory = GetShopInventory();
             if (inventory == null)
@@ -44,7 +44,7 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
-            if (GUILayout.Button(Text("Ladeninventar warten", "Service shop inventory"), primaryButtonStyle))
+            if (GUILayout.Button(Text("Ladeninventar warten", "Service shop inventory"), theme.Primary))
                 MaintainStock(inventory, repair: true, recharge: true);
 
             bool showOptions = GUILayout.Toggle(showMaintenanceOptions, Text("Reparatur und Aufladen einzeln wählen", "Show separate repair and recharge buttons"));

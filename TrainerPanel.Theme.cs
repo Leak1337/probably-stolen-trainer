@@ -7,26 +7,22 @@ namespace ProbablyStolenTrainer
     public sealed partial class TrainerPanel
     {
         private readonly List<Texture2D> themeTextures = new List<Texture2D>();
-        private GUISkin panelSkin;
-        private GUIStyle titleStyle;
-        private GUIStyle itemTitleStyle;
-        private GUIStyle controlStyle;
-        private GUIStyle selectedControlStyle;
-        private GUIStyle navStyle;
-        private GUIStyle selectedNavStyle;
-        private GUIStyle cardStyle;
-        private GUIStyle primaryButtonStyle;
-        private GUIStyle balanceStyle;
-        private GUIStyle feedbackStyle;
+        private PanelTheme modernTheme;
+        private PanelTheme classicTheme;
+        private PanelTheme theme;
 
-        private void PreparePanelStyles()
+        private void ApplyPanelTheme(bool classic, GUISkin baseSkin)
         {
-            if (panelSkin != null)
-                return;
+            theme = classic ? (classicTheme ??= CreateClassicTheme(baseSkin)) :
+                (modernTheme ??= CreateModernTheme(baseSkin));
+            GUI.skin = theme.Skin;
+        }
 
-            var skin = Instantiate(GUI.skin);
+        private PanelTheme CreateModernTheme(GUISkin baseSkin)
+        {
+            var skin = Instantiate(baseSkin);
             skin.hideFlags = HideFlags.HideAndDontSave;
-            panelSkin = skin;
+            var styles = new PanelTheme { Skin = skin };
             Texture2D surface = RoundedTexture(ControlBackground);
             Texture2D hover = RoundedTexture(ControlHover);
             Texture2D active = RoundedTexture(SelectedBackground);
@@ -57,7 +53,7 @@ namespace ProbablyStolenTrainer
                 margin = new RectOffset(2, 2, 4, 4)
             };
 
-            titleStyle = new GUIStyle(skin.label)
+            styles.Title = new GUIStyle(skin.label)
             {
                 alignment = TextAnchor.MiddleLeft,
                 clipping = TextClipping.Clip,
@@ -65,30 +61,63 @@ namespace ProbablyStolenTrainer
                 fontSize = 20,
                 fontStyle = FontStyle.Bold
             };
-            itemTitleStyle = new GUIStyle(titleStyle) { wordWrap = true };
-            balanceStyle = new GUIStyle(titleStyle) { fontSize = 24 };
-            balanceStyle.normal.textColor = Accent;
-            feedbackStyle = new GUIStyle(skin.label)
+            styles.ItemTitle = new GUIStyle(styles.Title) { wordWrap = true };
+            styles.Balance = new GUIStyle(styles.Title) { fontSize = 24 };
+            styles.Balance.normal.textColor = Accent;
+            styles.Feedback = new GUIStyle(skin.label)
             {
                 padding = new RectOffset(12, 12, 8, 8),
                 border = new RectOffset(10, 10, 10, 10)
             };
-            SetState(feedbackStyle.normal, active, Accent);
+            SetState(styles.Feedback.normal, active, Accent);
 
-            controlStyle = MakeButton(surface, hover, active, Color.white);
-            selectedControlStyle = MakeButton(active, active, active, Accent);
-            navStyle = new GUIStyle(controlStyle) { alignment = TextAnchor.MiddleLeft };
-            navStyle.normal.background = null;
-            selectedNavStyle = new GUIStyle(selectedControlStyle) { alignment = TextAnchor.MiddleLeft };
-            primaryButtonStyle = MakeButton(accent, accentHover, accent, PanelBackground);
-            cardStyle = new GUIStyle
+            styles.Control = MakeButton(surface, hover, active, Color.white);
+            styles.SelectedControl = MakeButton(active, active, active, Accent);
+            styles.Navigation = new GUIStyle(styles.Control) { alignment = TextAnchor.MiddleLeft };
+            styles.Navigation.normal.background = null;
+            styles.SelectedNavigation = new GUIStyle(styles.SelectedControl) { alignment = TextAnchor.MiddleLeft };
+            styles.Primary = MakeButton(accent, accentHover, accent, PanelBackground);
+            styles.Section = new GUIStyle
             {
                 stretchWidth = true,
                 padding = new RectOffset(15, 15, 13, 13),
                 margin = new RectOffset(0, 2, 0, 12),
                 border = new RectOffset(10, 10, 10, 10)
             };
-            cardStyle.normal.background = card;
+            styles.Section.normal.background = card;
+            return styles;
+        }
+
+        private static PanelTheme CreateClassicTheme(GUISkin skin)
+        {
+            var title = new GUIStyle(skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontStyle = FontStyle.Bold
+            };
+            title.normal.textColor = Color.white;
+            var selected = new GUIStyle(skin.button) { fontStyle = FontStyle.Bold };
+            if (skin.button.onNormal.background != null)
+                selected.normal.background = skin.button.onNormal.background;
+            return new PanelTheme
+            {
+                Skin = skin,
+                Title = title,
+                ItemTitle = new GUIStyle(title) { wordWrap = true },
+                Balance = title,
+                Feedback = new GUIStyle(skin.label) { wordWrap = true },
+                Control = skin.button,
+                SelectedControl = selected,
+                Navigation = skin.button,
+                SelectedNavigation = selected,
+                Primary = skin.button,
+                Section = new GUIStyle
+                {
+                    stretchWidth = true,
+                    padding = new RectOffset(2, 2, 4, 4),
+                    margin = new RectOffset(0, 0, 0, 8)
+                }
+            };
         }
 
         private static GUIStyle MakeButton(Texture2D normal, Texture2D hover, Texture2D active, Color text)
@@ -152,10 +181,25 @@ namespace ProbablyStolenTrainer
 
         private void OnDestroy()
         {
-            if (panelSkin != null)
-                Destroy(panelSkin);
+            if (modernTheme?.Skin != null)
+                Destroy(modernTheme.Skin);
             foreach (Texture2D texture in themeTextures)
                 Destroy(texture);
+        }
+
+        private sealed class PanelTheme
+        {
+            internal GUISkin Skin;
+            internal GUIStyle Title;
+            internal GUIStyle ItemTitle;
+            internal GUIStyle Control;
+            internal GUIStyle SelectedControl;
+            internal GUIStyle Navigation;
+            internal GUIStyle SelectedNavigation;
+            internal GUIStyle Section;
+            internal GUIStyle Primary;
+            internal GUIStyle Balance;
+            internal GUIStyle Feedback;
         }
     }
 }
