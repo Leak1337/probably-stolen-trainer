@@ -39,16 +39,10 @@ namespace ProbablyStolenTrainer
             }
 
             if (GUILayout.Button(Text("Haltbarkeit wiederherstellen", "Restore durability"), GUILayout.Width(225)))
-            {
-                string count = Number(MaintainStock(inventory, RepairStockItem));
-                message = Text($"Reparierte Inventareinträge · {count}", $"Inventory entries repaired · {count}");
-            }
+                MaintainStock(inventory, RepairStockItem, Text("Reparierte Inventareinträge", "Inventory entries repaired"));
 
             if (GUILayout.Button(Text("Energiequellen aufladen", "Recharge power sources"), GUILayout.Width(225)))
-            {
-                string count = Number(MaintainStock(inventory, RechargeStockItem));
-                message = Text($"Aufgeladene Inventareinträge · {count}", $"Inventory entries recharged · {count}");
-            }
+                MaintainStock(inventory, RechargeStockItem, Text("Aufgeladene Inventareinträge", "Inventory entries recharged"));
 
             GUILayout.Label(Text("Energiequellen müssen wiederaufladbar sein.", "Power sources must be rechargeable."));
         }
@@ -60,16 +54,25 @@ namespace ProbablyStolenTrainer
             health.isWoundStable = true;
         }
 
-        private static int MaintainStock(GameGridInventory inventory, Func<GameItem, bool> maintain)
+        private void MaintainStock(GameGridInventory inventory, Func<GameItem, bool> maintain, string resultLabel)
         {
             int changed = 0;
-            foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned))
+            string status = "";
+            try
             {
-                if (maintain(item))
-                    changed++;
+                foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned))
+                {
+                    if (item != null && maintain(item))
+                        changed++;
+                }
+            }
+            catch (Exception failure) when (!IsGameApiError(failure))
+            {
+                Debug.LogException(failure);
+                status = Text("\nWartung abgebrochen. Details im Spielprotokoll.", "\nMaintenance stopped. See the game log for details.");
             }
 
-            return changed;
+            message = $"{resultLabel} · {Number(changed)}{status}";
         }
 
         private static bool RepairStockItem(GameItem item)

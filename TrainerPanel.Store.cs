@@ -88,6 +88,12 @@ namespace ProbablyStolenTrainer
 
         private void SetReputation(StoreReputation faction, double value)
         {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                message = Text("Der aktuelle Ruf ist ungültig. Gib einen neuen Wert ein.", "The current reputation is invalid. Enter a new value.");
+                return;
+            }
+
             faction.SetReputation(Math.Clamp(value, MinReputation, MaxReputation));
             string amount = DecimalNumber(faction.GetReputationExact());
             message = Text($"Ruf gesetzt · {amount}", $"Reputation set · {amount}");

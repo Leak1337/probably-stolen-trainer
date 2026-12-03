@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
 
@@ -15,6 +16,7 @@ namespace ProbablyStolenTrainer
         private const int MaximumQuantity = 50;
 
         private List<ItemCatalogEntry> catalog;
+        private Locale catalogLocale;
         private List<ItemCatalogEntry> matches;
         private ItemCatalogEntry selectedItem;
         private string search = "";
@@ -24,6 +26,7 @@ namespace ProbablyStolenTrainer
         private void ResetItems()
         {
             catalog = null;
+            catalogLocale = null;
             matches = null;
             selectedItem = null;
             search = "";
@@ -34,8 +37,9 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawItems()
         {
-            if (catalog == null)
-                LoadCatalog();
+            Locale locale = LocalizationSettings.SelectedLocale;
+            if (catalog == null || (Event.current.type == EventType.Layout && catalogLocale != locale))
+                LoadCatalog(locale);
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Text("Name oder ID", "Name or ID"), GUILayout.Width(95));
@@ -89,16 +93,18 @@ namespace ProbablyStolenTrainer
             GUILayout.EndHorizontal();
         }
 
-        private void LoadCatalog()
+        private void LoadCatalog(Locale locale)
         {
-            StringTable names = LocalizationSettings.StringDatabase.GetTable("Item");
+            StringTable names = LocalizationSettings.StringDatabase.GetTable("Item", locale);
+            StringComparer nameOrder = StringComparer.Create(locale?.Identifier.CultureInfo ?? CultureInfo.CurrentCulture, true);
             catalog = DirectoryMaster.GetIdentifierList<GameItem>(null)
                 .Where(id => !string.IsNullOrEmpty(id) && !ItemSpawnerHiddenList.IsHidden(id))
                 .Distinct(StringComparer.Ordinal)
                 .Select(id => new ItemCatalogEntry(id, names?.GetEntry($"item_{id}_name")?.Value))
-                .OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(entry => entry.Name, nameOrder)
                 .ThenBy(entry => entry.Id, StringComparer.Ordinal)
                 .ToList();
+            catalogLocale = locale;
             FilterItems();
         }
 
@@ -137,9 +143,12 @@ namespace ProbablyStolenTrainer
             int added = 0;
             try
             {
-                for (; added < requested; added++)
+                while (added < requested)
                 {
                     GameItem item = DirectoryMaster.Item(id, true);
+                    if (item == null)
+                        throw new InvalidOperationException($"Could not create game item '{id}'.");
+
                     try
                     {
                         if (item.unitCount != 1)
@@ -148,6 +157,7 @@ namespace ProbablyStolenTrainer
                         // TryAcceptAll liefert den Rest / TryAcceptAll returns the remainder.
                         if (GraphUtils.TryAcceptAll(inventory, item, 1) != 0)
                             break;
+                        added++;
                     }
                     finally
                     {

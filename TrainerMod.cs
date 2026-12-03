@@ -132,7 +132,10 @@ namespace ProbablyStolenTrainer
             {
                 bool resetPosition = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
                 if (resetPosition)
+                {
                     window = DefaultWindow;
+                    scrollPosition = Vector2.zero;
+                }
                 visible = resetPosition || !visible;
                 message = "";
             }
@@ -299,8 +302,9 @@ namespace ProbablyStolenTrainer
             Debug.LogWarning($"Probably Stolen Trainer: {tab} tab disabled due to a game API error. {error}");
         }
 
-        private static bool IsGameApiError(Exception error) =>
-            error is MemberAccessException || error is TypeLoadException;
+        internal static bool IsGameApiError(Exception error) =>
+            error is MemberAccessException || error is TypeLoadException ||
+            (error is TypeInitializationException initialization && IsGameApiError(initialization.InnerException));
 
         private void DrawPanelBackground()
         {

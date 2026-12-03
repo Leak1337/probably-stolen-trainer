@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using static ProbablyStolenTrainer.TrainerPanel;
 
@@ -11,6 +12,8 @@ namespace ProbablyStolenTrainer
         private readonly ConfigEntry<bool> augmentedCustomers;
         private readonly ConfigEntry<bool> authenticity;
         private readonly ConfigEntry<bool> quality;
+        private bool customerUnavailable;
+        private bool tooltipUnavailable;
 
         internal InspectionOptions(ModConfig config)
         {
@@ -26,16 +29,32 @@ namespace ProbablyStolenTrainer
         internal void DrawOptions()
         {
             GUILayout.Label(Text("Aktueller Kunde", "Current customer"));
-            DrawToggle(wantedCustomers);
-            DrawToggle(augmentedCustomers);
+            if (customerUnavailable)
+                DrawUnavailable();
+            else
+            {
+                DrawToggle(wantedCustomers);
+                DrawToggle(augmentedCustomers);
+            }
             GUILayout.Space(12);
             GUILayout.Label(Text("Im Infofenster der Ware", "In item tooltips"));
-            DrawToggle(authenticity);
-            DrawToggle(quality);
+            if (tooltipUnavailable)
+                DrawUnavailable();
+            else
+            {
+                DrawToggle(authenticity);
+                DrawToggle(quality);
+            }
             GUILayout.Space(12);
             GUILayout.Label(Text("Beim Handeln", "When trading"));
-            DrawToggle(TradeWarnings.Option);
+            if (TradeWarnings.ApiUnavailable)
+                DrawUnavailable();
+            else
+                DrawToggle(TradeWarnings.Option);
         }
+
+        private static void DrawUnavailable() =>
+            GUILayout.Label(Text("Spiel-API nicht kompatibel. Details im Spielprotokoll.", "Incompatible game API. See the game log."));
 
         private static void DrawToggle(ConfigEntry<bool> option)
         {
@@ -46,7 +65,25 @@ namespace ProbablyStolenTrainer
 
         internal void DrawCustomer(PlayerStore store)
         {
-            if (Event.current.type != EventType.Repaint || (!wantedCustomers.Value && !augmentedCustomers.Value))
+            if (customerUnavailable || (!wantedCustomers.Value && !augmentedCustomers.Value))
+                return;
+
+            try
+            {
+                DrawCustomerDetails(store);
+            }
+            catch (Exception error) when (IsGameApiError(error))
+            {
+                customerUnavailable = true;
+                Debug.LogWarning($"Probably Stolen Trainer: customer inspection disabled. {error}");
+                GUIUtility.ExitGUI();
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void DrawCustomerDetails(PlayerStore store)
+        {
+            if (Event.current.type != EventType.Repaint)
                 return;
 
             StoreClient client = store.currentClientInstance?.GetClientBlueprint();
@@ -73,12 +110,26 @@ namespace ProbablyStolenTrainer
 
         internal void AppendItemDetails(RichTextBuilder builder, GameItem item)
         {
-            if (item == null || (!authenticity.Value && !quality.Value))
+            if (tooltipUnavailable || builder == null || item == null || (!authenticity.Value && !quality.Value))
                 return;
 
+            try
+            {
+                AppendTooltipDetails(builder, item);
+            }
+            catch (Exception error) when (IsGameApiError(error))
+            {
+                tooltipUnavailable = true;
+                Debug.LogWarning($"Probably Stolen Trainer: tooltip inspection disabled. {error}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void AppendTooltipDetails(RichTextBuilder builder, GameItem item)
+        {
             var details = new List<string>();
             if (authenticity.Value)
-                AddAuthenticity(details, item);
+                AddAuthenticity(details, ReadAuthenticity(item));
 
             if (quality.Value)
                 AddQuality(details, item);
@@ -91,7 +142,7 @@ namespace ProbablyStolenTrainer
                 builder.AddLine(detail);
         }
 
-        internal static void AddAuthenticity(List<string> details, GameItem item, bool includeGenuine = true)
+        internal static ItemAuthenticity ReadAuthenticity(GameItem item)
         {
             bool counterfeit = item.IsTag(WineHelper.WINE_COUNTERFEIT_TAG) || RibwichHelper.IsCounterfeit(item);
             bool genuine = false;
@@ -125,19 +176,37 @@ namespace ProbablyStolenTrainer
                 }
             }
 
+            ItemAuthenticity result = ItemAuthenticity.None;
             if (counterfeit)
-                details.Add(Text("Echtheit · Fälschung", "Authenticity · Counterfeit"));
+                result = ItemAuthenticity.Counterfeit;
             else if (replica)
+                result = ItemAuthenticity.Replica;
+            else if (genuine)
+                result = ItemAuthenticity.Genuine;
+            if (StolenHelper.IsStolenItem(item))
+                result |= ItemAuthenticity.Stolen;
+            if (ContrabandHelper.IsContraband(item))
+                result |= ItemAuthenticity.Contraband;
+            if (durabilityMisrepresented)
+                result |= ItemAuthenticity.MisrepresentedDurability;
+            return result;
+        }
+
+        internal static void AddAuthenticity(List<string> details, ItemAuthenticity authenticity)
+        {
+            if ((authenticity & ItemAuthenticity.Counterfeit) != 0)
+                details.Add(Text("Echtheit · Fälschung", "Authenticity · Counterfeit"));
+            else if ((authenticity & ItemAuthenticity.Replica) != 0)
                 details.Add(Text("Echtheit · Replik", "Authenticity · Replica"));
-            else if (genuine && includeGenuine)
+            else if ((authenticity & ItemAuthenticity.Genuine) != 0)
                 details.Add(Text("Echtheit · Echt", "Authenticity · Genuine"));
 
-            if (StolenHelper.IsStolenItem(item))
+            if ((authenticity & ItemAuthenticity.Stolen) != 0)
                 details.Add(Text("Diebesgut", "Stolen goods"));
-            if (ContrabandHelper.IsContraband(item))
+            if ((authenticity & ItemAuthenticity.Contraband) != 0)
                 details.Add(Text("Schmuggelware", "Contraband"));
 
-            if (durabilityMisrepresented)
+            if ((authenticity & ItemAuthenticity.MisrepresentedDurability) != 0)
                 details.Add(Text("Haltbarkeitsangabe verfälscht", "Misrepresented durability"));
         }
 
@@ -201,5 +270,17 @@ namespace ProbablyStolenTrainer
                     return null;
             }
         }
+    }
+
+    [Flags]
+    internal enum ItemAuthenticity
+    {
+        None = 0,
+        Counterfeit = 1,
+        Replica = 2,
+        Genuine = 4,
+        Stolen = 8,
+        Contraband = 16,
+        MisrepresentedDurability = 32
     }
 }
