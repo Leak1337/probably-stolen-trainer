@@ -35,30 +35,31 @@ namespace ProbablyStolenTrainer
             Texture2D accent = RoundedTexture(Accent);
             Texture2D accentHover = RoundedTexture(new Color32(167, 251, 221, 255));
 
-            skin.label = new GUIStyle(skin.label) { fontSize = 13, wordWrap = true };
+            skin.label = new GUIStyle(skin.label) { fontSize = 16, wordWrap = true };
             skin.label.normal.textColor = new Color32(223, 231, 236, 255);
             skin.button = MakeButton(surface, hover, active, Color.white);
             skin.textField = new GUIStyle(skin.textField)
             {
-                fixedHeight = 28,
-                fontSize = 13,
-                padding = new RectOffset(8, 8, 5, 5),
+                fixedHeight = 34,
+                fontSize = 16,
+                padding = new RectOffset(9, 9, 6, 6),
                 border = new RectOffset(10, 10, 10, 10)
             };
             SetState(skin.textField.normal, field, Color.white);
             SetState(skin.textField.hover, field, Color.white);
             SetState(skin.textField.active, fieldFocused, Color.white);
             SetState(skin.textField.focused, fieldFocused, Color.white);
+            skin.toggle = new GUIStyle(skin.toggle) { fontSize = 15, wordWrap = true };
 
             titleStyle = new GUIStyle(skin.label)
             {
                 alignment = TextAnchor.MiddleLeft,
                 clipping = TextClipping.Clip,
                 wordWrap = false,
-                fontSize = 16,
+                fontSize = 20,
                 fontStyle = FontStyle.Bold
             };
-            balanceStyle = new GUIStyle(titleStyle) { fontSize = 20 };
+            balanceStyle = new GUIStyle(titleStyle) { fontSize = 24 };
             balanceStyle.normal.textColor = Accent;
             feedbackStyle = new GUIStyle(skin.label)
             {
@@ -88,10 +89,10 @@ namespace ProbablyStolenTrainer
             {
                 alignment = TextAnchor.MiddleCenter,
                 clipping = TextClipping.Clip,
-                fontSize = 13,
+                fontSize = 15,
                 fontStyle = FontStyle.Bold,
                 margin = new RectOffset(2, 2, 2, 2),
-                padding = new RectOffset(7, 7, 5, 5),
+                padding = new RectOffset(8, 8, 6, 6),
                 border = new RectOffset(10, 10, 10, 10)
             };
             SetState(style.normal, normal, text);
