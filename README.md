@@ -29,7 +29,7 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 #### Balances and inventory
 
 - **Credits:** Add **1,000** or **10,000**. **Wild Favor:** Add **100** or **1,000**.
-- Enter a whole number without separators, then choose **Set**, **Add**, or **Subtract**. The resulting balance must be between **0** and **2,147,483,647**.
+- Enter a whole number without separators and choose **Set**. Turn on **Add or subtract an amount** to adjust the existing balance. The resulting balance must be between **0** and **2,147,483,647**.
 - **Undo:** Reverse up to ten manual trainer changes for each currency. Later income and spending are preserved.
 - **Keep current balance as minimum:** Tops up the selected currency whenever it drops below the captured balance, even with the menu closed. Turn off the minimum before setting a lower balance. Minimums and undo history reset when a save is loaded or a new game starts. Current balances are kept by the game's normal save process.
 - **Items:** Search by name or ID, or filter to your saved favorites. Exact matches appear first. Item names use the game language when available. Select an item and choose a quantity preset or enter **1 to 50**, then click **Add to inventory**. Only as many as fit will be added.
@@ -44,7 +44,7 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 
 1. Close the game and extract the ZIP into the `Mods` folder next to `Probably Stolen.exe`. The resulting path should be `Mods\probably_stolen_trainer\manifest.xml`, with the trainer DLL in the same folder.
 2. Start the game, enable **Probably Stolen Trainer** in the main menu under **Mods**, and restart.
-3. Load a save or start a new game. Press **F7** to open or close the trainer. The sidebar becomes tabs on smaller screens. Navigation stays visible as you scroll. Drag the title bar to move the window or press **Shift+F7** to reset its position. The menu starts in English. Use **DE** to switch to German or **EN** to switch back. The trainer saves your choice.
+3. Load a save or start a new game. Press **F7** to open or close the trainer. Use the tabs across the top, or choose **Find** (**Ctrl+K**) to search for a tool and jump to it. Drag the title bar to move the window or press **Shift+F7** to reset its position. The menu starts in English. Use **DE** to switch to German or **EN** to switch back. The trainer saves your choice.
 
 **Uninstall:** Disable the mod, close the game, and remove `Mods\probably_stolen_trainer`. This does not undo changes already stored in your save.
 
@@ -62,7 +62,7 @@ After a game update, build against the new installation folder with `--no-increm
 
 ## Deutsch
 
-Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Trainer v1.7** wurde gegen **100-Rev13 (1.0.0.13)** gebaut. Im geladenen Spiel öffnet und schließt **F7** das Menü. Ziehe das Fenster an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Die Reiter und die Bedienelemente in der Kopfzeile bleiben beim Scrollen sichtbar. Das Menü startet auf Englisch. Mit **DE** wechselst du auf Deutsch, mit **EN** zurück auf Englisch. Der Trainer speichert deine Auswahl.
+Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Trainer v1.7** wurde gegen **100-Rev13 (1.0.0.13)** gebaut. Im geladenen Spiel öffnet und schließt **F7** das Menü. Nutze die Reiter oben oder öffne **Suchen** mit **Strg+K**, um direkt zu einem Werkzeug zu springen. Ziehe das Fenster an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Das Menü startet auf Englisch. Mit **DE** wechselst du auf Deutsch, mit **EN** zurück auf Englisch. Der Trainer speichert deine Auswahl.
 
 ### Funktionen (DE)
 

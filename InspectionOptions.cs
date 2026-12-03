@@ -14,6 +14,7 @@ namespace ProbablyStolenTrainer
         private readonly ConfigEntry<bool> quality;
         private bool customerUnavailable;
         private bool tooltipUnavailable;
+        internal bool ShowTradeOptions { get; set; }
 
         internal InspectionOptions(ModConfig config)
         {
@@ -65,16 +66,26 @@ namespace ProbablyStolenTrainer
             else
             {
                 DrawToggle(TradeWarnings.Option);
-                bool enabled = GUI.enabled;
-                GUI.enabled = enabled && TradeWarnings.Option.Value;
-                try
+                bool showOptions = GUILayout.Toggle(ShowTradeOptions,
+                    Text("Käufe und Verkäufe getrennt einstellen", "Set purchase and sale warnings separately"));
+                if (showOptions != ShowTradeOptions)
                 {
-                    DrawToggle(TradeWarnings.Purchases);
-                    DrawToggle(TradeWarnings.Sales);
+                    ShowTradeOptions = showOptions;
+                    GUIUtility.ExitGUI();
                 }
-                finally
+                if (ShowTradeOptions)
                 {
-                    GUI.enabled = enabled;
+                    bool enabled = GUI.enabled;
+                    GUI.enabled = enabled && TradeWarnings.Option.Value;
+                    try
+                    {
+                        DrawToggle(TradeWarnings.Purchases);
+                        DrawToggle(TradeWarnings.Sales);
+                    }
+                    finally
+                    {
+                        GUI.enabled = enabled;
+                    }
                 }
             }
             GUILayout.EndVertical();

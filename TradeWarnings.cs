@@ -149,8 +149,6 @@ namespace ProbablyStolenTrainer
         {
             if (advancing)
                 return false;
-            if (!IsEnabledFor(buying))
-                return true;
 
             GenericConfirmationUIManager dialog = GenericConfirmationUIManager.Instance;
             if (dialog == null || dialog.panel == null)
@@ -158,6 +156,8 @@ namespace ProbablyStolenTrainer
             if (pending != null && dialog.panel.activeSelf)
                 return false;
             Reset();
+            if (!IsEnabledFor(buying))
+                return true;
 
             List<TradeLine> lines = ReadOffer(items);
             string[] warnings = lines.Where(line => line.Risks != ItemAuthenticity.None).Select(DescribeWarning).ToArray();

@@ -77,12 +77,11 @@ namespace ProbablyStolenTrainer
 
     public sealed partial class TrainerPanel : MonoBehaviour
     {
-        private const float WindowWidth = 784;
-        private const float WindowHeight = 554;
-        private const float HeaderHeight = 64;
-        private const float PanelPadding = 16;
-        private const float RailWidth = 171;
-        private const float TabHeight = 35;
+        private const float WindowWidth = 510;
+        private const float WindowHeight = 490;
+        private const float HeaderHeight = 42;
+        private const float PanelPadding = 10;
+        private const float TabHeight = 30;
         private const float TabGap = 5;
         private const int TabCount = 5;
         private static readonly Rect DefaultWindow = new Rect(24, 40, WindowWidth, WindowHeight);
@@ -134,6 +133,8 @@ namespace ProbablyStolenTrainer
             ResetStoreTools();
             TradeWarnings.Reset();
             selectedTab = PanelTab.Balances;
+            findingTool = false;
+            showMaintenanceOptions = false;
             scrollPosition = Vector2.zero;
             visible = false;
             message = "";
@@ -150,6 +151,8 @@ namespace ProbablyStolenTrainer
                     scrollPosition = Vector2.zero;
                 }
                 visible = resetPosition || !visible;
+                if (!visible || resetPosition)
+                    findingTool = false;
                 message = "";
             }
         }
@@ -223,24 +226,25 @@ namespace ProbablyStolenTrainer
                 GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
                 PreparePanelStyles();
                 GUI.skin = panelSkin;
+                HandleFinderShortcut();
                 DrawHeader();
                 DrawTabs();
 
-                Rect content = GetContentBounds(window.width, window.height);
-                GUILayout.BeginArea(content);
-                if (content.height >= 110)
-                    GUILayout.Label((IsGerman ? GermanTabs : EnglishTabs)[(int)selectedTab], workspaceTitleStyle);
+                GUILayout.BeginArea(GetContentBounds(window.width, window.height));
                 if (Event.current.type == EventType.Layout)
                     visibleMessage = message;
                 scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.ExpandHeight(true));
-                DrawSelectedTab();
+                if (findingTool)
+                    DrawToolFinder();
+                else
+                    DrawSelectedTab();
                 GUILayout.EndScrollView();
-                if (!string.IsNullOrEmpty(visibleMessage))
+                if (!findingTool && !string.IsNullOrEmpty(visibleMessage))
                     GUILayout.Label(visibleMessage, feedbackStyle);
                 GUILayout.EndArea();
 
                 // Leave the header buttons outside the drag region.
-                GUI.DragWindow(new Rect(0, 0, Math.Max(0, window.width - 140), HeaderHeight));
+                GUI.DragWindow(new Rect(0, 0, Math.Max(0, window.width - 198), HeaderHeight));
             }
             finally
             {
@@ -258,51 +262,50 @@ namespace ProbablyStolenTrainer
             DrawSurface(new Rect(1, 1, window.width - 2, HeaderHeight - 1), PanelHeader);
             DrawSurface(new Rect(1, HeaderHeight - 1, window.width - 2, 1), PanelBorder);
 
-            GUI.Label(new Rect(PanelPadding, 0, Math.Max(0, window.width - 152), HeaderHeight),
-                window.width < 380 ? "Trainer" : "Probably Stolen Trainer", titleStyle);
-            if (DrawChromeButton(new Rect(window.width - 138, 16, 36, 32), Text("EN", "DE"), false))
+            GUI.Label(new Rect(PanelPadding, 0, Math.Max(0, window.width - 206), HeaderHeight),
+                window.width < 390 ? "Trainer" : "Probably Stolen Trainer", titleStyle);
+            if (DrawChromeButton(new Rect(window.width - 196, 7, 60, 28), Text("Suchen", "Find"), findingTool))
+                ToggleToolFinder();
+            if (DrawChromeButton(new Rect(window.width - 130, 7, 34, 28), Text("EN", "DE"), false))
             {
                 german.Set(!IsGerman);
                 message = "";
                 GUIUtility.ExitGUI();
             }
-            if (DrawChromeButton(new Rect(window.width - 96, 16, 80, 32), Text("Schließen", "Close · F7"), false))
+            if (DrawChromeButton(new Rect(window.width - 90, 7, 80, 28), Text("Schließen", "Close · F7"), false))
             {
                 visible = false;
+                findingTool = false;
                 GUIUtility.ExitGUI();
             }
         }
 
         private void DrawTabs()
         {
-            bool vertical = UsesSidebar(window.width, window.height);
-            if (vertical)
-            {
-                DrawSurface(new Rect(1, HeaderHeight, RailWidth - 1, window.height - HeaderHeight - 1), PanelHeader);
-                DrawSurface(new Rect(RailWidth, HeaderHeight, 1, window.height - HeaderHeight - 1), PanelBorder);
-            }
-
             string[] labels = IsGerman ? GermanTabs : EnglishTabs;
             for (int index = 0; index < labels.Length; index++)
             {
                 var tab = (PanelTab)index;
-                if (!DrawChromeButton(GetTabBounds(window.width, window.height, index), labels[index], selectedTab == tab, vertical) || selectedTab == tab)
+                if (!DrawChromeButton(GetTabBounds(window.width, index), labels[index], selectedTab == tab && !findingTool) ||
+                    (selectedTab == tab && !findingTool))
                     continue;
 
-                selectedTab = tab;
-                scrollPosition = Vector2.zero;
-                message = "";
-                GUIUtility.ExitGUI();
+                NavigateTo(tab);
             }
         }
 
-        private bool DrawChromeButton(Rect bounds, string label, bool selected, bool alignLeft = false)
+        private void NavigateTo(PanelTab tab)
         {
-            GUIStyle style = alignLeft ? navStyle : controlStyle;
-            if (selected)
-                style = alignLeft ? selectedNavStyle : selectedControlStyle;
-            return GUI.Button(bounds, label, style);
+            selectedTab = tab;
+            findingTool = false;
+            scrollPosition = Vector2.zero;
+            message = "";
+            GUI.FocusControl("");
+            GUIUtility.ExitGUI();
         }
+
+        private bool DrawChromeButton(Rect bounds, string label, bool selected) =>
+            GUI.Button(bounds, label, selected ? selectedControlStyle : controlStyle);
 
         private static void DrawSurface(Rect bounds, Color color)
         {
@@ -315,13 +318,8 @@ namespace ProbablyStolenTrainer
         }
 
         private static int TabColumns(float width) => width >= 480 ? TabCount : width >= 250 ? 3 : 2;
-        private static bool UsesSidebar(float width, float height) => width >= 615 && height >= 320;
-
-        private static Rect GetTabBounds(float width, float height, int index)
+        private static Rect GetTabBounds(float width, int index)
         {
-            if (UsesSidebar(width, height))
-                return new Rect(PanelPadding, HeaderHeight + PanelPadding + index * (TabHeight + TabGap), RailWidth - 2 * PanelPadding, TabHeight);
-
             int columns = TabColumns(width);
             float tabWidth = Math.Max(0, (width - 2 * PanelPadding - (columns - 1) * TabGap) / columns);
             return new Rect(PanelPadding + index % columns * (tabWidth + TabGap),
@@ -330,14 +328,10 @@ namespace ProbablyStolenTrainer
 
         private static Rect GetContentBounds(float width, float height)
         {
-            bool vertical = UsesSidebar(width, height);
-            float left = vertical ? RailWidth + PanelPadding : PanelPadding;
-            float top = vertical ? HeaderHeight + PanelPadding : GetTabBounds(width, height, TabCount - 1).yMax + PanelPadding;
-            return new Rect(left, top, Math.Max(1, width - left - PanelPadding),
+            float top = GetTabBounds(width, TabCount - 1).yMax + PanelPadding;
+            return new Rect(PanelPadding, top, Math.Max(1, width - 2 * PanelPadding),
                 Math.Max(1, height - top - PanelPadding));
         }
-
-        private bool UseContentColumns => GetContentBounds(window.width, window.height).width >= 545;
 
         private void DrawSelectedTab()
         {
@@ -388,13 +382,8 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawBalances(PlayerStore store)
         {
-            bool columns = UseContentColumns;
-            if (columns)
-                GUILayout.BeginHorizontal();
             DrawBalance("Credits", ref store.playerCash, credits, 1000, 10000);
             DrawBalance("Wild Favor", ref store.wildFavor, favor, 100, 1000);
-            if (columns)
-                GUILayout.EndHorizontal();
         }
 
         private void MarkTabUnavailable(PanelTab tab, Exception error)
@@ -410,8 +399,11 @@ namespace ProbablyStolenTrainer
         private void DrawBalance(string name, ref int balance, BalanceControl control, int small, int large)
         {
             GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
+            GUILayout.BeginHorizontal();
             GUILayout.Label(name, titleStyle);
+            GUILayout.FlexibleSpace();
             GUILayout.Label(Number(balance), balanceStyle);
+            GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button($"+{Number(small)}"))
                 AddBalance(name, ref balance, control, small);
@@ -419,20 +411,30 @@ namespace ProbablyStolenTrainer
                 AddBalance(name, ref balance, control, large);
             GUILayout.EndHorizontal();
 
-            GUILayout.Space(6);
-            GUILayout.Label(Text("Betrag", "Amount"));
-            control.Input = GUILayout.TextField(control.Input);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Text("Setzen", "Set"), primaryButtonStyle))
+            GUILayout.Label(Text("Betrag", "Amount"), GUILayout.Width(58));
+            control.Input = GUILayout.TextField(control.Input);
+            if (GUILayout.Button(Text("Setzen", "Set"), primaryButtonStyle, GUILayout.Width(66)))
                 ChangeBalance(name, ref balance, control, BalanceChange.Set);
-            if (GUILayout.Button(Text("Addieren", "Add")))
-                ChangeBalance(name, ref balance, control, BalanceChange.Add);
-            if (GUILayout.Button(Text("Abziehen", "Subtract")))
-                ChangeBalance(name, ref balance, control, BalanceChange.Subtract);
+            if (EnabledButton(Text("Rückgängig", "Undo"), control.HasUndo, 84))
+                UndoBalance(name, ref balance, control);
             GUILayout.EndHorizontal();
 
-            if (EnabledButton(Text("Änderung rückgängig", "Undo change"), control.HasUndo))
-                UndoBalance(name, ref balance, control);
+            bool advanced = GUILayout.Toggle(control.ShowAdjustments, Text("Betrag addieren oder abziehen", "Add or subtract an amount"));
+            if (advanced != control.ShowAdjustments)
+            {
+                control.ShowAdjustments = advanced;
+                GUIUtility.ExitGUI();
+            }
+            if (control.ShowAdjustments)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Text("Addieren", "Add")))
+                    ChangeBalance(name, ref balance, control, BalanceChange.Add);
+                if (GUILayout.Button(Text("Abziehen", "Subtract")))
+                    ChangeBalance(name, ref balance, control, BalanceChange.Subtract);
+                GUILayout.EndHorizontal();
+            }
 
             if (control.Minimum is int minimum)
             {
@@ -529,12 +531,14 @@ namespace ProbablyStolenTrainer
         private readonly List<long> changes = new List<long>(UndoLimit);
         internal string Input = "";
         internal int? Minimum;
+        internal bool ShowAdjustments;
         internal bool HasUndo => changes.Count > 0;
 
         internal void Reset()
         {
             Input = "";
             Minimum = null;
+            ShowAdjustments = false;
             changes.Clear();
         }
 

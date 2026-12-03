@@ -12,7 +12,7 @@ namespace ProbablyStolenTrainer
 {
     public sealed partial class TrainerPanel
     {
-        private const int PageSize = 6;
+        private const int PageSize = 5;
         private const int MaximumQuantity = 50;
         private static readonly string[] QuantityPresets = { "1", "5", "10", "25", "50" };
         private static ConfigEntry<string> savedFavorites;
@@ -26,6 +26,7 @@ namespace ProbablyStolenTrainer
         private string quantity = "1";
         private int page;
         private bool favoritesOnly;
+        private bool showQuantityPresets;
 
         internal static void ConfigureFavorites(ModConfig config)
         {
@@ -44,6 +45,7 @@ namespace ProbablyStolenTrainer
             quantity = "1";
             page = 0;
             favoritesOnly = false;
+            showQuantityPresets = false;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -53,9 +55,6 @@ namespace ProbablyStolenTrainer
             if (catalog == null || (Event.current.type == EventType.Layout && catalogLocale != locale))
                 LoadCatalog(locale);
 
-            bool columns = UseContentColumns;
-            if (columns)
-                GUILayout.BeginHorizontal();
             GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
             GUILayout.Label(Text("Nach Name oder ID suchen", "Search by name or ID"));
             GUILayout.BeginHorizontal();
@@ -79,6 +78,7 @@ namespace ProbablyStolenTrainer
                 {
                     selectedItem = entry;
                     message = "";
+                    GUIUtility.ExitGUI();
                 }
             }
 
@@ -100,27 +100,46 @@ namespace ProbablyStolenTrainer
             }
             GUILayout.EndVertical();
 
-            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
-            GUILayout.Label(selectedItem?.Id ?? Text("Gegenstand auswählen", "Select an item"), titleStyle);
-            bool saved = selectedItem != null && favorites.Contains(selectedItem.Id);
-            string favoriteLabel = saved ? Text("Favorit entfernen", "Remove favorite") : Text("Als Favorit speichern", "Save favorite");
-            if (EnabledButton(favoriteLabel, selectedItem != null))
-                ToggleFavorite(selectedItem.Id);
+            if (selectedItem != null)
+                DrawItemActions();
+        }
 
-            GUILayout.Label(Text($"Menge (1–{MaximumQuantity})", $"Quantity (1–{MaximumQuantity})"));
-            quantity = GUILayout.TextField(quantity);
+        private void DrawItemActions()
+        {
+            GUILayout.BeginVertical(cardStyle, GUILayout.MinWidth(240));
             GUILayout.BeginHorizontal();
-            foreach (string preset in QuantityPresets)
-            {
-                if (GUILayout.Button(preset))
-                    quantity = preset;
-            }
+            GUILayout.Label(selectedItem.Id);
+            GUILayout.FlexibleSpace();
+            bool saved = favorites.Contains(selectedItem.Id);
+            string favoriteLabel = saved ? Text("Favorit entfernen", "Remove favorite") : Text("Als Favorit speichern", "Save favorite");
+            if (GUILayout.Button(favoriteLabel))
+                ToggleFavorite(selectedItem.Id);
             GUILayout.EndHorizontal();
-            if (EnabledButton(Text("Ins Inventar", "Add to inventory"), selectedItem != null, primaryButtonStyle))
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Text("Menge", "Qty"), GUILayout.Width(44));
+            quantity = GUILayout.TextField(quantity, GUILayout.Width(48));
+            if (GUILayout.Button(Text("Ins Inventar", "Add to inventory"), primaryButtonStyle))
                 SpawnSelectedItem();
-            GUILayout.EndVertical();
-            if (columns)
+            GUILayout.EndHorizontal();
+
+            bool showPresets = GUILayout.Toggle(showQuantityPresets, Text("Mengenvorgaben anzeigen", "Show quantity presets"));
+            if (showPresets != showQuantityPresets)
+            {
+                showQuantityPresets = showPresets;
+                GUIUtility.ExitGUI();
+            }
+            if (showQuantityPresets)
+            {
+                GUILayout.BeginHorizontal();
+                foreach (string preset in QuantityPresets)
+                {
+                    if (GUILayout.Button(preset))
+                        quantity = preset;
+                }
                 GUILayout.EndHorizontal();
+            }
+            GUILayout.EndVertical();
         }
 
         private void LoadCatalog(Locale locale)

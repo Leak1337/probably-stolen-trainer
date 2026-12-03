@@ -6,6 +6,8 @@ namespace ProbablyStolenTrainer
 {
     public sealed partial class TrainerPanel
     {
+        private bool showMaintenanceOptions;
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawMaintenance(PlayerStore store)
         {
@@ -43,12 +45,20 @@ namespace ProbablyStolenTrainer
 
             if (GUILayout.Button(Text("Ladeninventar warten", "Service shop inventory"), primaryButtonStyle))
                 MaintainStock(inventory, repair: true, recharge: true);
-            if (GUILayout.Button(Text("Haltbarkeit wiederherstellen", "Restore durability")))
-                MaintainStock(inventory, repair: true, recharge: false);
-            if (GUILayout.Button(Text("Energiequellen aufladen", "Recharge power sources")))
-                MaintainStock(inventory, repair: false, recharge: true);
 
-            GUILayout.Label(Text("Energiequellen müssen wiederaufladbar sein.", "Power sources must be rechargeable."));
+            bool showOptions = GUILayout.Toggle(showMaintenanceOptions, Text("Reparatur und Aufladen einzeln wählen", "Show separate repair and recharge buttons"));
+            if (showOptions != showMaintenanceOptions)
+            {
+                showMaintenanceOptions = showOptions;
+                GUIUtility.ExitGUI();
+            }
+            if (showMaintenanceOptions)
+            {
+                if (GUILayout.Button(Text("Haltbarkeit wiederherstellen", "Restore durability")))
+                    MaintainStock(inventory, repair: true, recharge: false);
+                if (GUILayout.Button(Text("Energiequellen aufladen", "Recharge power sources")))
+                    MaintainStock(inventory, repair: false, recharge: true);
+            }
             GUILayout.EndVertical();
         }
 

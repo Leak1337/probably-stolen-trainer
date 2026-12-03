@@ -9,7 +9,6 @@ namespace ProbablyStolenTrainer
         private readonly List<Texture2D> themeTextures = new List<Texture2D>();
         private GUISkin panelSkin;
         private GUIStyle titleStyle;
-        private GUIStyle workspaceTitleStyle;
         private GUIStyle controlStyle;
         private GUIStyle selectedControlStyle;
         private GUIStyle navStyle;
@@ -41,9 +40,9 @@ namespace ProbablyStolenTrainer
             skin.button = MakeButton(surface, hover, active, Color.white);
             skin.textField = new GUIStyle(skin.textField)
             {
-                fixedHeight = 32,
+                fixedHeight = 28,
                 fontSize = 13,
-                padding = new RectOffset(10, 10, 7, 7),
+                padding = new RectOffset(8, 8, 5, 5),
                 border = new RectOffset(10, 10, 10, 10)
             };
             SetState(skin.textField.normal, field, Color.white);
@@ -56,15 +55,10 @@ namespace ProbablyStolenTrainer
                 alignment = TextAnchor.MiddleLeft,
                 clipping = TextClipping.Clip,
                 wordWrap = false,
-                fontSize = 19,
+                fontSize = 16,
                 fontStyle = FontStyle.Bold
             };
-            workspaceTitleStyle = new GUIStyle(titleStyle)
-            {
-                fontSize = 23,
-                margin = new RectOffset(0, 0, 0, 12)
-            };
-            balanceStyle = new GUIStyle(titleStyle) { fontSize = 24 };
+            balanceStyle = new GUIStyle(titleStyle) { fontSize = 20 };
             balanceStyle.normal.textColor = Accent;
             feedbackStyle = new GUIStyle(skin.label)
             {
@@ -81,8 +75,8 @@ namespace ProbablyStolenTrainer
             primaryButtonStyle = MakeButton(accent, accentHover, accent, PanelBackground);
             cardStyle = new GUIStyle
             {
-                padding = new RectOffset(14, 14, 12, 12),
-                margin = new RectOffset(0, 6, 0, 10),
+                padding = new RectOffset(10, 10, 8, 8),
+                margin = new RectOffset(0, 4, 0, 6),
                 border = new RectOffset(10, 10, 10, 10)
             };
             cardStyle.normal.background = card;
@@ -97,7 +91,7 @@ namespace ProbablyStolenTrainer
                 fontSize = 13,
                 fontStyle = FontStyle.Bold,
                 margin = new RectOffset(2, 2, 2, 2),
-                padding = new RectOffset(9, 9, 7, 7),
+                padding = new RectOffset(7, 7, 5, 5),
                 border = new RectOffset(10, 10, 10, 10)
             };
             SetState(style.normal, normal, text);
