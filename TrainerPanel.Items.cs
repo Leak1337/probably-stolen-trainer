@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
@@ -30,6 +31,7 @@ namespace ProbablyStolenTrainer
             page = 0;
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawItems()
         {
             if (catalog == null)
@@ -153,7 +155,7 @@ namespace ProbablyStolenTrainer
                     }
                 }
             }
-            catch (Exception failure)
+            catch (Exception failure) when (!IsGameApiError(failure))
             {
                 UnityEngine.Debug.LogException(failure);
                 message = Text($"{added}/{requested} hinzugefügt. Fehler im Spielprotokoll.", $"Added {added}/{requested}. See the game log for the error.");

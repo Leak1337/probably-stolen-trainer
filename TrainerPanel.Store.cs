@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace ProbablyStolenTrainer
@@ -17,6 +18,7 @@ namespace ProbablyStolenTrainer
             reputationInput = "";
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawStoreTools(PlayerStore store)
         {
             DrawReputation(store);

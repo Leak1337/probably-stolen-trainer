@@ -1,10 +1,12 @@
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace ProbablyStolenTrainer
 {
     public sealed partial class TrainerPanel
     {
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawMaintenance(PlayerStore store)
         {
             GUILayout.Label(Text("Gesundheit", "Health"));

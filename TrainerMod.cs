@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace ProbablyStolenTrainer
@@ -75,6 +76,9 @@ namespace ProbablyStolenTrainer
 
     public sealed partial class TrainerPanel : MonoBehaviour
     {
+        private const float WindowWidth = 460;
+        private const float WindowHeight = 425;
+        private static readonly Rect DefaultWindow = new Rect(24, 40, WindowWidth, WindowHeight);
         private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
         private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
         private static readonly Color PanelBorder = new Color32(68, 86, 105, 255);
@@ -84,11 +88,22 @@ namespace ProbablyStolenTrainer
         private static ConfigEntry<bool> german;
         private readonly BalanceControl credits = new BalanceControl();
         private readonly BalanceControl favor = new BalanceControl();
+        private readonly HashSet<PanelTab> unavailableTabs = new HashSet<PanelTab>();
         private bool visible;
-        private int selectedTab;
+        private PanelTab selectedTab;
         private string message = "";
-        private Rect window = new Rect(24, 40, 460, 425);
+        private Rect window = DefaultWindow;
+        private Vector2 scrollPosition;
         private GUIStyle titleStyle;
+
+        private enum PanelTab
+        {
+            Balances,
+            Items,
+            Inspection,
+            Shop,
+            Maintenance
+        }
 
         internal InspectionOptions Inspection { get; set; }
 
@@ -105,7 +120,8 @@ namespace ProbablyStolenTrainer
             ResetItems();
             ResetStoreTools();
             TradeWarnings.Reset();
-            selectedTab = 0;
+            selectedTab = PanelTab.Balances;
+            scrollPosition = Vector2.zero;
             visible = false;
             message = "";
         }
@@ -114,17 +130,33 @@ namespace ProbablyStolenTrainer
         {
             if (Input.GetKeyDown(KeyCode.F7))
             {
-                visible = !visible;
+                bool resetPosition = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+                if (resetPosition)
+                    window = DefaultWindow;
+                visible = resetPosition || !visible;
                 message = "";
             }
         }
 
         private void LateUpdate()
         {
-            if ((!credits.Minimum.HasValue && !favor.Minimum.HasValue) || !PlayerStore.HasInstance)
+            if ((!credits.Minimum.HasValue && !favor.Minimum.HasValue) ||
+                unavailableTabs.Contains(PanelTab.Balances) || !PlayerStore.HasInstance)
                 return;
 
-            PlayerStore store = PlayerStore.Instance;
+            try
+            {
+                ApplyBalanceMinimums(PlayerStore.Instance);
+            }
+            catch (Exception error) when (IsGameApiError(error))
+            {
+                MarkTabUnavailable(PanelTab.Balances, error);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void ApplyBalanceMinimums(PlayerStore store)
+        {
             store.playerCash = credits.ApplyMinimum(store.playerCash);
             store.wildFavor = favor.ApplyMinimum(store.wildFavor);
         }
@@ -140,7 +172,13 @@ namespace ProbablyStolenTrainer
                 GUI.depth = -100;
                 Inspection.DrawCustomer(PlayerStore.Instance);
                 if (visible)
+                {
+                    int screenWidth = Screen.width;
+                    int screenHeight = Screen.height;
+                    window = FitWindow(window, screenWidth, screenHeight);
                     window = GUI.Window(GetInstanceID(), window, DrawPanel, GUIContent.none);
+                    window = FitWindow(window, screenWidth, screenHeight);
+                }
             }
             finally
             {
@@ -148,13 +186,22 @@ namespace ProbablyStolenTrainer
             }
         }
 
+        internal static Rect FitWindow(Rect bounds, int screenWidth, int screenHeight)
+        {
+            float width = Math.Min(WindowWidth, screenWidth);
+            float height = Math.Min(WindowHeight, screenHeight);
+            return new Rect(
+                Math.Clamp(bounds.x, 0, screenWidth - width),
+                Math.Clamp(bounds.y, 0, screenHeight - height),
+                width, height);
+        }
+
         private void DrawPanel(int id)
         {
             DrawPanelBackground();
-            PlayerStore store = PlayerStore.Instance;
 
-            GUILayout.BeginVertical();
-            GUILayout.Space(8);
+            GUILayout.BeginArea(new Rect(8, 28, Math.Max(1, window.width - 16), Math.Max(1, window.height - 36)));
+            scrollPosition = GUILayout.BeginScrollView(scrollPosition);
             GUILayout.BeginHorizontal();
             GUILayout.Label(Text("Sprache", "Language"));
             GUILayout.FlexibleSpace();
@@ -166,7 +213,7 @@ namespace ProbablyStolenTrainer
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
-            int nextTab = GUILayout.Toolbar(selectedTab, new[]
+            var nextTab = (PanelTab)GUILayout.Toolbar((int)selectedTab, new[]
             {
                 Text("Guthaben", "Balances"), Text("Gegenstände", "Items"), Text("Analyse", "Inspection"),
                 Text("Laden", "Shop"), Text("Wartung", "Maintenance")
@@ -174,40 +221,86 @@ namespace ProbablyStolenTrainer
             if (nextTab != selectedTab)
             {
                 selectedTab = nextTab;
+                scrollPosition = Vector2.zero;
                 message = "";
                 GUIUtility.ExitGUI();
             }
 
             GUILayout.Space(8);
-            switch (selectedTab)
-            {
-                case 1:
-                    DrawItems();
-                    break;
-                case 2:
-                    Inspection.DrawOptions();
-                    break;
-                case 3:
-                    DrawStoreTools(store);
-                    break;
-                case 4:
-                    DrawMaintenance(store);
-                    break;
-                default:
-                    DrawBalance("Credits", ref store.playerCash, credits, 1000, 10000);
-                    GUILayout.Space(10);
-                    DrawBalance("Wild Favor", ref store.wildFavor, favor, 100, 1000);
-                    break;
-            }
+            DrawSelectedTab();
 
             GUILayout.Space(8);
             GUILayout.Label(message);
             if (GUILayout.Button(Text("Schließen (F7)", "Close (F7)"), GUILayout.Height(26)))
                 visible = false;
-            GUILayout.EndVertical();
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
 
-            GUI.DragWindow(new Rect(0, 0, window.width, 20));
+            GUI.DragWindow(new Rect(0, 0, window.width, 23));
         }
+
+        private void DrawSelectedTab()
+        {
+            if (unavailableTabs.Contains(selectedTab))
+            {
+                GUILayout.Label(Text("Dieser Reiter ist mit der Spiel-API nicht kompatibel. Details stehen im Spielprotokoll.",
+                    "This tab is incompatible with the game API. See the game log for details."));
+                return;
+            }
+
+            try
+            {
+                DrawTabContents();
+            }
+            catch (Exception error) when (IsGameApiError(error))
+            {
+                MarkTabUnavailable(selectedTab, error);
+                message = "";
+                // A failed tab can leave a GUILayout group open.
+                GUIUtility.ExitGUI();
+            }
+        }
+
+        // Keep API binding inside the guarded call and separate from the other tabs.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void DrawTabContents()
+        {
+            switch (selectedTab)
+            {
+                case PanelTab.Items:
+                    DrawItems();
+                    break;
+                case PanelTab.Inspection:
+                    Inspection.DrawOptions();
+                    break;
+                case PanelTab.Shop:
+                    DrawStoreTools(PlayerStore.Instance);
+                    break;
+                case PanelTab.Maintenance:
+                    DrawMaintenance(PlayerStore.Instance);
+                    break;
+                default:
+                    DrawBalances(PlayerStore.Instance);
+                    break;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void DrawBalances(PlayerStore store)
+        {
+            DrawBalance("Credits", ref store.playerCash, credits, 1000, 10000);
+            GUILayout.Space(10);
+            DrawBalance("Wild Favor", ref store.wildFavor, favor, 100, 1000);
+        }
+
+        private void MarkTabUnavailable(PanelTab tab, Exception error)
+        {
+            unavailableTabs.Add(tab);
+            Debug.LogWarning($"Probably Stolen Trainer: {tab} tab disabled due to a game API error. {error}");
+        }
+
+        private static bool IsGameApiError(Exception error) =>
+            error is MemberAccessException || error is TypeLoadException;
 
         private void DrawPanelBackground()
         {
