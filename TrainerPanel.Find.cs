@@ -25,6 +25,7 @@ namespace ProbablyStolenTrainer
             new ToolEntry(PanelTab.Shop, "Restore scavenging attempts", "Suchversuche auffüllen"),
             new ToolEntry(PanelTab.Maintenance, "Treat wounds", "Wunden behandeln"),
             new ToolEntry(PanelTab.Maintenance, "Repair and recharge shop inventory", "Ladeninventar reparieren und aufladen", ToolOptions.Maintenance),
+            new ToolEntry(PanelTab.Maintenance, "Check repair and recharge needs", "Reparatur- und Ladebedarf prüfen"),
             new ToolEntry(PanelTab.Maintenance, "Inspect risks across the shop inventory", "Risiken im gesamten Ladenbestand prüfen")
         };
 

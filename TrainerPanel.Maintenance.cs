@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
@@ -7,6 +9,7 @@ namespace ProbablyStolenTrainer
     public sealed partial class TrainerPanel
     {
         private bool showMaintenanceOptions;
+        private bool serviceSelectedItem;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawMaintenance(PlayerStore store)
@@ -44,10 +47,33 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
-            if (GUILayout.Button(Hint(Text("Ladeninventar warten", "Service shop inventory"),
-                "Repariert eigene Ware und lädt wiederaufladbare Energiequellen im Laden auf.",
-                "Repair owned items and recharge rechargeable power sources in the shop."), theme.Primary))
-                MaintainStock(inventory, repair: true, recharge: true);
+            bool selectedOnly = GUILayout.Toggle(serviceSelectedItem, Hint(
+                Text("Nur ausgewählten Gegenstand warten", "Only service the selected item"),
+                "Wähle den Gegenstand im Katalog aus. Alle eigenen Exemplare dieser ID werden berücksichtigt.",
+                "Select the item in the catalog. All owned copies of that item ID are included."));
+            if (selectedOnly != serviceSelectedItem)
+            {
+                serviceSelectedItem = selectedOnly;
+                message = "";
+            }
+            string itemId = serviceSelectedItem ? selectedItem?.Id : null;
+            bool scopeAvailable = !serviceSelectedItem || itemId != null;
+            string scope = serviceSelectedItem
+                ? (selectedItem?.Name ?? Text("Wähle zuerst einen Gegenstand im Katalog.", "Select an item in the catalog first."))
+                : Text("Gesamtes eigenes Ladeninventar", "All owned shop inventory");
+            GUILayout.Label(scope);
+
+            if (EnabledButton(Hint(Text("Wartungsbedarf prüfen", "Check service needs"),
+                "Zählt reparierbare und aufladbare Inventareinträge, ohne sie zu verändern.",
+                "Count entries that need repair or recharging."), scopeAvailable, GUI.skin.button))
+                MaintainStock(inventory, itemId, StockService.All, preview: true);
+            string serviceLabel = serviceSelectedItem ? Text("Auswahl warten", "Service selection") :
+                Text("Ladeninventar warten", "Service shop inventory");
+            if (EnabledButton(Hint(serviceLabel,
+                "Repariert eigene Ware und lädt wiederaufladbare Energiequellen im gewählten Bestand auf.",
+                "Repair owned items and recharge rechargeable power sources within the selected scope."),
+                scopeAvailable, theme.Primary))
+                MaintainStock(inventory, itemId, StockService.All, preview: false);
 
             bool showOptions = GUILayout.Toggle(showMaintenanceOptions, Text("Reparatur und Aufladen einzeln wählen", "Show separate repair and recharge buttons"));
             if (showOptions != showMaintenanceOptions)
@@ -57,10 +83,10 @@ namespace ProbablyStolenTrainer
             }
             if (showMaintenanceOptions)
             {
-                if (GUILayout.Button(Text("Haltbarkeit wiederherstellen", "Restore durability")))
-                    MaintainStock(inventory, repair: true, recharge: false);
-                if (GUILayout.Button(Text("Energiequellen aufladen", "Recharge power sources")))
-                    MaintainStock(inventory, repair: false, recharge: true);
+                if (EnabledButton(Text("Haltbarkeit wiederherstellen", "Restore durability"), scopeAvailable))
+                    MaintainStock(inventory, itemId, StockService.Repair, preview: false);
+                if (EnabledButton(Text("Energiequellen aufladen", "Recharge power sources"), scopeAvailable))
+                    MaintainStock(inventory, itemId, StockService.Recharge, preview: false);
             }
             GUILayout.EndVertical();
             DrawStockRiskReport(inventory);
@@ -73,59 +99,79 @@ namespace ProbablyStolenTrainer
             health.isWoundStable = true;
         }
 
-        private void MaintainStock(GameGridInventory inventory, bool repair, bool recharge)
+        private void MaintainStock(GameGridInventory inventory, string itemId, StockService service, bool preview)
         {
+            bool repair = (service & StockService.Repair) != 0;
+            bool recharge = (service & StockService.Recharge) != 0;
             int repaired = 0;
             int recharged = 0;
             string status = "";
             try
             {
-                foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned))
+                foreach (GameItem item in MaintenanceScope(ReadOwnedStock(inventory), itemId))
                 {
-                    if (item == null)
-                        continue;
-                    if (repair && RepairStockItem(item))
+                    int durability = repair ? RepairTarget(item) : 0;
+                    if (durability > 0)
+                    {
+                        if (!preview)
+                            DurabilityHelper.SetCurrentDurability(item, durability);
                         repaired++;
-                    if (recharge && RechargeStockItem(item))
+                    }
+
+                    int charge = recharge ? RechargeTarget(item) : 0;
+                    if (charge > 0)
+                    {
+                        if (!preview)
+                            PowerHelper.SetPowerSourceAt(item, charge);
                         recharged++;
+                    }
                 }
             }
             catch (Exception failure) when (!IsGameApiError(failure))
             {
                 Debug.LogException(failure);
-                status = Text("\nWartung abgebrochen. Details im Spielprotokoll.", "\nMaintenance stopped. See the game log for details.");
+                status = preview
+                    ? Text("\nPrüfung abgebrochen. Details im Spielprotokoll.", "\nCheck stopped. See the game log for details.")
+                    : Text("\nWartung abgebrochen. Details im Spielprotokoll.", "\nMaintenance stopped. See the game log for details.");
             }
 
-            string repairs = Text($"Repariert: {Number(repaired)}", $"Repaired: {Number(repaired)}");
-            string charges = Text($"Aufgeladen: {Number(recharged)}", $"Recharged: {Number(recharged)}");
+            string repairs = preview
+                ? Text($"Reparatur nötig: {Number(repaired)}", $"Need repair: {Number(repaired)}")
+                : Text($"Repariert: {Number(repaired)}", $"Repaired: {Number(repaired)}");
+            string charges = preview
+                ? Text($"Aufladen nötig: {Number(recharged)}", $"Need recharge: {Number(recharged)}")
+                : Text($"Aufgeladen: {Number(recharged)}", $"Recharged: {Number(recharged)}");
             string result = repair && recharge ? $"{repairs} · {charges}" : repair ? repairs : charges;
             message = result + status;
         }
 
-        private static bool RepairStockItem(GameItem item)
+        private static IEnumerable<GameItem> MaintenanceScope(IEnumerable<GameItem> stock, string itemId) =>
+            itemId == null ? stock : stock.Where(item => item.identifier == itemId);
+
+        private static int RepairTarget(GameItem item)
         {
             if (!item.IsTag(DurabilityHelper.DURABILITY_TAG))
-                return false;
+                return 0;
 
             int maximum = DurabilityHelper.GetMaxDurability(item);
-            if (maximum <= 0 || DurabilityHelper.GetRealDurability(item) >= maximum)
-                return false;
-
-            DurabilityHelper.SetCurrentDurability(item, maximum);
-            return true;
+            return maximum > 0 && DurabilityHelper.GetRealDurability(item) < maximum ? maximum : 0;
         }
 
-        private static bool RechargeStockItem(GameItem item)
+        private static int RechargeTarget(GameItem item)
         {
             if (!item.IsTag(PowerHelper.POWER_SOURCE_ITEM_TAG) || PowerHelper.IsDisposablePowerSource(item))
-                return false;
+                return 0;
 
             int maximum = item.GetTagReadonly(PowerHelper.POWER_SOURCE_ITEM_MAX_ENERGY).GetInt();
-            if (maximum <= 0 || PowerHelper.IsPowerSourceFull(item))
-                return false;
+            return maximum > 0 && !PowerHelper.IsPowerSourceFull(item) ? maximum : 0;
+        }
 
-            PowerHelper.SetPowerSourceAt(item, maximum);
-            return true;
+        [Flags]
+        private enum StockService
+        {
+            Repair = 1,
+            Recharge = 2,
+            All = Repair | Recharge
         }
     }
 }

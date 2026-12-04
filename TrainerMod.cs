@@ -138,6 +138,7 @@ namespace ProbablyStolenTrainer
             selectedTab = PanelTab.Balances;
             findingTool = false;
             showMaintenanceOptions = false;
+            serviceSelectedItem = false;
             stockRiskReport = null;
             stockRiskInventory = null;
             scrollPosition = Vector2.zero;
