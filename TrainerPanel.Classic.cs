@@ -43,11 +43,14 @@ namespace ProbablyStolenTrainer
                 "Probably Stolen Trainer", theme.Title);
 
             float right = window.width - ClassicPadding;
-            if (GUI.Button(TakeHeaderButton(ref right, 76, 30, 24), Text("Modern", "Modern")))
+            if (GUI.Button(TakeHeaderButton(ref right, 76, 30, 24),
+                Hint("Modern", "Zur modernen Ansicht wechseln.", "Switch to the modern layout.")))
                 ToggleMenuLayout();
-            if (GUI.Button(TakeHeaderButton(ref right, 60, 30, 24), Text("EN", "DE")))
+            if (GUI.Button(TakeHeaderButton(ref right, 60, 30, 24),
+                Hint(Text("EN", "DE"), "Menüsprache wechseln.", "Switch the menu language.")))
                 ToggleLanguage();
-            if (GUI.Button(TakeHeaderButton(ref right, 64, 30, 24), Text("Suchen", "Find")))
+            if (GUI.Button(TakeHeaderButton(ref right, 64, 30, 24),
+                Hint(Text("Suchen", "Find"), "Werkzeug per Namen finden (Strg+K).", "Find a tool by name (Ctrl+K).")))
                 ToggleToolFinder();
             if (right >= 110)
                 GUI.Label(new Rect(ClassicPadding, 30, right - ClassicPadding, 24), Text("Sprache", "Language"));
@@ -57,7 +60,10 @@ namespace ProbablyStolenTrainer
             {
                 var toolbar = new Rect(ClassicPadding, ClassicTabTop, window.width - 2 * ClassicPadding, ClassicTabHeight);
                 int current = (int)selectedTab;
-                int next = GUI.Toolbar(toolbar, current, labels);
+                var tabs = new GUIContent[labels.Length];
+                for (int index = 0; index < labels.Length; index++)
+                    tabs[index] = TabHint((PanelTab)index, labels[index]);
+                int next = GUI.Toolbar(toolbar, current, tabs);
                 if (next >= 0 && next != current)
                     NavigateTo((PanelTab)next);
             }
@@ -67,7 +73,7 @@ namespace ProbablyStolenTrainer
                 {
                     var tab = (PanelTab)index;
                     bool selected = !findingTool && selectedTab == tab;
-                    if (DrawChromeButton(GetClassicTabBounds(window.width, index), labels[index], selected) && !selected)
+                    if (DrawChromeButton(GetClassicTabBounds(window.width, index), TabHint(tab, labels[index]), selected) && !selected)
                         NavigateTo(tab);
                 }
             }

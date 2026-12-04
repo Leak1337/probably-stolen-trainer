@@ -70,6 +70,7 @@ namespace ProbablyStolenTrainer
                 border = new RectOffset(10, 10, 10, 10)
             };
             SetState(styles.Feedback.normal, active, Accent);
+            styles.Hint = MakeHintStyle(skin);
 
             styles.Control = MakeButton(surface, hover, active, Color.white);
             styles.SelectedControl = MakeButton(active, active, active, Accent);
@@ -106,6 +107,7 @@ namespace ProbablyStolenTrainer
                 ItemTitle = new GUIStyle(title) { wordWrap = true },
                 Balance = title,
                 Feedback = new GUIStyle(skin.label) { wordWrap = true },
+                Hint = MakeHintStyle(skin),
                 Control = skin.button,
                 SelectedControl = selected,
                 Navigation = skin.button,
@@ -118,6 +120,19 @@ namespace ProbablyStolenTrainer
                     margin = new RectOffset(0, 0, 0, 8)
                 }
             };
+        }
+
+        private static GUIStyle MakeHintStyle(GUISkin skin)
+        {
+            var style = new GUIStyle(skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                clipping = TextClipping.Clip,
+                padding = new RectOffset(10, 10, 8, 8)
+            };
+            style.normal.textColor = Color.white;
+            return style;
         }
 
         private static GUIStyle MakeButton(Texture2D normal, Texture2D hover, Texture2D active, Color text)
@@ -200,6 +215,7 @@ namespace ProbablyStolenTrainer
             internal GUIStyle Primary;
             internal GUIStyle Balance;
             internal GUIStyle Feedback;
+            internal GUIStyle Hint;
         }
     }
 }

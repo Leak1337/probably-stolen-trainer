@@ -45,8 +45,8 @@ namespace ProbablyStolenTrainer
                 DrawUnavailable();
             else
             {
-                DrawToggle(wantedCustomers);
-                DrawToggle(augmentedCustomers);
+                DrawToggle(wantedCustomers, "Meldet, ob der aktuelle Kunde gesucht wird.", "Show whether the current customer is wanted.");
+                DrawToggle(augmentedCustomers, "Zeigt die Augmentierungsstufe des Kunden.", "Show the customer's augmentation tier.");
             }
             GUILayout.EndVertical();
             GUILayout.BeginVertical(card);
@@ -55,8 +55,10 @@ namespace ProbablyStolenTrainer
                 DrawUnavailable();
             else
             {
-                DrawToggle(authenticity);
-                DrawToggle(quality);
+                DrawToggle(authenticity, "Markiert unterstützte Fälschungen, Repliken, Diebesgut und Schmuggelware im Tooltip.",
+                    "Flag supported counterfeits, replicas, stolen goods, and contraband in item tooltips.");
+                DrawToggle(quality, "Zeigt je nach Gegenstand wahre Qualität, Haltbarkeit, Reinheit oder Gutachterwert.",
+                    "Show true quality, durability, purity, or appraisal value where available.");
             }
             GUILayout.EndVertical();
             GUILayout.BeginVertical(card);
@@ -65,7 +67,8 @@ namespace ProbablyStolenTrainer
                 DrawUnavailable();
             else
             {
-                DrawToggle(TradeWarnings.Option);
+                DrawToggle(TradeWarnings.Option, "Fragt vor dem Abschluss eines riskanten Handels nach.",
+                    "Ask for confirmation before completing a risky trade.");
                 bool showOptions = GUILayout.Toggle(ShowTradeOptions,
                     Text("Käufe und Verkäufe getrennt einstellen", "Set purchase and sale warnings separately"));
                 if (showOptions != ShowTradeOptions)
@@ -79,8 +82,8 @@ namespace ProbablyStolenTrainer
                     GUI.enabled = enabled && TradeWarnings.Option.Value;
                     try
                     {
-                        DrawToggle(TradeWarnings.Purchases);
-                        DrawToggle(TradeWarnings.Sales);
+                        DrawToggle(TradeWarnings.Purchases, "Warnt bei riskanten Einkäufen.", "Warn on risky purchases.");
+                        DrawToggle(TradeWarnings.Sales, "Warnt bei riskanten Einzel- und Sammelverkäufen.", "Warn on risky single and bulk sales.");
                     }
                     finally
                     {
@@ -108,8 +111,8 @@ namespace ProbablyStolenTrainer
         private static void DrawUnavailable() =>
             GUILayout.Label(Text("Spiel-API nicht kompatibel. Details im Spielprotokoll.", "Incompatible game API. See the game log."));
 
-        private static void DrawToggle(ConfigEntry<bool> option)
-            => SetOption(option, GUILayout.Toggle(option.Value, option.Label()));
+        private static void DrawToggle(ConfigEntry<bool> option, string de, string en)
+            => SetOption(option, GUILayout.Toggle(option.Value, Hint(option.Label(), de, en)));
 
         private static void SetOption(ConfigEntry<bool> option, bool value)
         {

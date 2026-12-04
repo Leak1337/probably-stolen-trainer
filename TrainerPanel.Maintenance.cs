@@ -44,7 +44,9 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
-            if (GUILayout.Button(Text("Ladeninventar warten", "Service shop inventory"), theme.Primary))
+            if (GUILayout.Button(Hint(Text("Ladeninventar warten", "Service shop inventory"),
+                "Repariert eigene Ware und lädt wiederaufladbare Energiequellen im Laden auf.",
+                "Repair owned items and recharge rechargeable power sources in the shop."), theme.Primary))
                 MaintainStock(inventory, repair: true, recharge: true);
 
             bool showOptions = GUILayout.Toggle(showMaintenanceOptions, Text("Reparatur und Aufladen einzeln wählen", "Show separate repair and recharge buttons"));

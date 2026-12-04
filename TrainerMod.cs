@@ -280,6 +280,7 @@ namespace ProbablyStolenTrainer
                 GUILayout.EndArea();
 
                 GUI.DragWindow(dragRegion);
+                DrawMenuHint();
             }
             finally
             {
@@ -300,13 +301,16 @@ namespace ProbablyStolenTrainer
             bool compact = window.width < 430;
             float right = window.width - PanelPadding;
             if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 38 : 90, 9, 36),
-                compact ? "×" : Text("Schließen", "Close · F7"), false))
+                Hint(compact ? "×" : Text("Schließen", "Close · F7"), "Trainermenü schließen (F7).", "Close the trainer menu (F7)."), false))
                 CloseMenu();
-            if (DrawChromeButton(TakeHeaderButton(ref right, 40, 9, 36), Text("EN", "DE"), false))
+            if (DrawChromeButton(TakeHeaderButton(ref right, 40, 9, 36),
+                Hint(Text("EN", "DE"), "Menüsprache wechseln.", "Switch the menu language."), false))
                 ToggleLanguage();
-            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 56 : 70, 9, 36), Text("Suchen", "Find"), findingTool))
+            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 56 : 70, 9, 36),
+                Hint(Text("Suchen", "Find"), "Werkzeug per Namen finden (Strg+K).", "Find a tool by name (Ctrl+K)."), findingTool))
                 ToggleToolFinder();
-            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 69 : 88, 9, 36), Text("Klassik", "Classic"), false))
+            if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 69 : 88, 9, 36),
+                Hint(Text("Klassik", "Classic"), "Zur kompakten klassischen Ansicht wechseln.", "Switch to the compact classic layout."), false))
                 ToggleMenuLayout();
 
             float titleWidth = Math.Max(0, right - PanelPadding);
@@ -343,7 +347,7 @@ namespace ProbablyStolenTrainer
             for (int index = 0; index < labels.Length; index++)
             {
                 var tab = (PanelTab)index;
-                if (!DrawChromeButton(GetTabBounds(window.width, index), labels[index], selectedTab == tab && !findingTool) ||
+                if (!DrawChromeButton(GetTabBounds(window.width, index), TabHint(tab, labels[index]), selectedTab == tab && !findingTool) ||
                     (selectedTab == tab && !findingTool))
                     continue;
 
@@ -361,7 +365,7 @@ namespace ProbablyStolenTrainer
             GUIUtility.ExitGUI();
         }
 
-        private bool DrawChromeButton(Rect bounds, string label, bool selected) =>
+        private bool DrawChromeButton(Rect bounds, GUIContent label, bool selected) =>
             GUI.Button(bounds, label, selected ? theme.SelectedControl : theme.Control);
 
         private static void DrawSurface(Rect bounds, Color color)
@@ -494,7 +498,9 @@ namespace ProbablyStolenTrainer
                 if (GUILayout.Button(Text("Abziehen", "Subtract")))
                     ChangeBalance(name, ref balance, control, BalanceChange.Subtract);
                 GUILayout.EndHorizontal();
-                if (GUILayout.Button(Text("Betrag als Minimum verwenden", "Use amount as minimum")))
+                if (GUILayout.Button(Hint(Text("Betrag als Minimum verwenden", "Use amount as minimum"),
+                    "Füllt das Guthaben bis zum eingegebenen Mindestbetrag auf, auch bei geschlossenem Menü.",
+                    "Keep the entered minimum even while the menu is closed.")))
                     SetBalanceMinimum(name, ref balance, control);
             }
 
@@ -574,6 +580,9 @@ namespace ProbablyStolenTrainer
             => EnabledButton(label, enabled, GUI.skin.button, options);
 
         private static bool EnabledButton(string label, bool enabled, GUIStyle style, params GUILayoutOption[] options)
+            => EnabledButton(new GUIContent(label), enabled, style, options);
+
+        private static bool EnabledButton(GUIContent label, bool enabled, GUIStyle style, params GUILayoutOption[] options)
         {
             bool previous = GUI.enabled;
             GUI.enabled = previous && enabled;

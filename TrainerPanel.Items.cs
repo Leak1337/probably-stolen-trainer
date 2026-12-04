@@ -53,6 +53,7 @@ namespace ProbablyStolenTrainer
             favoritesOnly = false;
             lastAddedId = null;
             lastAddedCount = 0;
+            itemPreviews.Clear();
             stockInventory = null;
             stockItemId = null;
         }
@@ -94,9 +95,11 @@ namespace ProbablyStolenTrainer
                 current.Use();
             GUI.SetNextControlName(ItemSearchField);
             string nextSearch = GUILayout.TextField(search);
-            bool clear = EnabledButton("×", search.Length > 0, 40);
+            bool clear = EnabledButton(Hint("×", "Suchtext löschen.", "Clear the search."), search.Length > 0,
+                GUI.skin.button, GUILayout.Width(40));
             GUILayout.EndHorizontal();
-            bool nextFavoritesOnly = GUILayout.Toggle(favoritesOnly, Text("Nur Favoriten", "Favorites only"));
+            bool nextFavoritesOnly = GUILayout.Toggle(favoritesOnly, Hint(Text("Nur Favoriten", "Favorites only"),
+                "Zeigt nur deine gespeicherten Favoriten an.", "Show only your saved favorites."));
             if (clear)
                 nextSearch = "";
             if (nextSearch != search || nextFavoritesOnly != favoritesOnly)
@@ -107,7 +110,9 @@ namespace ProbablyStolenTrainer
                 GUIUtility.ExitGUI();
             }
 
-            if (lastAddedId != null && GUILayout.Button(Text("Zuletzt hinzugefügt auswählen", "Select last added item")))
+            if (lastAddedId != null && GUILayout.Button(Hint(Text("Zuletzt hinzugefügt auswählen", "Select last added item"),
+                "Wählt den letzten Gegenstand und die tatsächlich hinzugefügte Menge aus.",
+                "Select the last item and the quantity that was actually added.")))
             {
                 RecallLastItem();
                 GUI.FocusControl("");
@@ -123,7 +128,8 @@ namespace ProbablyStolenTrainer
             for (int index = first; index < last; index++)
             {
                 ItemCatalogEntry entry = matches[index];
-                if (GUILayout.Button(entry.Name, entry == selectedItem ? theme.SelectedNavigation : theme.Navigation))
+                if (GUILayout.Button(new GUIContent(entry.Name, entry.Id),
+                    entry == selectedItem ? theme.SelectedNavigation : theme.Navigation))
                     SelectItem(entry);
             }
 
@@ -168,7 +174,9 @@ namespace ProbablyStolenTrainer
 
             GUILayout.Label(selectedItem.Name, theme.ItemTitle);
             GUILayout.Label(selectedItem.Id);
-            if (GUILayout.Button(Text("Item-ID kopieren", "Copy item ID")))
+            DrawItemPreview(selectedItem.Id);
+            if (GUILayout.Button(Hint(Text("Item-ID kopieren", "Copy item ID"),
+                "Kopiert die interne Gegenstands-ID in die Zwischenablage.", "Copy the internal item ID to the clipboard.")))
             {
                 GUIUtility.systemCopyBuffer = selectedItem.Id;
                 message = Text("Item-ID kopiert.", "Item ID copied.");
@@ -176,11 +184,14 @@ namespace ProbablyStolenTrainer
             GUILayout.Space(SectionGap);
             bool saved = favorites.Contains(selectedItem.Id);
             string favoriteLabel = saved ? Text("Favorit entfernen", "Remove favorite") : Text("Als Favorit speichern", "Save favorite");
-            if (GUILayout.Button(favoriteLabel))
+            if (GUILayout.Button(Hint(favoriteLabel, "Favoriten werden in der Mod-Konfiguration gespeichert.",
+                "Favorites are saved in the mod configuration.")))
                 ToggleFavorite(selectedItem.Id);
 
             GUILayout.Space(SectionGap);
-            GUILayout.Label(Text("Menge (1–50)", "Quantity (1–50)"));
+            GUILayout.Label(Hint(Text("Menge (1–50)", "Quantity (1–50)"),
+                "Die Menge ist beim Hinzufügen eine Stückzahl und beim Auffüllen der Zielbestand.",
+                "Quantity is a number to add or the target stock when topping up."));
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("−", GUILayout.Width(40)))
                 AdjustQuantity(-1);
@@ -209,12 +220,15 @@ namespace ProbablyStolenTrainer
             GUILayout.Space(SectionGap);
             string addLabel = valid ? Text($"{Number(requested)} ins Inventar", $"Add {Number(requested)} to inventory")
                 : Text("Ins Inventar", "Add to inventory");
-            if (EnabledButton(addLabel, valid && inventory != null, theme.Primary, GUILayout.Height(38)))
+            if (EnabledButton(Hint(addLabel, "Fügt bis zur gewählten Stückzahl hinzu, soweit Platz ist.",
+                "Add up to the chosen quantity, space permitting."), valid && inventory != null, theme.Primary, GUILayout.Height(38)))
                 SpawnItem(inventory, selectedItem, requested);
 
             string topUpLabel = valid ? Text($"Auf {Number(requested)} auffüllen", $"Top up to {Number(requested)}")
                 : Text("Bestand auffüllen", "Top up stock");
-            if (EnabledButton(topUpLabel, valid && inventory != null && stockCount < requested))
+            if (EnabledButton(Hint(topUpLabel, "Prüft den aktuellen Bestand und fügt nur fehlende Exemplare hinzu.",
+                "Check the current stock and add only the missing units."),
+                valid && inventory != null && stockCount < requested, GUI.skin.button))
                 TopUpStock(inventory, selectedItem, requested);
 
             string availability = inventory == null ? Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable.")
