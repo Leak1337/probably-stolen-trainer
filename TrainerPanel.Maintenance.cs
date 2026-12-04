@@ -63,6 +63,7 @@ namespace ProbablyStolenTrainer
                     MaintainStock(inventory, repair: false, recharge: true);
             }
             GUILayout.EndVertical();
+            DrawStockRiskReport(inventory);
         }
 
         private static void TreatWounds(HealthData health)
