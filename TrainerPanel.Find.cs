@@ -23,6 +23,8 @@ namespace ProbablyStolenTrainer
             new ToolEntry(PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
             new ToolEntry(PanelTab.Shop, "Change or undo faction reputation", "Fraktionsruf ändern oder rückgängig machen"),
             new ToolEntry(PanelTab.Shop, "Restore scavenging attempts", "Suchversuche auffüllen"),
+            new ToolEntry(PanelTab.Shop, "Check lottery tickets and redeem prizes", "Lotterielose prüfen und Gewinne einlösen"),
+            new ToolEntry(PanelTab.Shop, "Larger scratch brush", "Größerer Rubbelpinsel"),
             new ToolEntry(PanelTab.Maintenance, "Treat wounds", "Wunden behandeln"),
             new ToolEntry(PanelTab.Maintenance, "Repair and recharge shop inventory", "Ladeninventar reparieren und aufladen", ToolOptions.Maintenance),
             new ToolEntry(PanelTab.Maintenance, "Check repair and recharge needs", "Reparatur- und Ladebedarf prüfen"),

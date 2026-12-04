@@ -20,6 +20,7 @@ namespace ProbablyStolenTrainer
             TrainerPanel.ConfigureFavorites(config);
             inspection = new InspectionOptions(config);
             TradeWarnings.Initialize(config);
+            GamblingTools.Initialize(config);
         }
 
         public void OnEnable()
@@ -32,6 +33,7 @@ namespace ProbablyStolenTrainer
             ModHook.OnNewGameStarted += OnNewGame;
             ModHook.OnCreateTooltipLate += inspection.AppendItemDetails;
             TradeWarnings.Start();
+            GamblingTools.Start();
 
             if (PlayerStore.HasInstance)
                 CreatePanel();
@@ -47,6 +49,7 @@ namespace ProbablyStolenTrainer
             ModHook.OnNewGameStarted -= OnNewGame;
             ModHook.OnCreateTooltipLate -= inspection.AppendItemDetails;
             TradeWarnings.Stop();
+            GamblingTools.Stop();
 
             TrainerPanel previousPanel = panel;
             panel = null;

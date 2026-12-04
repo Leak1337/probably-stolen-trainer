@@ -30,6 +30,7 @@ namespace ProbablyStolenTrainer
             GUILayout.BeginVertical(theme.Section);
             DrawScavenging(store);
             GUILayout.EndVertical();
+            DrawGambling(store);
         }
 
         private void DrawReputation(PlayerStore store)
