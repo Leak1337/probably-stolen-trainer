@@ -508,6 +508,8 @@ namespace ProbablyStolenTrainer
                     "Füllt das Guthaben bis zum eingegebenen Mindestbetrag auf, auch bei geschlossenem Menü.",
                     "Keep the entered minimum even while the menu is closed.")))
                     SetBalanceMinimum(name, ref balance, control);
+
+                DrawBalanceHistory(name, ref balance, control);
             }
 
             if (control.Minimum is int minimum)
@@ -520,6 +522,41 @@ namespace ProbablyStolenTrainer
                 control.Minimum = balance;
             }
             GUILayout.EndVertical();
+        }
+
+        private void DrawBalanceHistory(string name, ref int balance, BalanceControl control)
+        {
+            bool showHistory = GUILayout.Toggle(control.ShowHistory, Hint(
+                Text("Änderungsverlauf anzeigen", "Show change history"),
+                "Zeigt bis zu zehn Trainer-Änderungen für dieses Guthaben, neueste zuerst.",
+                "Show up to ten trainer changes for this balance, newest first."));
+            if (showHistory != control.ShowHistory)
+            {
+                control.ShowHistory = showHistory;
+                GUIUtility.ExitGUI();
+            }
+            if (!control.ShowHistory)
+                return;
+
+            IReadOnlyList<long> changes = control.Changes;
+            string history = Text("Noch keine Änderungen in dieser Sitzung.", "No changes in this session.");
+            if (changes.Count > 0)
+            {
+                var amounts = new string[changes.Count];
+                for (int index = 0; index < changes.Count; index++)
+                {
+                    long change = changes[changes.Count - 1 - index];
+                    amounts[index] = change > 0 ? $"+{Number(change)}" : Number(change);
+                }
+                history = string.Join("  ·  ", amounts);
+            }
+
+            GUILayout.Label(history);
+            if (EnabledButton(Hint(Text("Aufgezeichnete Änderungen rückgängig machen", "Undo recorded changes"),
+                "Macht die Änderungen aus dem Verlauf gemeinsam rückgängig. Spielumsätze bleiben erhalten.",
+                "Reverse the recorded changes together while preserving earnings and spending."),
+                control.HasUndo, GUI.skin.button))
+                UndoBalance(name, ref balance, control, allRecorded: true);
         }
 
         private void SetBalanceMinimum(string name, ref int balance, BalanceControl control)
@@ -566,12 +603,16 @@ namespace ProbablyStolenTrainer
             message = Text($"{name} auf {Number(value)} gesetzt", $"{name} set to {Number(value)}");
         }
 
-        private void UndoBalance(string name, ref int balance, BalanceControl control)
+        private void UndoBalance(string name, ref int balance, BalanceControl control, bool allRecorded = false)
         {
-            switch (control.Undo(ref balance))
+            int count = allRecorded ? control.Changes.Count : 1;
+            switch (allRecorded ? control.UndoRecorded(ref balance) : control.Undo(ref balance))
             {
                 case BalanceUndoResult.Applied:
-                    message = Text($"{name} rückgängig · {Number(balance)}", $"{name} undone · {Number(balance)}");
+                    message = allRecorded
+                        ? Text($"{name} · {Number(count)} Änderungen rückgängig. Stand: {Number(balance)}.",
+                            $"{name} · Undid {Number(count)} recorded changes. Balance: {Number(balance)}.")
+                        : Text($"{name} rückgängig · {Number(balance)}", $"{name} undone · {Number(balance)}");
                     break;
                 case BalanceUndoResult.Minimum:
                     message = Text("Schalte zuerst den Mindeststand aus.", "Turn off the minimum first.");
@@ -621,13 +662,16 @@ namespace ProbablyStolenTrainer
         internal string Input = "";
         internal int? Minimum;
         internal bool ShowBalanceOptions;
+        internal bool ShowHistory;
         internal bool HasUndo => changes.Count > 0;
+        internal IReadOnlyList<long> Changes => changes;
 
         internal void Reset()
         {
             Input = "";
             Minimum = null;
             ShowBalanceOptions = false;
+            ShowHistory = false;
             changes.Clear();
         }
 
@@ -642,20 +686,26 @@ namespace ProbablyStolenTrainer
             balance = newBalance;
         }
 
-        internal BalanceUndoResult Undo(ref int balance)
+        internal BalanceUndoResult Undo(ref int balance) => UndoChanges(ref balance, 1);
+
+        internal BalanceUndoResult UndoRecorded(ref int balance) => UndoChanges(ref balance, changes.Count);
+
+        private BalanceUndoResult UndoChanges(ref int balance, int count)
         {
             if (!HasUndo)
                 return BalanceUndoResult.Unavailable;
 
-            int lastIndex = changes.Count - 1;
-            long previous = balance - changes[lastIndex];
+            int first = changes.Count - count;
+            long previous = balance;
+            for (int index = first; index < changes.Count; index++)
+                previous -= changes[index];
             if (previous < int.MinValue || previous > int.MaxValue)
                 return BalanceUndoResult.Limit;
             if (Minimum is int minimum && previous < minimum)
                 return BalanceUndoResult.Minimum;
 
             balance = (int)previous;
-            changes.RemoveAt(lastIndex);
+            changes.RemoveRange(first, count);
             return BalanceUndoResult.Applied;
         }
 

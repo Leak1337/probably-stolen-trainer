@@ -15,6 +15,7 @@ namespace ProbablyStolenTrainer
             new ToolEntry(PanelTab.Balances, "Add or subtract an amount", "Betrag addieren oder abziehen", ToolOptions.BalanceAdjustments),
             new ToolEntry(PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
             new ToolEntry(PanelTab.Balances, "Set a custom minimum balance", "Eigenen Mindeststand für Guthaben setzen", ToolOptions.BalanceAdjustments),
+            new ToolEntry(PanelTab.Balances, "Show balance change history and undo recorded changes", "Änderungsverlauf für Guthaben und Sammel-Rückgängig", ToolOptions.BalanceHistory),
             new ToolEntry(PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
             new ToolEntry(PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
             new ToolEntry(PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
@@ -119,6 +120,10 @@ namespace ProbablyStolenTrainer
         {
             switch (tool.Options)
             {
+                case ToolOptions.BalanceHistory:
+                    credits.ShowHistory = true;
+                    favor.ShowHistory = true;
+                    goto case ToolOptions.BalanceAdjustments;
                 case ToolOptions.BalanceAdjustments:
                     credits.ShowBalanceOptions = true;
                     favor.ShowBalanceOptions = true;
@@ -133,7 +138,7 @@ namespace ProbablyStolenTrainer
             NavigateTo(tool.Tab);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, TradeWarnings, Maintenance }
+        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, Maintenance }
 
         private sealed class ToolEntry
         {
