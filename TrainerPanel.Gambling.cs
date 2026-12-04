@@ -44,6 +44,12 @@ namespace ProbablyStolenTrainer
                 "Zählt aktuelle, einlösbare und übrige Lose im Ladenbestand.",
                 "Count current, redeemable, and other tickets in shop stock."), inventory != null, GUI.skin.button))
                 message = DescribeLotteryStock(OwnedTickets(inventory), edition);
+            int luck = LotteryHelper.GAMBLERS_COIN_LUCK;
+            if (EnabledButton(Hint(Text($"Aktuellen Losen mindestens +{Number(luck)} Glück geben", $"Give current tickets at least +{Number(luck)} luck"),
+                "Verwendet den Glückswert der Spielermünze für offene eigene Lose. Höhere Werte bleiben erhalten.",
+                "Apply the Gambler's Coin luck value to your current tickets. Higher values are kept."),
+                inventory != null, GUI.skin.button))
+                BoostCurrentTickets(inventory, edition, luck);
             if (EnabledButton(Hint(Text("Gewinnlose einlösen", "Redeem winning tickets"),
                 "Löst bereits gewonnene Lose aus deinem Laden mit der normalen Spielfunktion ein.",
                 "Redeem eligible winning tickets from your shop through the game's normal payout."),
@@ -54,6 +60,26 @@ namespace ProbablyStolenTrainer
 
         private static IEnumerable<GameItem> OwnedTickets(GameGridInventory inventory) =>
             ReadOwnedStock(inventory).Where(item => item.IsTag(LotteryHelper.LOTTERY_TICKET_TAG));
+
+        private void BoostCurrentTickets(GameGridInventory inventory, int edition, int luck)
+        {
+            int changed = 0;
+            foreach (GameItem ticket in OwnedTickets(inventory))
+            {
+                if (!CanBoostTicket(ticket, edition, luck))
+                    continue;
+
+                LotteryHelper.SetSpawnLuck(ticket, luck);
+                changed++;
+            }
+            message = Text($"Lose mit erhöhtem Glück · {Number(changed)}", $"Tickets with raised luck · {Number(changed)}");
+        }
+
+        private static bool CanBoostTicket(GameItem ticket, int edition, int luck) =>
+            ticket.GetTagReadonly(LotteryHelper.LOTTERY_EDITION_TAG).GetInt() == edition &&
+            string.IsNullOrEmpty(ticket.GetTagReadonly(LotteryHelper.LOTTERY_WINNING_NUMBER_TAG).GetString()) &&
+            !LotteryHelper.CanRedeemPrize(ticket) &&
+            (!LotteryHelper.HasSpawnLuck(ticket) || LotteryHelper.GetSpawnLuck(ticket) < luck);
 
         private static string DescribeLotteryStock(IEnumerable<GameItem> tickets, int edition)
         {
@@ -139,6 +165,30 @@ namespace ProbablyStolenTrainer
                 LotteryHelper.UpdateScratchRadius();
             else
                 RestoreRadius();
+        }
+
+        internal static void AddLotteryDetails(List<string> details, GameItem item)
+        {
+            if (!item.IsTag(LotteryHelper.LOTTERY_TICKET_TAG))
+                return;
+
+            if (LotteryHelper.HasSpawnLuck(item))
+            {
+                int luck = LotteryHelper.GetSpawnLuck(item);
+                details.Add(Text($"Losglück · {Number(luck)}", $"Ticket luck · {Number(luck)}"));
+            }
+
+            if (LotteryHelper.CanRedeemPrize(item))
+            {
+                details.Add(Text($"Einlösbarer Gewinn · {Number(item.unitValue)} Credits",
+                    $"Claimable prize · {Number(item.unitValue)} credits"));
+            }
+
+            if (!string.IsNullOrEmpty(item.GetTagReadonly(LotteryHelper.LOTTERY_WINNING_NUMBER_TAG).GetString()))
+            {
+                int matches = item.GetTagReadonly(LotteryHelper.LOTTERY_MATCH_COUNT_TAG).GetInt();
+                details.Add(Text($"Übereinstimmende Zahlen · {Number(matches)}", $"Matching numbers · {Number(matches)}"));
+            }
         }
 
         private static void RestoreRadius()

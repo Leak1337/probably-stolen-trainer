@@ -13,6 +13,7 @@ namespace ProbablyStolenTrainer
         private readonly ConfigEntry<bool> authenticity;
         private readonly ConfigEntry<bool> quality;
         private readonly ConfigEntry<bool> itemIdentity;
+        private readonly ConfigEntry<bool> lotteryDetails;
         private bool customerUnavailable;
         private bool tooltipUnavailable;
         internal bool ShowTradeOptions { get; set; }
@@ -24,6 +25,7 @@ namespace ProbablyStolenTrainer
             authenticity = Define(config, "show_authenticity", "Fälschungen, Diebesgut und Schmuggelware erkennen", "Identify fakes, stolen goods, and contraband");
             quality = Define(config, "show_quality", "Wahre Qualität und Gutachterwert anzeigen", "Show true quality and appraisal value");
             itemIdentity = Define(config, "show_item_identity", "Item-ID und Stapelmenge anzeigen", "Show item ID and stack size");
+            lotteryDetails = Define(config, "show_lottery_details", "Lotteriedetails anzeigen", "Show lottery details");
         }
 
         private static ConfigEntry<bool> Define(ModConfig config, string key, string de, string en) =>
@@ -63,6 +65,8 @@ namespace ProbablyStolenTrainer
                     "Show true quality, durability, purity, or appraisal value where available.");
                 DrawToggle(itemIdentity, "Zeigt die ID für die Katalogsuche und die Anzahl im aktuellen Stapel.",
                     "Show the ID used in catalog searches and the quantity in the current stack.");
+                DrawToggle(lotteryDetails, "Zeigt für Lose gespeichertes Glück, Treffer und einlösbare Gewinne.",
+                    "Show stored luck, matching numbers, and claimable prizes for lottery tickets.");
             }
             GUILayout.EndVertical();
             GUILayout.BeginVertical(card);
@@ -110,6 +114,7 @@ namespace ProbablyStolenTrainer
                 SetOption(authenticity, value);
                 SetOption(quality, value);
                 SetOption(itemIdentity, value);
+                SetOption(lotteryDetails, value);
             }
         }
 
@@ -172,7 +177,8 @@ namespace ProbablyStolenTrainer
 
         internal void AppendItemDetails(RichTextBuilder builder, GameItem item)
         {
-            if (tooltipUnavailable || builder == null || item == null || (!authenticity.Value && !quality.Value && !itemIdentity.Value))
+            if (tooltipUnavailable || builder == null || item == null ||
+                (!authenticity.Value && !quality.Value && !itemIdentity.Value && !lotteryDetails.Value))
                 return;
 
             try
@@ -190,6 +196,8 @@ namespace ProbablyStolenTrainer
         private void AppendTooltipDetails(RichTextBuilder builder, GameItem item)
         {
             List<string> details = BuildItemDetails(item, authenticity.Value, quality.Value, itemIdentity.Value);
+            if (lotteryDetails.Value)
+                GamblingTools.AddLotteryDetails(details, item);
             if (details.Count == 0)
                 return;
 
