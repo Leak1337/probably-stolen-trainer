@@ -12,6 +12,7 @@ namespace ProbablyStolenTrainer
         private readonly ConfigEntry<bool> augmentedCustomers;
         private readonly ConfigEntry<bool> authenticity;
         private readonly ConfigEntry<bool> quality;
+        private readonly ConfigEntry<bool> itemIdentity;
         private bool customerUnavailable;
         private bool tooltipUnavailable;
         internal bool ShowTradeOptions { get; set; }
@@ -22,6 +23,7 @@ namespace ProbablyStolenTrainer
             augmentedCustomers = Define(config, "show_augmented_customers", "Augmentierte Kunden erkennen", "Identify augmented customers");
             authenticity = Define(config, "show_authenticity", "Fälschungen, Diebesgut und Schmuggelware erkennen", "Identify fakes, stolen goods, and contraband");
             quality = Define(config, "show_quality", "Wahre Qualität und Gutachterwert anzeigen", "Show true quality and appraisal value");
+            itemIdentity = Define(config, "show_item_identity", "Item-ID und Stapelmenge anzeigen", "Show item ID and stack size");
         }
 
         private static ConfigEntry<bool> Define(ModConfig config, string key, string de, string en) =>
@@ -59,6 +61,8 @@ namespace ProbablyStolenTrainer
                     "Flag supported counterfeits, replicas, stolen goods, and contraband in item tooltips.");
                 DrawToggle(quality, "Zeigt je nach Gegenstand wahre Qualität, Haltbarkeit, Reinheit oder Gutachterwert.",
                     "Show true quality, durability, purity, or appraisal value where available.");
+                DrawToggle(itemIdentity, "Zeigt die ID für die Katalogsuche und die Anzahl im aktuellen Stapel.",
+                    "Show the ID used in catalog searches and the quantity in the current stack.");
             }
             GUILayout.EndVertical();
             GUILayout.BeginVertical(card);
@@ -105,6 +109,7 @@ namespace ProbablyStolenTrainer
             {
                 SetOption(authenticity, value);
                 SetOption(quality, value);
+                SetOption(itemIdentity, value);
             }
         }
 
@@ -167,7 +172,7 @@ namespace ProbablyStolenTrainer
 
         internal void AppendItemDetails(RichTextBuilder builder, GameItem item)
         {
-            if (tooltipUnavailable || builder == null || item == null || (!authenticity.Value && !quality.Value))
+            if (tooltipUnavailable || builder == null || item == null || (!authenticity.Value && !quality.Value && !itemIdentity.Value))
                 return;
 
             try
@@ -184,7 +189,7 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void AppendTooltipDetails(RichTextBuilder builder, GameItem item)
         {
-            List<string> details = BuildItemDetails(item, authenticity.Value, quality.Value);
+            List<string> details = BuildItemDetails(item, authenticity.Value, quality.Value, itemIdentity.Value);
             if (details.Count == 0)
                 return;
 
@@ -193,13 +198,20 @@ namespace ProbablyStolenTrainer
                 builder.AddLine(detail);
         }
 
-        internal static List<string> BuildItemDetails(GameItem item, bool showAuthenticity, bool showQuality)
+        internal static List<string> BuildItemDetails(GameItem item, bool showAuthenticity, bool showQuality, bool showIdentity)
         {
             var details = new List<string>();
             if (showAuthenticity)
                 AddAuthenticity(details, ReadAuthenticity(item));
             if (showQuality)
                 AddQuality(details, item);
+            if (showIdentity)
+            {
+                if (!string.IsNullOrEmpty(item.identifier))
+                    details.Add(Text($"Item-ID · {item.identifier}", $"Item ID · {item.identifier}"));
+                if (item.unitCount > 0)
+                    details.Add(Text($"Stapelmenge · {Number(item.unitCount)}", $"Stack size · {Number(item.unitCount)}"));
+            }
             return details;
         }
 

@@ -16,6 +16,11 @@ namespace ProbablyStolenTrainer
         private const int MaximumQuantity = 50;
         private const string ItemSearchField = "ProbablyStolenTrainer.ItemSearch";
         private static readonly string[] QuantityPresets = { "1", "5", "10", "25", "50" };
+        private static readonly ItemAuthenticity[] StockRisks =
+        {
+            ItemAuthenticity.Counterfeit, ItemAuthenticity.Replica, ItemAuthenticity.Stolen,
+            ItemAuthenticity.Contraband, ItemAuthenticity.MisrepresentedDurability
+        };
         private static ConfigEntry<string> savedFavorites;
         private static HashSet<string> favorites;
 
@@ -231,6 +236,11 @@ namespace ProbablyStolenTrainer
                 valid && inventory != null && stockCount < requested, GUI.skin.button))
                 TopUpStock(inventory, selectedItem, requested);
 
+            if (EnabledButton(Hint(Text("Bestand auf Risiken prüfen", "Inspect stock risks"),
+                "Zählt auffällige Exemplare des ausgewählten Gegenstands im eigenen Ladenbestand.",
+                "Count risky units of the selected item in your own shop stock."), inventory != null && stockCount > 0, GUI.skin.button))
+                InspectStockRisks(inventory, selectedItem.Id);
+
             string availability = inventory == null ? Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable.")
                 : !valid ? Text("Gib eine ganze Zahl von 1 bis 50 ein.", "Enter a whole number from 1 to 50.") : "";
             GUILayout.Label(availability);
@@ -322,19 +332,63 @@ namespace ProbablyStolenTrainer
             refreshStockAfter = now + 0.5f;
         }
 
-        private static long ReadStockCount(GameGridInventory inventory, string id) =>
-            CountStock(GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned), id);
+        private static IEnumerable<GameItem> ReadMatchingStock(GameGridInventory inventory, string id) =>
+            MatchingStock(GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned), id);
 
-        private static long CountStock(IEnumerable<GameItem> stock, string id)
+        private static long ReadStockCount(GameGridInventory inventory, string id) =>
+            ReadMatchingStock(inventory, id).Sum(item => (long)item.unitCount);
+
+        private static IEnumerable<GameItem> MatchingStock(IEnumerable<GameItem> stock, string id)
         {
-            long total = 0;
             var counted = new HashSet<GameItem>();
             foreach (GameItem item in stock)
             {
                 if (item != null && item.identifier == id && item.unitCount > 0 && counted.Add(item))
-                    total += item.unitCount;
+                    yield return item;
             }
-            return total;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static List<string> DescribeStockRisks(IEnumerable<GameItem> stock)
+        {
+            var totals = new long[StockRisks.Length];
+            foreach (GameItem item in stock)
+            {
+                ItemAuthenticity risks = InspectionOptions.ReadAuthenticity(item);
+                for (int index = 0; index < StockRisks.Length; index++)
+                {
+                    if ((risks & StockRisks[index]) != 0)
+                        totals[index] += item.unitCount;
+                }
+            }
+
+            var results = new List<string>();
+            for (int index = 0; index < StockRisks.Length; index++)
+            {
+                if (totals[index] <= 0)
+                    continue;
+
+                InspectionOptions.AddAuthenticity(results, StockRisks[index]);
+                results[results.Count - 1] = $"{results[results.Count - 1]} ×{Number(totals[index])}";
+            }
+            return results;
+        }
+
+        private void InspectStockRisks(GameGridInventory inventory, string id)
+        {
+            try
+            {
+                List<string> risks = DescribeStockRisks(ReadMatchingStock(inventory, id));
+                message = risks.Count == 0
+                    ? Text("Keine unterstützten Risiken im Bestand gefunden.", "No supported risks found in stock.")
+                    : string.Join("  |  ", risks);
+            }
+            catch (Exception error) when (IsGameApiError(error))
+            {
+                Debug.LogWarning($"Probably Stolen Trainer: stock inspection unavailable. {error}");
+                message = Text("Bestandsanalyse nicht verfügbar. Details im Spielprotokoll.",
+                    "Stock inspection is unavailable. See the game log for details.");
+            }
         }
 
         private static int MissingStock(int target, long current) => (int)Math.Max(0, target - current);
