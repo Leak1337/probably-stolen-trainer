@@ -60,6 +60,9 @@ namespace ProbablyStolenTrainer
             favoritesOnly = false;
             lastAddedId = null;
             lastAddedCount = 0;
+            showFavoriteRestock = false;
+            restockPlan = null;
+            restockInventory = null;
             itemPreviews.Clear();
             stockInventory = null;
             stockItemId = null;
@@ -82,6 +85,7 @@ namespace ProbablyStolenTrainer
                 }
             }
 
+            DrawFavoriteRestock();
             float width = GetContentBounds(window.width, window.height).width;
             bool split = width >= 600;
             if (split)
@@ -439,6 +443,23 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
+            var result = PlaceStockItems(inventory, id, requested);
+            int added = result.Added;
+            if (result.Failed)
+            {
+                Feedback = Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Details im Spielprotokoll.",
+                    $"Added {Number(added)}/{Number(requested)} × {selection.Name}. See the game log for details.");
+                return;
+            }
+
+            Feedback = added == requested
+                ? Text($"{Number(added)} × {selection.Name} hinzugefügt.", $"Added {Number(added)} × {selection.Name}.")
+                : Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Kein passender Platz.",
+                    $"Added {Number(added)}/{Number(requested)} × {selection.Name}. No suitable space for more.");
+        }
+
+        private (int Added, bool Failed) PlaceStockItems(GameGridInventory inventory, string id, int requested)
+        {
             int added = 0;
             try
             {
@@ -467,9 +488,7 @@ namespace ProbablyStolenTrainer
             catch (Exception failure) when (!IsGameApiError(failure))
             {
                 UnityEngine.Debug.LogException(failure);
-                Feedback = Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Details im Spielprotokoll.",
-                    $"Added {Number(added)}/{Number(requested)} × {selection.Name}. See the game log for details.");
-                return;
+                return (added, true);
             }
             finally
             {
@@ -481,10 +500,7 @@ namespace ProbablyStolenTrainer
                 }
             }
 
-            Feedback = added == requested
-                ? Text($"{Number(added)} × {selection.Name} hinzugefügt.", $"Added {Number(added)} × {selection.Name}.")
-                : Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Kein passender Platz.",
-                    $"Added {Number(added)}/{Number(requested)} × {selection.Name}. No suitable space for more.");
+            return (added, false);
         }
     }
 

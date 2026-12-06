@@ -24,6 +24,8 @@ namespace ProbablyStolenTrainer
             new ToolEntry("item-presets", PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
             new ToolEntry("item-saved-quantity", PanelTab.Items, "Save a preferred item quantity", "Bevorzugte Gegenstandsmenge speichern"),
             new ToolEntry("item-stock", PanelTab.Items, "Check and top up shop stock", "Ladenbestand prüfen und auffüllen"),
+            new ToolEntry("item-favorite-restock", PanelTab.Items, "Restock all favorites with saved quantities",
+                "Favoriten mit gespeicherten Mengen gesammelt auffüllen", ToolOptions.FavoriteRestock),
             new ToolEntry("inspect-overlays", PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
             new ToolEntry("inspect-lottery", PanelTab.Inspection, "Show lottery ticket details in tooltips", "Lotteriedetails im Tooltip anzeigen"),
             new ToolEntry("inspect-trade", PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
@@ -197,6 +199,9 @@ namespace ProbablyStolenTrainer
                 case ToolOptions.TradeWarnings:
                     Inspection.ShowTradeOptions = true;
                     break;
+                case ToolOptions.FavoriteRestock:
+                    showFavoriteRestock = true;
+                    break;
                 case ToolOptions.Maintenance:
                     showMaintenanceOptions = true;
                     break;
@@ -212,7 +217,7 @@ namespace ProbablyStolenTrainer
                 recent.RemoveAt(recent.Count - 1);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, Maintenance, Activity }
+        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, FavoriteRestock, Maintenance, Activity }
 
         private sealed class ToolEntry
         {
