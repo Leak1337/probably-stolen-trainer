@@ -9,35 +9,46 @@ namespace ProbablyStolenTrainer
     public sealed partial class TrainerPanel
     {
         private const string ToolSearchField = "ProbablyStolenTrainer.ToolSearch";
+        private const int RecentToolLimit = 5;
         private static readonly ToolEntry[] Tools =
         {
-            new ToolEntry(PanelTab.Balances, "Change credits or Wild Favor", "Credits oder Wild Favor ändern"),
-            new ToolEntry(PanelTab.Balances, "Add or subtract an amount", "Betrag addieren oder abziehen", ToolOptions.BalanceAdjustments),
-            new ToolEntry(PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
-            new ToolEntry(PanelTab.Balances, "Set a custom minimum balance", "Eigenen Mindeststand für Guthaben setzen", ToolOptions.BalanceAdjustments),
-            new ToolEntry(PanelTab.Balances, "Show balance change history and undo recorded changes", "Änderungsverlauf für Guthaben und Sammel-Rückgängig", ToolOptions.BalanceHistory),
-            new ToolEntry(PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
-            new ToolEntry(PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
-            new ToolEntry(PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
-            new ToolEntry(PanelTab.Items, "Check and top up shop stock", "Ladenbestand prüfen und auffüllen"),
-            new ToolEntry(PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
-            new ToolEntry(PanelTab.Inspection, "Show lottery ticket details in tooltips", "Lotteriedetails im Tooltip anzeigen"),
-            new ToolEntry(PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
-            new ToolEntry(PanelTab.Shop, "Change or undo faction reputation", "Fraktionsruf ändern oder rückgängig machen"),
-            new ToolEntry(PanelTab.Shop, "Restore scavenging attempts", "Suchversuche auffüllen"),
-            new ToolEntry(PanelTab.Shop, "Check lottery tickets and redeem prizes", "Lotterielose prüfen und Gewinne einlösen"),
-            new ToolEntry(PanelTab.Shop, "Raise the luck of current lottery tickets", "Glück aktueller Lotterielose erhöhen"),
-            new ToolEntry(PanelTab.Shop, "Larger scratch brush", "Größerer Rubbelpinsel"),
-            new ToolEntry(PanelTab.Maintenance, "Treat wounds", "Wunden behandeln"),
-            new ToolEntry(PanelTab.Maintenance, "Repair and recharge shop inventory", "Ladeninventar reparieren und aufladen", ToolOptions.Maintenance),
-            new ToolEntry(PanelTab.Maintenance, "Check repair and recharge needs", "Reparatur- und Ladebedarf prüfen"),
-            new ToolEntry(PanelTab.Maintenance, "Inspect risks across the shop inventory", "Risiken im gesamten Ladenbestand prüfen")
+            new ToolEntry("balance-set", PanelTab.Balances, "Change credits or Wild Favor", "Credits oder Wild Favor ändern"),
+            new ToolEntry("balance-adjust", PanelTab.Balances, "Add or subtract an amount", "Betrag addieren oder abziehen", ToolOptions.BalanceAdjustments),
+            new ToolEntry("balance-undo", PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
+            new ToolEntry("balance-floor", PanelTab.Balances, "Set a custom minimum balance", "Eigenen Mindeststand für Guthaben setzen", ToolOptions.BalanceAdjustments),
+            new ToolEntry("balance-history", PanelTab.Balances, "Show balance change history and undo recorded changes", "Änderungsverlauf für Guthaben und Sammel-Rückgängig", ToolOptions.BalanceHistory),
+            new ToolEntry("item-add", PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
+            new ToolEntry("item-favorites", PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
+            new ToolEntry("item-presets", PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
+            new ToolEntry("item-stock", PanelTab.Items, "Check and top up shop stock", "Ladenbestand prüfen und auffüllen"),
+            new ToolEntry("inspect-overlays", PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
+            new ToolEntry("inspect-lottery", PanelTab.Inspection, "Show lottery ticket details in tooltips", "Lotteriedetails im Tooltip anzeigen"),
+            new ToolEntry("inspect-trade", PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
+            new ToolEntry("shop-reputation", PanelTab.Shop, "Change or undo faction reputation", "Fraktionsruf ändern oder rückgängig machen"),
+            new ToolEntry("shop-scavenging", PanelTab.Shop, "Restore scavenging attempts", "Suchversuche auffüllen"),
+            new ToolEntry("lottery-redeem", PanelTab.Shop, "Check lottery tickets and redeem prizes", "Lotterielose prüfen und Gewinne einlösen"),
+            new ToolEntry("lottery-luck", PanelTab.Shop, "Raise the luck of current lottery tickets", "Glück aktueller Lotterielose erhöhen"),
+            new ToolEntry("scratch-brush", PanelTab.Shop, "Larger scratch brush", "Größerer Rubbelpinsel"),
+            new ToolEntry("maintenance-wounds", PanelTab.Maintenance, "Treat wounds", "Wunden behandeln"),
+            new ToolEntry("maintenance-service", PanelTab.Maintenance, "Repair and recharge shop inventory", "Ladeninventar reparieren und aufladen", ToolOptions.Maintenance),
+            new ToolEntry("maintenance-check", PanelTab.Maintenance, "Check repair and recharge needs", "Reparatur- und Ladebedarf prüfen"),
+            new ToolEntry("maintenance-risks", PanelTab.Maintenance, "Inspect risks across the shop inventory", "Risiken im gesamten Ladenbestand prüfen")
         };
 
         private bool findingTool;
+        private static ConfigEntry<string> savedToolPins;
+        private static readonly HashSet<string> pinnedTools = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<string> recentTools = new List<string>(RecentToolLimit);
         private bool focusFinder;
         private string toolQuery = "";
         private List<ToolEntry> toolMatches;
+
+        internal static void ConfigureToolFinder(ModConfig config)
+        {
+            savedToolPins = config.Define("pinned_tools", "", "Trainer", () => Text("Angeheftete Werkzeuge", "Pinned tools"));
+            pinnedTools.Clear();
+            pinnedTools.UnionWith((savedToolPins.Value ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+        }
 
         private void HandleFinderShortcut()
         {
@@ -55,7 +66,7 @@ namespace ProbablyStolenTrainer
             if (findingTool)
             {
                 toolQuery = "";
-                toolMatches = FindTools(toolQuery);
+                toolMatches = FindTools(toolQuery, pinnedTools, recentTools);
                 focusFinder = true;
             }
             else
@@ -88,7 +99,7 @@ namespace ProbablyStolenTrainer
             if (query != toolQuery)
             {
                 toolQuery = query;
-                toolMatches = FindTools(query);
+                toolMatches = FindTools(query, pinnedTools, recentTools);
                 GUIUtility.ExitGUI();
             }
 
@@ -100,17 +111,40 @@ namespace ProbablyStolenTrainer
             GUILayout.Space(SectionGap);
             foreach (ToolEntry tool in toolMatches)
             {
-                if (GUILayout.Button(Text(tool.German, tool.English), theme.Navigation))
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(TabHint(tool.Tab, Text(tool.German, tool.English)), theme.ToolResult))
                     OpenTool(tool);
+                bool pinned = pinnedTools.Contains(tool.Id);
+                string pinLabel = pinned ? Text("Lösen", "Unpin") : Text("Anheften", "Pin");
+                if (GUILayout.Button(Hint(pinLabel, "Angeheftete Werkzeuge stehen ohne Suchtext ganz oben.",
+                    "Pinned tools appear first when the search is empty."),
+                    pinned ? theme.SelectedControl : theme.Control, GUILayout.Width(90)))
+                {
+                    if (!pinnedTools.Add(tool.Id))
+                        pinnedTools.Remove(tool.Id);
+                    savedToolPins.Set(string.Join("\n", pinnedTools.OrderBy(id => id, StringComparer.Ordinal)));
+                    toolMatches = FindTools(toolQuery, pinnedTools, recentTools);
+                    GUIUtility.ExitGUI();
+                }
+                GUILayout.EndHorizontal();
             }
             GUILayout.EndVertical();
         }
 
-        private static List<ToolEntry> FindTools(string query)
+        private static List<ToolEntry> FindTools(string query, ISet<string> pins, List<string> recent)
         {
             const CompareOptions comparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
             CompareInfo comparer = CultureInfo.InvariantCulture.CompareInfo;
             string[] words = query.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0)
+            {
+                return Tools.OrderBy(tool => pins.Contains(tool.Id) ? 0 : 1)
+                    .ThenBy(tool =>
+                    {
+                        int index = recent.IndexOf(tool.Id);
+                        return index < 0 ? int.MaxValue : index;
+                    }).ToList();
+            }
             return Tools.Where(tool => words.All(word =>
                 comparer.IndexOf(tool.English, word, comparison) >= 0 ||
                 comparer.IndexOf(tool.German, word, comparison) >= 0)).ToList();
@@ -118,6 +152,7 @@ namespace ProbablyStolenTrainer
 
         private void OpenTool(ToolEntry tool)
         {
+            RememberTool(recentTools, tool.Id);
             switch (tool.Options)
             {
                 case ToolOptions.BalanceHistory:
@@ -138,18 +173,28 @@ namespace ProbablyStolenTrainer
             NavigateTo(tool.Tab);
         }
 
+        private static void RememberTool(List<string> recent, string id)
+        {
+            recent.Remove(id);
+            recent.Insert(0, id);
+            if (recent.Count > RecentToolLimit)
+                recent.RemoveAt(recent.Count - 1);
+        }
+
         private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, Maintenance }
 
         private sealed class ToolEntry
         {
-            internal ToolEntry(PanelTab tab, string english, string german, ToolOptions options = ToolOptions.None)
+            internal ToolEntry(string id, PanelTab tab, string english, string german, ToolOptions options = ToolOptions.None)
             {
+                Id = id;
                 Tab = tab;
                 English = english;
                 German = german;
                 Options = options;
             }
 
+            internal string Id { get; }
             internal PanelTab Tab { get; }
             internal string English { get; }
             internal string German { get; }

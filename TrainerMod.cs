@@ -18,6 +18,7 @@ namespace ProbablyStolenTrainer
             TrainerPanel.ConfigureLanguage(config);
             TrainerPanel.ConfigureMenuLayout(config);
             TrainerPanel.ConfigureFavorites(config);
+            TrainerPanel.ConfigureToolFinder(config);
             inspection = new InspectionOptions(config);
             TradeWarnings.Initialize(config);
             GamblingTools.Initialize(config);
@@ -140,6 +141,7 @@ namespace ProbablyStolenTrainer
             TradeWarnings.Reset();
             selectedTab = PanelTab.Balances;
             findingTool = false;
+            recentTools.Clear();
             showMaintenanceOptions = false;
             serviceSelectedItem = false;
             stockRiskReport = null;

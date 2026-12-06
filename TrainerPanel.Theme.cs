@@ -76,6 +76,7 @@ namespace ProbablyStolenTrainer
             styles.SelectedControl = MakeButton(active, active, active, Accent);
             styles.Navigation = new GUIStyle(styles.Control) { alignment = TextAnchor.MiddleLeft };
             styles.Navigation.normal.background = null;
+            styles.ToolResult = new GUIStyle(styles.Navigation) { wordWrap = true };
             styles.SelectedNavigation = new GUIStyle(styles.SelectedControl) { alignment = TextAnchor.MiddleLeft };
             styles.Primary = MakeButton(accent, accentHover, accent, PanelBackground);
             styles.Section = new GUIStyle
@@ -111,6 +112,7 @@ namespace ProbablyStolenTrainer
                 Control = skin.button,
                 SelectedControl = selected,
                 Navigation = skin.button,
+                ToolResult = new GUIStyle(skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = true },
                 SelectedNavigation = selected,
                 Primary = skin.button,
                 Section = new GUIStyle
@@ -210,6 +212,7 @@ namespace ProbablyStolenTrainer
             internal GUIStyle Control;
             internal GUIStyle SelectedControl;
             internal GUIStyle Navigation;
+            internal GUIStyle ToolResult;
             internal GUIStyle SelectedNavigation;
             internal GUIStyle Section;
             internal GUIStyle Primary;
