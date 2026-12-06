@@ -22,8 +22,8 @@ namespace ProbablyStolenTrainer
                     return Hint(label, "Kundenanzeigen, Hinweise auf Fälschungen und Diebesgut sowie Handelswarnungen einstellen.",
                         "Set up customer overlays, item authenticity hints, and trade warnings.");
                 case PanelTab.Shop:
-                    return Hint(label, "Fraktionsruf ändern und Suchversuche auf dem Schrottplatz auffüllen.",
-                        "Change faction reputation and refill Dumping Grounds scavenging attempts.");
+                    return Hint(label, "Fraktionsruf, Suchversuche und Lotterielose verwalten.",
+                        "Manage faction reputation, scavenging attempts, and lottery tickets.");
                 default:
                     return Hint(label, "Verletzungen behandeln und eigene Ware reparieren oder aufladen.",
                         "Treat wounds and repair or recharge owned shop inventory.");

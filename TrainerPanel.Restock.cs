@@ -7,9 +7,11 @@ namespace ProbablyStolenTrainer
 {
     public sealed partial class TrainerPanel
     {
+        private const int RestockPageSize = 5;
         private bool showFavoriteRestock;
         private List<RestockOrder> restockPlan;
         private GameGridInventory restockInventory;
+        private int restockPage;
 
         private void DrawFavoriteRestock()
         {
@@ -24,17 +26,16 @@ namespace ProbablyStolenTrainer
 
             GUILayout.BeginVertical(theme.Section);
             GameGridInventory inventory = GetShopInventory();
-            if (inventory != restockInventory)
+            if (inventory == null || !ReferenceEquals(inventory, restockInventory))
                 restockPlan = null;
             GUILayout.Label(Text("Gespeicherte Mengen sind Zielbestände. Pro Vorgang werden bis zu 50 Stück eingeplant.",
                 "Saved quantities are stock targets. Each batch plans up to 50 units."));
             if (EnabledButton(Text("Vorschau berechnen", "Preview restock"), inventory != null))
             {
-                var stock = ReadOwnedStock(inventory).Where(item => !string.IsNullOrEmpty(item.identifier))
-                    .GroupBy(item => item.identifier, StringComparer.Ordinal)
-                    .ToDictionary(group => group.Key, group => group.Sum(item => (long)item.unitCount), StringComparer.Ordinal);
+                var stock = CountStockById(inventory);
                 restockPlan = BuildRestockPlan(catalog, favorites, itemQuantities, stock);
                 restockInventory = inventory;
+                restockPage = 0;
                 GUIUtility.ExitGUI();
             }
 
@@ -52,14 +53,41 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
-            foreach (RestockOrder order in restockPlan)
-                GUILayout.Label($"+{Number(order.Planned)} · {order.Item.Name}");
-            int total = restockPlan.Sum(order => order.Planned);
-            if (GUILayout.Button(Hint(Text($"Bis zu {Number(total)} Stück auffüllen", $"Restock up to {Number(total)} units"),
-                "Prüft Bestand und Zielmengen erneut. Fügt nie mehr hinzu als in der Vorschau gezeigt.",
-                "Recheck stock and targets. Never add more than shown in the preview."), theme.Primary))
+            GUILayout.Label(Text("Wähle die Favoriten für diesen Vorgang.", "Choose which favorites to restock in this batch."));
+            int first = restockPage * RestockPageSize;
+            int end = Math.Min(first + RestockPageSize, restockPlan.Count);
+            for (int index = first; index < end; index++)
             {
-                ApplyRestockPlan(inventory, restockPlan, total);
+                RestockOrder order = restockPlan[index];
+                string amount = Number(order.Planned);
+                order.Included = GUILayout.Toggle(order.Included, Hint($"+{amount} · {order.Item.Name}",
+                    "Diesen Favoriten in den Vorgang aufnehmen.", "Include this favorite in the batch."));
+                string quantities = $"{Number(order.StockAtPreview)} / {Number(order.Target)}";
+                GUILayout.Label(Text($"Bestand bei Vorschau / Ziel · {quantities}", $"Stock at preview / target · {quantities}"));
+            }
+
+            if (restockPlan.Count > RestockPageSize)
+            {
+                GUILayout.BeginHorizontal();
+                bool previous = EnabledButton(Text("Zurück", "Previous"), restockPage > 0, 88);
+                GUILayout.FlexibleSpace();
+                GUILayout.Label($"{Number(first + 1)}–{Number(end)} / {Number(restockPlan.Count)}");
+                GUILayout.FlexibleSpace();
+                bool next = EnabledButton(Text("Weiter", "Next"), end < restockPlan.Count, 82);
+                GUILayout.EndHorizontal();
+                if (previous || next)
+                {
+                    restockPage += next ? 1 : -1;
+                    GUIUtility.ExitGUI();
+                }
+            }
+
+            int total = restockPlan.Where(order => order.Included).Sum(order => order.Planned);
+            if (EnabledButton(Hint(Text($"Auswahl auffüllen · bis zu {Number(total)}", $"Restock selection · up to {Number(total)}"),
+                "Prüft Bestand und Zielmengen erneut. Fügt nie mehr hinzu als in der Vorschau gezeigt.",
+                "Recheck stock and targets. Never add more than shown in the preview."), total > 0, theme.Primary))
+            {
+                ApplyRestockPlan(inventory, restockPlan.Where(order => order.Included), total);
                 restockPlan = null;
                 GUIUtility.ExitGUI();
             }
@@ -80,7 +108,7 @@ namespace ProbablyStolenTrainer
                 if (planned == 0)
                     continue;
 
-                plan.Add(new RestockOrder(entry, target, planned));
+                plan.Add(new RestockOrder(entry, target, current, planned));
                 remaining -= planned;
                 if (remaining == 0)
                     break;
@@ -119,16 +147,19 @@ namespace ProbablyStolenTrainer
 
         private sealed class RestockOrder
         {
-            internal RestockOrder(ItemCatalogEntry item, int target, int planned)
+            internal RestockOrder(ItemCatalogEntry item, int target, long stockAtPreview, int planned)
             {
                 Item = item;
                 Target = target;
+                StockAtPreview = stockAtPreview;
                 Planned = planned;
             }
 
             internal ItemCatalogEntry Item { get; }
             internal int Target { get; }
+            internal long StockAtPreview { get; }
             internal int Planned { get; }
+            internal bool Included { get; set; } = true;
 
             internal int Remaining(long current) => Math.Min(Planned, MissingStock(Target, current));
         }

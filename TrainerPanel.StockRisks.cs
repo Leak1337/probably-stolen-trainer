@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
@@ -17,8 +18,12 @@ namespace ProbablyStolenTrainer
             ItemAuthenticity.Contraband, ItemAuthenticity.MisrepresentedDurability
         };
         private List<StockRiskEntry> stockRiskReport;
+        private List<StockRiskEntry> stockRiskMatches;
         private GameGridInventory stockRiskInventory;
         private int stockRiskPage;
+        private int stockRiskCategory = -1;
+        private string stockRiskSearch = "";
+        private bool choosingStockRisk;
 
         private static IEnumerable<GameItem> ReadOwnedStock(GameGridInventory inventory) =>
             DistinctStock(GraphUtils.FindAllChildrenType<GameItem>(inventory, GeneralHelper.IsItemOwned));
@@ -53,7 +58,11 @@ namespace ProbablyStolenTrainer
         private void DrawStockRiskReport(GameGridInventory inventory)
         {
             if (stockRiskInventory != inventory)
+            {
                 stockRiskReport = null;
+                stockRiskMatches = null;
+                stockRiskInventory = null;
+            }
 
             GUILayout.BeginVertical(theme.Section);
             GUILayout.Label(Text("Risiken im Ladenbestand", "Shop stock risks"), theme.Title);
@@ -69,6 +78,7 @@ namespace ProbablyStolenTrainer
                 catch (Exception error) when (IsGameApiError(error))
                 {
                     stockRiskReport = null;
+                    stockRiskMatches = null;
                     Debug.LogWarning($"Probably Stolen Trainer: stock inspection unavailable. {error}");
                     Feedback = Text("Bestandsanalyse nicht verfügbar. Details im Spielprotokoll.",
                         "Stock inspection is unavailable. See the game log for details.");
@@ -76,8 +86,15 @@ namespace ProbablyStolenTrainer
                 GUIUtility.ExitGUI();
             }
 
-            if (stockRiskReport != null)
+            if (stockRiskReport?.Count > 0)
+            {
+                DrawStockRiskFilters();
                 DrawStockRiskReportPage();
+            }
+            else if (stockRiskReport != null)
+            {
+                GUILayout.Label(Text("Keine unterstützten Risiken gefunden.", "No supported risks found."));
+            }
             GUILayout.EndVertical();
         }
 
@@ -93,43 +110,126 @@ namespace ProbablyStolenTrainer
             }
             stockRiskReport = report;
             stockRiskInventory = inventory;
-            stockRiskPage = 0;
+            UpdateStockRiskMatches();
             Feedback = "";
+        }
+
+        private void DrawStockRiskFilters()
+        {
+            string category = StockRiskCategoryLabel(stockRiskCategory);
+            if (GUILayout.Button(Hint(category, "Nur Ware mit dem ausgewählten Risiko anzeigen.",
+                "Show only items with the selected risk.")))
+            {
+                choosingStockRisk = !choosingStockRisk;
+                GUIUtility.ExitGUI();
+            }
+            if (choosingStockRisk)
+            {
+                for (int index = -1; index < StockRisks.Length; index++)
+                {
+                    if (GUILayout.Button(StockRiskCategoryLabel(index), index == stockRiskCategory ? theme.SelectedControl : theme.Control))
+                    {
+                        stockRiskCategory = index;
+                        choosingStockRisk = false;
+                        UpdateStockRiskMatches();
+                        GUIUtility.ExitGUI();
+                    }
+                }
+            }
+
+            GUILayout.Label(Text("Im Bericht nach Name oder ID suchen", "Find by name or ID in this report"));
+            string nextSearch = GUILayout.TextField(stockRiskSearch);
+            if (nextSearch != stockRiskSearch)
+            {
+                stockRiskSearch = nextSearch;
+                UpdateStockRiskMatches();
+                GUIUtility.ExitGUI();
+            }
+
+            if (EnabledButton(Hint(Text("Treffer kopieren", "Copy matching results"),
+                "Kopiert alle Treffer des aktuellen Filters, auch von weiteren Seiten.",
+                "Copy all filtered results, including those on other pages."), stockRiskMatches.Count > 0, GUI.skin.button))
+            {
+                GUIUtility.systemCopyBuffer = category + Environment.NewLine + string.Join(Environment.NewLine,
+                    stockRiskMatches.Select(entry =>
+                        $"{entry.Name ?? entry.Id} [{entry.Id}] · {FormatAffectedStock(entry)}" +
+                        (stockRiskCategory < 0 ? $" · {entry.Risks.Describe()}" : "")));
+                Feedback = Text($"Bestandstreffer kopiert · {Number(stockRiskMatches.Count)}",
+                    $"Stock results copied · {Number(stockRiskMatches.Count)}");
+            }
+        }
+
+        private static string StockRiskCategoryLabel(int category)
+        {
+            if (category < 0)
+                return Text("Alle Risiken", "All risks");
+
+            var labels = new List<string>(1);
+            InspectionOptions.AddAuthenticity(labels, StockRisks[category]);
+            return labels[0];
+        }
+
+        private void UpdateStockRiskMatches()
+        {
+            stockRiskMatches = FilterStockRiskReport(stockRiskReport, stockRiskSearch, stockRiskCategory);
+            stockRiskPage = 0;
+        }
+
+        private static List<StockRiskEntry> FilterStockRiskReport(List<StockRiskEntry> report, string search, int category)
+        {
+            string query = search.Trim();
+            if (query.Length == 0 && category < 0)
+                return report;
+
+            const CompareOptions comparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+            CompareInfo comparer = CultureInfo.CurrentCulture.CompareInfo;
+            return report.Where(entry => entry.Risks.Count(category) > 0 && (query.Length == 0 ||
+                    entry.Id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    comparer.IndexOf(entry.Name ?? "", query, comparison) >= 0))
+                .OrderByDescending(entry => entry.Risks.Count(category))
+                .ThenBy(entry => entry.Id, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private string FormatAffectedStock(StockRiskEntry entry)
+        {
+            string count = Number(entry.Risks.Count(stockRiskCategory));
+            return Text($"{count} betroffen", $"{count} affected");
         }
 
         private void DrawStockRiskReportPage()
         {
-            if (stockRiskReport.Count == 0)
+            if (stockRiskMatches.Count == 0)
             {
-                GUILayout.Label(Text("Keine unterstützten Risiken gefunden.", "No supported risks found."));
+                GUILayout.Label(Text("Keine Treffer für diese Filter.", "No results match these filters."));
                 return;
             }
 
             int first = stockRiskPage * RiskReportPageSize;
-            int end = Math.Min(first + RiskReportPageSize, stockRiskReport.Count);
+            int end = Math.Min(first + RiskReportPageSize, stockRiskMatches.Count);
             for (int index = first; index < end; index++)
             {
-                StockRiskEntry entry = stockRiskReport[index];
-                string count = Number(entry.Risks.AffectedUnits);
-                string heading = $"{entry.Name ?? entry.Id} · {Text($"{count} betroffen", $"{count} affected")}";
+                StockRiskEntry entry = stockRiskMatches[index];
+                string heading = $"{entry.Name ?? entry.Id} · {FormatAffectedStock(entry)}";
                 if (GUILayout.Button(Hint(heading, "Diesen Gegenstand im Katalog öffnen.",
                     "Open this item in the catalog."), theme.ToolResult))
                 {
                     catalogItemToOpen = entry.Id;
                     NavigateTo(PanelTab.Items);
                 }
-                GUILayout.Label(entry.Risks.Describe());
+                if (stockRiskCategory < 0)
+                    GUILayout.Label(entry.Risks.Describe());
             }
 
-            if (stockRiskReport.Count <= RiskReportPageSize)
+            if (stockRiskMatches.Count <= RiskReportPageSize)
                 return;
 
             GUILayout.BeginHorizontal();
             bool previous = EnabledButton(Text("Zurück", "Previous"), stockRiskPage > 0, 88);
             GUILayout.FlexibleSpace();
-            GUILayout.Label($"{Number(first + 1)}–{Number(end)} / {Number(stockRiskReport.Count)}");
+            GUILayout.Label($"{Number(first + 1)}–{Number(end)} / {Number(stockRiskMatches.Count)}");
             GUILayout.FlexibleSpace();
-            bool next = EnabledButton(Text("Weiter", "Next"), end < stockRiskReport.Count, 82);
+            bool next = EnabledButton(Text("Weiter", "Next"), end < stockRiskMatches.Count, 82);
             GUILayout.EndHorizontal();
             if (previous || next)
             {
@@ -155,6 +255,7 @@ namespace ProbablyStolenTrainer
         {
             private readonly long[] counts = new long[StockRisks.Length];
             internal long AffectedUnits { get; private set; }
+            internal long Count(int category) => category < 0 ? AffectedUnits : counts[category];
 
             internal void Add(ItemAuthenticity risks, int quantity)
             {

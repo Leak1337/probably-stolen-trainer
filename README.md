@@ -6,39 +6,44 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 
 ## English
 
-**Trainer v1.7** was built against **100-Rev13 (1.0.0.13)**. Press **F7** in a loaded game to open or close the menu.
+The download contains the latest published trainer, **v1.7**. The feature guide describes the source in this repository. For these tools, use the [source build instructions](#build-from-source). The supported game build is **100-Rev13 (1.0.0.13)**.
+
+Press **F7** after loading a save. **Modern** and **Classic** share the same tools and settings. Use **Ctrl+K** to find and pin tools, **Ctrl+H** to open or copy recent trainer messages, or **Shift+F7** to reset the window position.
 
 ### Features
 
 | Tab | What it does |
 | --- | --- |
-| **Inspection** | Warns before risky purchases and sales. Optional overlays show customer status, item authenticity, and true item condition or value. |
-| **Balances** | Add, set, undo, or maintain a minimum for Credits and Wild Favor. |
-| **Items** | Search by name or ID and add 1–50 of an item to shop inventory, space permitting. |
-| **Shop** | View or edit faction reputation and refill scavenging attempts at the Dumping Grounds. |
-| **Maintenance** | Treat wounds, repair owned items, and recharge owned rechargeable power sources. |
+| **Inspection** | Check trade risks, customer status, item authenticity, quality, and lottery tags. |
+| **Balances** | Set, save, adjust, or undo amounts for Credits and Wild Favor. |
+| **Items** | Preview items, add stock, find goods already in the shop, and restock favorites. |
+| **Shop** | Manage faction reputation, scavenging attempts, and lottery tickets. |
+| **Maintenance** | Treat wounds, review repair and recharge needs, and filter shop stock risks. |
 
 #### Trade warnings and inspection
 
 - **Trade warnings are on by default.** Regular single purchases, single sales, and bulk sales are checked, including items inside containers. The warning lists each flagged item, its quantity, and the reason: supported counterfeits, replicas, stolen goods, contraband, or misrepresented durability.
 - Choose **Cancel** or **Trade anyway**. Longer lists span multiple pages. After the dialog closes, the trainer checks the offer again. Changes to items, quantities, prices, or container contents require fresh confirmation. Under **F7 → Inspection**, control warnings for purchases and sales separately or turn them all off.
 - **Customer panel:** Enable wanted status and augmentation separately. The panel appears in the upper-right corner and shows the augmentation tier when applicable.
-- **Item tooltips:** Switch on authenticity and quality separately. Depending on the item, tooltips can show genuine or counterfeit status, replicas, stolen goods, contraband, misrepresented durability, true purity, wine quality, freshness, condition, expiry status, actual durability, or appraisal value. Inspection settings are saved in the mod configuration.
+- **Item tooltips** can show authenticity, quality, appraisal value, item IDs, stack sizes, and lottery details. Turn on lottery details to see saved luck, matching numbers, and claimable prizes. The mod saves these settings.
 - **Quick settings:** Show or hide all customer and tooltip overlays together.
 
 #### Balances and inventory
 
 - **Credits:** Add **1,000** or **10,000**. **Wild Favor:** Add **100** or **1,000**.
-- Enter a whole number without separators and choose **Set**. Turn on **Add or subtract an amount** to adjust the existing balance. The resulting balance must be between **0** and **2,147,483,647**.
-- **Undo:** Reverse up to ten manual trainer changes for each currency. Later income and spending are preserved.
+- Enter a whole number without separators and choose **Set**. Open **More balance options** to add or subtract the entered amount, or save up to four positive amounts per currency. The resulting balance must be between **0** and **2,147,483,647**.
+- **Undo** reverses the latest manual trainer change. Use **Show change history** to see and undo up to ten recorded changes together for each currency. Later income and spending are preserved.
 - **Keep current balance as minimum:** Tops up the selected currency whenever it drops below the captured balance, even with the menu closed. Turn off the minimum before setting a lower balance. Minimums and undo history reset when a save is loaded or a new game starts. The game saves current balances normally.
-- **Items:** Search by name or ID, or filter to your saved favorites. Exact matches appear first. Press **Enter** in the search field to select the first visible result. Check the item name and ID, then set the quantity with **− / +**, a preset, or a number from **1 to 50**. The add button shows the requested quantity, and the result shows how many fit.
+- **Items** can be searched by name or ID and filtered by favorites, owned stock, or both. Sort available stock by quantity or refresh it after changes in the game. Select a result to see its ID, an image when available, and live stock for that item.
+- **Add or top up** using a quantity from **1 to 50**. Save a quantity for an item or revisit the last five distinct additions with their actual quantities. **Restock favorites** previews up to **50 units** per batch. Choose which favorites to fill to their saved quantities.
 
 #### Shop and maintenance
 
-- **Faction reputation:** Adjust by **±10**, set a value from **−200 to +200**, or undo the last manual reputation change for the selected faction. Reputation perks update through the game's own logic.
-- **Scavenging:** At the **Dumping Grounds**, view remaining attempts and restore one attempt or refill the full allowance. Refilling lowers the injury risk tied to the attempt count. Existing injuries are handled in **Maintenance**.
-- **Maintenance:** Treat wounds, repair owned items, or recharge owned rechargeable power sources. **Service shop inventory** repairs and recharges in one pass and reports both counts.
+- **Faction reputation** has an overview of all factions. Adjust the selected faction by **±10** or set a value from **−200 to +200**. Open its history to see the last ten trainer changes and undo one or all recorded changes.
+- **Scavenging** at the **Dumping Grounds** shows current and maximum attempts. Restore one attempt, the full allowance, or a target amount. You can also check the game's current minor and major injury roll chances.
+- **Lottery** tools count open and redeemable tickets. Preview the Gambler's Coin luck boost or up to ten prize payouts. Apply the boost to eligible previewed tickets, or claim the largest previewed prize or the eligible batch. The larger scratch brush is optional.
+- **Maintenance** treats wounds, repairs owned items, and recharges rechargeable power sources. The service report groups repair and recharge needs by item and lets you service one item type. Open scoped maintenance directly from the selected item in the catalog.
+- **Shop stock risks** lists affected goods, including owned goods in containers. Filter by risk or search by name or ID, open a result in the catalog, or copy all matching results.
 
 ### Installation
 
@@ -53,25 +58,31 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 Run this from the repository with the .NET SDK. Use the directory containing `Probably Stolen.exe`.
 
 ```powershell
-dotnet build -c Release "-p:GameDirectory=D:\Path\to\Probably Stolen"
+dotnet build -c Release --no-incremental -warnaserror "-p:GameDirectory=D:\Path\to\Probably Stolen"
 ```
 
 Copy `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll` and `manifest.xml` into `Mods\probably_stolen_trainer`. The build references your local game assemblies; do not redistribute those files. [Developer modding documentation](https://github.com/dragonpan2/probably-stolen-modding)
 
-After a game update, build against the new installation folder with `--no-incremental -warnaserror`. The build reports missing game DLLs before compilation. Incompatible trainer features can be skipped at runtime, with details in the game log. Add the new game version to `manifest.xml` after verifying compatibility.
+After a game update, run this build against the new installation folder. A clean build checks the trainer's references against that installation. In-game, lottery tools, the larger scratch brush, and lottery tooltip details each have their own compatibility check. When a check fails, both menu layouts show which feature is unavailable. Add the new game version to `manifest.xml` after verifying compatibility.
 
 ## Deutsch
 
-Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Trainer v1.7** wurde gegen **100-Rev13 (1.0.0.13)** gebaut. Im geladenen Spiel öffnet und schließt **F7** das Menü. Mit **Klassik** wechselst du zum kompakten Menü und mit **Modern** zurück. Beide Ansichten verwenden dieselben Funktionen und Einstellungen. Nutze die Reiter oben oder öffne **Suchen** mit **Strg+K**, um direkt zu einem Werkzeug zu springen. Ziehe das Fenster an der Titelleiste oder setze seine Position mit **Umschalt+F7** zurück. Der Trainer speichert die gewählte Ansicht und Sprache.
+Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. Der Download enthält die zuletzt veröffentlichte Trainer-Version **v1.7**. Die Funktionsübersicht beschreibt den Quellcode in diesem Repository. Für diese Werkzeuge nutze den [Build aus dem Quellcode](#build-from-source). Unterstützt wird **100-Rev13 (1.0.0.13)**.
+
+Im geladenen Spiel öffnet und schließt **F7** das Menü. **Modern** und **Klassik** teilen sich Funktionen und Einstellungen. Mit **Strg+K** findest und heftest du Werkzeuge an. Mit **Strg+H** öffnest du die letzten Trainer-Meldungen und kannst sie kopieren. **Umschalt+F7** setzt die Fensterposition zurück.
 
 ### Funktionen (DE)
 
 - **Analyse und Handelswarnung:** Einzelkäufe, Einzelverkäufe und Sammelverkäufe werden inklusive Behälterinhalt auf unterstützte Fälschungen, Repliken, Diebesgut, Schmuggelware und verfälschte Haltbarkeit geprüft. Der Dialog nennt Ware, Stückzahl und Grund, bei längeren Listen auf mehreren Seiten. Nach dem Schließen prüft der Trainer das Angebot erneut. Änderungen an Ware, Menge, Preis oder Behälterinhalt müssen erneut bestätigt werden. Unter **Analyse** lassen sich Warnungen für Käufe und Verkäufe getrennt einstellen oder ganz abschalten.
-- **Kunden und Ware prüfen:** Blende Fahndungsstatus und Augmentierung samt Stufe oben rechts ein. Bei Waren lassen sich Echtheit und wahre Qualität getrennt zuschalten. Je nach Ware siehst du unter anderem Reinheit, Weinqualität, Frische, Zustand, Ablaufstatus, Haltbarkeit und Gutachterwert. Die Schnelleinstellungen schalten alle Anzeigen gemeinsam ein oder aus. Der Trainer speichert die Auswahl.
-- **Guthaben:** Credits um **1.000 / 10.000**, Wild Favor um **100 / 1.000** erhöhen. Eigene Beträge kannst du setzen, addieren oder abziehen. Das Ergebnis muss zwischen **0 und 2.147.483.647** liegen. Mit **Rückgängig** lassen sich bis zu zehn manuelle Änderungen je Währung zurücknehmen. Spätere Einnahmen und Ausgaben bleiben erhalten. Ein Mindeststand füllt das Guthaben auch bei geschlossenem Menü auf. Vor einem niedrigeren Zielwert den Mindeststand ausschalten. Mindeststände und Rückgängig-Verlauf werden beim Laden oder Neustart einer Partie zurückgesetzt. Aktuelle Guthaben speichert das Spiel regulär.
-- **Gegenstände:** Nach Name oder interner ID suchen oder nach gespeicherten Favoriten filtern. Exakte Treffer stehen zuerst. Mit **Enter** im Suchfeld wählst du den ersten sichtbaren Treffer. Prüfe Name und ID und wähle die Menge mit **− / +**, einer Voreinstellung oder einer Zahl von **1 bis 50**. Die Schaltfläche zeigt die gewünschte Menge, die Rückmeldung die tatsächlich hinzugefügte Anzahl.
-- **Laden:** Fraktionsruf um **±10** ändern, **−200 bis +200** setzen oder die letzte manuelle Rufänderung je Fraktion rückgängig machen. Auf dem Schrottplatz kannst du einen Suchversuch oder alle auffüllen. Auffüllen senkt das versuchsabhängige Verletzungsrisiko. Bestehende Verletzungen kannst du unter **Wartung** behandeln.
-- **Wartung:** Wunden behandeln, Haltbarkeit eigener Waren im Ladeninventar wiederherstellen und eigene wiederaufladbare Energiequellen aufladen. **Ladeninventar warten** repariert und lädt in einem Durchgang und zeigt beide Anzahlen.
+- **Kunden und Ware prüfen.** Blende Fahndungsstatus und Augmentierungsstufe oben rechts ein. Je nach Ware zeigen Tooltips Echtheit, Qualität, Gutachterwert, Item-ID und Stapelmenge. Lotterie-Tooltips zeigen gespeichertes Glück, Treffer und einlösbare Gewinne. Die Schnelleinstellungen schalten alle Anzeigen gemeinsam ein oder aus. Der Trainer speichert die Auswahl.
+- **Guthaben.** Credits um **1.000 / 10.000**, Wild Favor um **100 / 1.000** erhöhen. Eigene Beträge kannst du setzen, addieren, abziehen oder bis zu vier je Währung speichern. Das Ergebnis muss zwischen **0 und 2.147.483.647** liegen. Im Verlauf kannst du die letzte oder bis zu zehn aufgezeichnete Änderungen zusammen rückgängig machen. Spätere Einnahmen und Ausgaben bleiben erhalten. Ein Mindeststand füllt das Guthaben auch bei geschlossenem Menü auf. Mindeststände und Verlauf werden beim Laden oder Starten einer Partie zurückgesetzt.
+- **Gegenstände und Bestand.** Suche nach Name oder ID und filtere nach Favoriten, vorhandenem Bestand oder beidem. Sortiere nach Stückzahl oder aktualisiere den Bestand. Die Auswahl zeigt die Item-ID, ein Bild, sofern vorhanden, und die aktuelle Menge im Laden.
+- **Hinzufügen und auffüllen.** Wähle eine Menge von **1 bis 50** oder speichere sie für einen Artikel. Die letzten fünf unterschiedlichen hinzugefügten Artikel lassen sich mit der tatsächlich hinzugefügten Menge erneut auswählen. Die Favoriten-Vorschau plant bis zu **50 Stück** pro Vorgang ein. Wähle die Favoriten, die auf ihre gespeicherte Menge aufgefüllt werden sollen.
+- **Fraktionsruf.** Sieh alle Fraktionen im Überblick. Ändere den ausgewählten Ruf um **±10** oder setze einen Wert von **−200 bis +200**. Der Verlauf zeigt die letzten zehn Trainer-Änderungen je Fraktion. Du kannst die letzte oder alle aufgezeichneten Änderungen rückgängig machen.
+- **Schrottplatz.** Sieh die übrigen und maximalen Suchversuche. Fülle einen Versuch auf, alle oder bis zu einem Zielwert. Du kannst die aktuellen Chancen für leichte und schwere Verletzungswürfe abrufen.
+- **Lotterie und Rubbellose.** Zähle offene und einlösbare Lose. Prüfe in der Vorschau den Glücksbonus der Spielermünze oder bis zu zehn Gewinnauszahlungen. Gib den Bonus an geeignete Lose aus der Vorschau oder löse den höchsten eingeplanten Gewinn beziehungsweise die geeigneten Lose gesammelt ein. Der größere Rubbelpinsel ist optional.
+- **Wartung.** Behandle Wunden, repariere eigene Ware oder lade wiederaufladbare Energiequellen. Der Wartungsbericht gruppiert den Bedarf je Artikel. Du kannst eine Artikelart daraus direkt warten oder die Wartung mit einer Auswahl im Katalog öffnen.
+- **Risiken im Ladenbestand.** Prüfe betroffene Ware einschließlich eigener Ware in Behältern. Filtere nach Risiko oder suche nach Name und ID. Du kannst einen Treffer im Katalog öffnen oder alle passenden Ergebnisse kopieren.
 
 ### Installation (DE)
 
@@ -81,7 +92,7 @@ Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Traine
 
 Zum Entfernen die Mod deaktivieren, das Spiel schließen und `Mods\probably_stolen_trainer` löschen. Bereits gespeicherte Änderungen werden dadurch nicht rückgängig gemacht. Der [Build-Befehl](#build-from-source) steht oben.
 
-Prüfe nach einem Spielupdate den Build gegen den neuen Spielordner mit `--no-incremental -warnaserror`. Fehlende Spiel-DLLs werden vor dem Kompilieren gemeldet. Der Trainer kann inkompatible Funktionen zur Laufzeit überspringen und meldet Details im Spielprotokoll. Trage die neue Spielversion nach der Kompatibilitätsprüfung in `manifest.xml` ein.
+Führe diesen Build nach einem Spielupdate mit dem neuen Spielordner aus. Der vollständige Build prüft die Referenzen des Trainers gegen diese Installation. Im Spiel werden die Lotterie-Werkzeuge, der größere Rubbelpinsel und die Lotterie-Tooltips jeweils einzeln auf Kompatibilität geprüft. Schlägt eine Prüfung fehl, zeigen beide Menüs an, welche Funktion nicht verfügbar ist. Trage die neue Spielversion nach der Kompatibilitätsprüfung in `manifest.xml` ein.
 
 ## License and attribution / Lizenz und Herkunft
 

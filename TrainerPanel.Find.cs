@@ -18,26 +18,36 @@ namespace ProbablyStolenTrainer
             new ToolEntry("balance-adjust", PanelTab.Balances, "Add or subtract an amount", "Betrag addieren oder abziehen", ToolOptions.BalanceAdjustments),
             new ToolEntry("balance-undo", PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
             new ToolEntry("balance-floor", PanelTab.Balances, "Set a custom minimum balance", "Eigenen Mindeststand für Guthaben setzen", ToolOptions.BalanceAdjustments),
+            new ToolEntry("balance-presets", PanelTab.Balances, "Save and reuse credit and Wild Favor amounts",
+                "Beträge für Credits und Wild Favor speichern und wiederverwenden", ToolOptions.BalancePresets),
             new ToolEntry("balance-history", PanelTab.Balances, "Show balance change history and undo recorded changes", "Änderungsverlauf für Guthaben und Sammel-Rückgängig", ToolOptions.BalanceHistory),
             new ToolEntry("item-add", PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
             new ToolEntry("item-favorites", PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
             new ToolEntry("item-presets", PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
             new ToolEntry("item-saved-quantity", PanelTab.Items, "Save a preferred item quantity", "Bevorzugte Gegenstandsmenge speichern"),
             new ToolEntry("item-stock", PanelTab.Items, "Check and top up shop stock", "Ladenbestand prüfen und auffüllen"),
-            new ToolEntry("item-favorite-restock", PanelTab.Items, "Restock all favorites with saved quantities",
-                "Favoriten mit gespeicherten Mengen gesammelt auffüllen", ToolOptions.FavoriteRestock),
+            new ToolEntry("item-owned-stock", PanelTab.Items, "Find owned stock and sort by quantity",
+                "Vorhandene Ladenware suchen und nach Stückzahl sortieren", ToolOptions.ItemStock),
+            new ToolEntry("item-favorite-restock", PanelTab.Items, "Preview and restock selected favorites",
+                "Vorschau prüfen und ausgewählte Favoriten auffüllen", ToolOptions.FavoriteRestock),
             new ToolEntry("inspect-overlays", PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
             new ToolEntry("inspect-lottery", PanelTab.Inspection, "Show lottery ticket details in tooltips", "Lotteriedetails im Tooltip anzeigen"),
             new ToolEntry("inspect-trade", PanelTab.Inspection, "Set purchase and sale warnings", "Warnungen für Käufe und Verkäufe einstellen", ToolOptions.TradeWarnings),
             new ToolEntry("shop-reputation", PanelTab.Shop, "Change or undo faction reputation", "Fraktionsruf ändern oder rückgängig machen"),
+            new ToolEntry("shop-reputation-history", PanelTab.Shop, "View faction reputation history and undo changes",
+                "Rufverlauf je Fraktion anzeigen und Änderungen rückgängig machen", ToolOptions.ReputationHistory),
+            new ToolEntry("shop-factions", PanelTab.Shop, "View all factions and their reputation", "Alle Fraktionen und ihren Ruf anzeigen", ToolOptions.FactionOverview),
             new ToolEntry("shop-scavenging", PanelTab.Shop, "Restore scavenging attempts", "Suchversuche auffüllen"),
-            new ToolEntry("lottery-redeem", PanelTab.Shop, "Check lottery tickets and redeem prizes", "Lotterielose prüfen und Gewinne einlösen"),
-            new ToolEntry("lottery-luck", PanelTab.Shop, "Raise the luck of current lottery tickets", "Glück aktueller Lotterielose erhöhen"),
+            new ToolEntry("shop-scavenging-target", PanelTab.Shop, "Set a scavenging attempt target or check injury risk",
+                "Ziel für Suchversuche einstellen oder Verletzungsrisiko prüfen", ToolOptions.ScavengingOptions),
+            new ToolEntry("lottery-redeem", PanelTab.Shop, "Preview lottery payout and claim prizes", "Lotterieauszahlung prüfen und Gewinne einlösen"),
+            new ToolEntry("lottery-luck", PanelTab.Shop, "Preview and raise the luck of current lottery tickets",
+                "Glücksbonus für aktuelle Lotterielose prüfen und anwenden"),
             new ToolEntry("scratch-brush", PanelTab.Shop, "Larger scratch brush", "Größerer Rubbelpinsel"),
             new ToolEntry("maintenance-wounds", PanelTab.Maintenance, "Treat wounds", "Wunden behandeln"),
             new ToolEntry("maintenance-service", PanelTab.Maintenance, "Repair and recharge shop inventory", "Ladeninventar reparieren und aufladen", ToolOptions.Maintenance),
-            new ToolEntry("maintenance-check", PanelTab.Maintenance, "Check repair and recharge needs", "Reparatur- und Ladebedarf prüfen"),
-            new ToolEntry("maintenance-risks", PanelTab.Maintenance, "Inspect risks across the shop inventory", "Risiken im gesamten Ladenbestand prüfen")
+            new ToolEntry("maintenance-check", PanelTab.Maintenance, "View service report and maintain individual items", "Wartungsbericht prüfen und einzelne Artikel warten"),
+            new ToolEntry("maintenance-risks", PanelTab.Maintenance, "Inspect, filter, and copy shop stock risks", "Risiken im Ladenbestand prüfen, filtern und kopieren")
         };
 
         private bool findingTool;
@@ -192,6 +202,10 @@ namespace ProbablyStolenTrainer
                     credits.ShowHistory = true;
                     favor.ShowHistory = true;
                     goto case ToolOptions.BalanceAdjustments;
+                case ToolOptions.BalancePresets:
+                    credits.ShowPresets = true;
+                    favor.ShowPresets = true;
+                    goto case ToolOptions.BalanceAdjustments;
                 case ToolOptions.BalanceAdjustments:
                     credits.ShowBalanceOptions = true;
                     favor.ShowBalanceOptions = true;
@@ -202,8 +216,22 @@ namespace ProbablyStolenTrainer
                 case ToolOptions.FavoriteRestock:
                     showFavoriteRestock = true;
                     break;
+                case ToolOptions.ItemStock:
+                    stockOnly = true;
+                    catalogStockPending = true;
+                    break;
                 case ToolOptions.Maintenance:
                     showMaintenanceOptions = true;
+                    break;
+                case ToolOptions.FactionOverview:
+                    showFactionOverview = true;
+                    break;
+                case ToolOptions.ReputationHistory:
+                    showFactionOverview = false;
+                    showReputationHistory = true;
+                    break;
+                case ToolOptions.ScavengingOptions:
+                    showScavengingOptions = true;
                     break;
             }
             NavigateTo(tool.Tab);
@@ -217,7 +245,7 @@ namespace ProbablyStolenTrainer
                 recent.RemoveAt(recent.Count - 1);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, FavoriteRestock, Maintenance, Activity }
+        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, BalancePresets, TradeWarnings, FavoriteRestock, ItemStock, Maintenance, Activity, FactionOverview, ReputationHistory, ScavengingOptions }
 
         private sealed class ToolEntry
         {

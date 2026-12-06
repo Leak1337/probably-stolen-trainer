@@ -14,6 +14,7 @@ namespace ProbablyStolenTrainer
     {
         private const int PageSize = 5;
         private const int MaximumQuantity = 50;
+        private const int RecentAdditionLimit = 5;
         private const string ItemSearchField = "ProbablyStolenTrainer.ItemSearch";
         private static readonly string[] QuantityPresets = { "1", "5", "10", "25", "50" };
         private static ConfigEntry<string> savedFavorites;
@@ -30,8 +31,8 @@ namespace ProbablyStolenTrainer
         private int page;
         private string catalogItemToOpen;
         private bool favoritesOnly;
-        private string lastAddedId;
-        private int lastAddedCount;
+        private readonly List<(string Id, int Count)> recentAdditions = new List<(string Id, int Count)>(RecentAdditionLimit);
+        private bool showRecentAdditions;
         private GameGridInventory stockInventory;
         private string stockItemId;
         private long stockCount;
@@ -58,11 +59,13 @@ namespace ProbablyStolenTrainer
             page = 0;
             catalogItemToOpen = null;
             favoritesOnly = false;
-            lastAddedId = null;
-            lastAddedCount = 0;
+            ResetCatalogStock();
+            recentAdditions.Clear();
+            showRecentAdditions = false;
             showFavoriteRestock = false;
             restockPlan = null;
             restockInventory = null;
+            restockPage = 0;
             itemPreviews.Clear();
             stockInventory = null;
             stockItemId = null;
@@ -85,6 +88,8 @@ namespace ProbablyStolenTrainer
                 }
             }
 
+            if (stockOnly && Event.current.type == EventType.Layout)
+                UpdateCatalogStock();
             DrawFavoriteRestock();
             float width = GetContentBounds(window.width, window.height).width;
             bool split = width >= 600;
@@ -131,14 +136,9 @@ namespace ProbablyStolenTrainer
                 GUIUtility.ExitGUI();
             }
 
-            if (lastAddedId != null && GUILayout.Button(Hint(Text("Zuletzt hinzugefügt auswählen", "Select last added item"),
-                "Wählt den letzten Gegenstand und die tatsächlich hinzugefügte Menge aus.",
-                "Select the last item and the quantity that was actually added.")))
-            {
-                RecallLastItem();
-                GUI.FocusControl("");
-                GUIUtility.ExitGUI();
-            }
+            DrawCatalogStockOptions();
+            if (recentAdditions.Count > 0)
+                DrawRecentAdditions();
 
             int first = page * PageSize;
             int last = Math.Min(first + PageSize, matches.Count);
@@ -149,7 +149,9 @@ namespace ProbablyStolenTrainer
             for (int index = first; index < last; index++)
             {
                 ItemCatalogEntry entry = matches[index];
-                if (GUILayout.Button(new GUIContent(entry.Name, entry.Id),
+                string label = stockOnly ? $"{Number(catalogStock[entry.Id])} × {entry.Name}" : entry.Name;
+                string tooltip = stockOnly ? $"{entry.Name}\n{entry.Id}" : entry.Id;
+                if (GUILayout.Button(new GUIContent(label, tooltip),
                     entry == selectedItem ? theme.SelectedNavigation : theme.Navigation))
                     SelectItem(entry);
             }
@@ -266,6 +268,14 @@ namespace ProbablyStolenTrainer
                 "Count risky units of the selected item in your own shop stock."), inventory != null && stockCount > 0, GUI.skin.button))
                 InspectStockRisks(inventory, selectedItem.Id);
 
+            if (EnabledButton(Hint(Text("Wartung für diese Ware öffnen", "Open maintenance for this item"),
+                "Öffnet die Wartung mit einem Filter für diese Item-ID.",
+                "Open maintenance scoped to this item ID."), inventory != null && stockCount > 0, GUI.skin.button))
+            {
+                serviceSelectedItem = true;
+                NavigateTo(PanelTab.Maintenance);
+            }
+
             string availability = inventory == null ? Text("Ladeninventar nicht verfügbar.", "Shop inventory is unavailable.")
                 : !valid ? Text("Gib eine ganze Zahl von 1 bis 50 ein.", "Enter a whole number from 1 to 50.") : "";
             GUILayout.Label(availability);
@@ -327,24 +337,68 @@ namespace ProbablyStolenTrainer
             FilterItems();
         }
 
-        private void FilterItems()
+        private void FilterItems(bool clearFeedback = true)
         {
             string selectedId = selectedItem?.Id;
             string query = search.Trim();
             matches = ItemCatalogEntry.Search(catalog, query);
             if (favoritesOnly)
                 matches = matches.Where(entry => favorites.Contains(entry.Id)).ToList();
+            if (stockOnly)
+                matches = FilterCatalogStock(matches, catalogStock, sortByStock);
             selectedItem = selectedId == null ? null : matches.FirstOrDefault(entry => entry.Id == selectedId);
             page = selectedItem == null ? 0 : matches.IndexOf(selectedItem) / PageSize;
-            Feedback = "";
+            if (clearFeedback)
+                Feedback = "";
         }
 
-        private void RecallLastItem()
+        private void DrawRecentAdditions()
         {
-            if (!TryOpenCatalogItem(lastAddedId, lastAddedCount))
+            GUILayout.BeginHorizontal();
+            bool recallLatest = GUILayout.Button(Hint(Text("Letzten Eintrag öffnen", "Open last addition"),
+                "Wählt den letzten Gegenstand und die tatsächlich hinzugefügte Menge aus.",
+                "Select the last item and the quantity that was actually added."));
+            if (recentAdditions.Count > 1 && GUILayout.Button(Hint(
+                showRecentAdditions ? Text("Ausblenden", "Hide") : Text("Verlauf", "History"),
+                "Zeigt bis zu fünf zuletzt hinzugefügte Gegenstände aus dieser Sitzung.",
+                "Show up to five recently added items from this session."), GUILayout.Width(90)))
             {
-                Feedback = Text("Der letzte Gegenstand ist nicht mehr verfügbar.", "The last item is no longer available.");
+                showRecentAdditions = !showRecentAdditions;
+                GUIUtility.ExitGUI();
             }
+            GUILayout.EndHorizontal();
+            if (recallLatest)
+                RecallAddition(recentAdditions[0]);
+            if (!showRecentAdditions)
+                return;
+
+            foreach (var addition in recentAdditions)
+            {
+                string name = catalog.Find(entry => entry.Id == addition.Id)?.Name ?? addition.Id;
+                if (GUILayout.Button(Hint($"{Number(addition.Count)} × {name}",
+                    "Übernimmt Gegenstand und hinzugefügte Menge in den Spawner.",
+                    "Load this item and the quantity added into the spawner."), theme.ToolResult))
+                    RecallAddition(addition);
+            }
+        }
+
+        private void RecallAddition((string Id, int Count) addition)
+        {
+            if (!TryOpenCatalogItem(addition.Id, addition.Count))
+                Feedback = Text("Dieser Gegenstand ist nicht mehr verfügbar.", "This item is no longer available.");
+            GUI.FocusControl("");
+            GUIUtility.ExitGUI();
+        }
+
+        private void RecordAddition(string id, int count)
+        {
+            int previous = recentAdditions.FindIndex(entry => entry.Id == id);
+            if (previous >= 0)
+                recentAdditions.RemoveAt(previous);
+
+            recentAdditions.Insert(0, (id, count));
+            if (recentAdditions.Count > RecentAdditionLimit)
+                recentAdditions.RemoveAt(RecentAdditionLimit);
         }
 
         private bool TryOpenCatalogItem(string id, int? amount = null)
@@ -354,6 +408,7 @@ namespace ProbablyStolenTrainer
                 return false;
 
             favoritesOnly = false;
+            stockOnly = false;
             search = entry.Id;
             selectedItem = entry;
             int requested = amount ?? (itemQuantities.TryGetValue(entry.Id, out int savedQuantity) ? savedQuantity : 1);
@@ -495,8 +550,8 @@ namespace ProbablyStolenTrainer
                 stockItemId = null;
                 if (added > 0)
                 {
-                    lastAddedId = id;
-                    lastAddedCount = added;
+                    catalogStockPending = true;
+                    RecordAddition(id, added);
                 }
             }
 

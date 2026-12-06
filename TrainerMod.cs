@@ -16,6 +16,7 @@ namespace ProbablyStolenTrainer
         {
             ModConfig config = ModHelper.GetConfig(manifest.ID);
             TrainerPanel.ConfigureLanguage(config);
+            TrainerPanel.ConfigureBalancePresets(config);
             TrainerPanel.ConfigureMenuLayout(config);
             TrainerPanel.ConfigureFavorites(config);
             TrainerPanel.ConfigureToolFinder(config);
@@ -32,7 +33,7 @@ namespace ProbablyStolenTrainer
             enabled = true;
             ModHook.OnGameLoadedNormal += CreatePanel;
             ModHook.OnNewGameStarted += OnNewGame;
-            ModHook.OnCreateTooltipLate += inspection.AppendItemDetails;
+            inspection.SetTooltipHook(true);
             TradeWarnings.Start();
             GamblingTools.Start();
 
@@ -48,7 +49,7 @@ namespace ProbablyStolenTrainer
             enabled = false;
             ModHook.OnGameLoadedNormal -= CreatePanel;
             ModHook.OnNewGameStarted -= OnNewGame;
-            ModHook.OnCreateTooltipLate -= inspection.AppendItemDetails;
+            inspection.SetTooltipHook(false);
             TradeWarnings.Stop();
             GamblingTools.Stop();
 
@@ -145,8 +146,14 @@ namespace ProbablyStolenTrainer
             recentTools.Clear();
             showMaintenanceOptions = false;
             serviceSelectedItem = false;
+            ClearServiceReport();
             stockRiskReport = null;
+            stockRiskMatches = null;
             stockRiskInventory = null;
+            stockRiskPage = 0;
+            stockRiskCategory = -1;
+            stockRiskSearch = "";
+            choosingStockRisk = false;
             scrollPosition = Vector2.zero;
             visible = false;
             Feedback = "";
@@ -459,8 +466,8 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawBalances(PlayerStore store)
         {
-            DrawBalance("Credits", ref store.playerCash, credits, 1000, 10000);
-            DrawBalance("Wild Favor", ref store.wildFavor, favor, 100, 1000);
+            DrawBalance("Credits", ref store.playerCash, credits, creditPresets, 1000, 10000);
+            DrawBalance("Wild Favor", ref store.wildFavor, favor, favorPresets, 100, 1000);
         }
 
         private void MarkTabUnavailable(PanelTab tab, Exception error)
@@ -473,7 +480,7 @@ namespace ProbablyStolenTrainer
             error is MemberAccessException || error is TypeLoadException ||
             (error is TypeInitializationException initialization && IsGameApiError(initialization.InnerException));
 
-        private void DrawBalance(string name, ref int balance, BalanceControl control, int small, int large)
+        private void DrawBalance(string name, ref int balance, BalanceControl control, ConfigEntry<string> presets, int small, int large)
         {
             GUILayout.BeginVertical(theme.Section, GUILayout.MinWidth(240));
             GUILayout.BeginHorizontal();
@@ -519,6 +526,7 @@ namespace ProbablyStolenTrainer
                     "Keep the entered minimum even while the menu is closed.")))
                     SetBalanceMinimum(name, ref balance, control);
 
+                DrawBalancePresets(name, ref balance, control, presets);
                 DrawBalanceHistory(name, ref balance, control);
             }
 
@@ -597,6 +605,11 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
+            ChangeBalance(name, ref balance, control, amount, change);
+        }
+
+        private void ChangeBalance(string name, ref int balance, BalanceControl control, int amount, BalanceChange change)
+        {
             if (!BalanceControl.TryGetTarget(balance, amount, change, out int value))
             {
                 Feedback = Text("Das Ergebnis muss zwischen 0 und 2.147.483.647 liegen.", "The resulting balance must be between 0 and 2,147,483,647.");
@@ -672,6 +685,7 @@ namespace ProbablyStolenTrainer
         internal string Input = "";
         internal int? Minimum;
         internal bool ShowBalanceOptions;
+        internal bool ShowPresets;
         internal bool ShowHistory;
         internal bool HasUndo => changes.Count > 0;
         internal IReadOnlyList<long> Changes => changes;
@@ -681,6 +695,7 @@ namespace ProbablyStolenTrainer
             Input = "";
             Minimum = null;
             ShowBalanceOptions = false;
+            ShowPresets = false;
             ShowHistory = false;
             changes.Clear();
         }

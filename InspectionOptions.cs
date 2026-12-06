@@ -15,7 +15,9 @@ namespace ProbablyStolenTrainer
         private readonly ConfigEntry<bool> itemIdentity;
         private readonly ConfigEntry<bool> lotteryDetails;
         private bool customerUnavailable;
+        private bool tooltipHooked;
         private bool tooltipUnavailable;
+        private bool lotteryDetailsUnavailable;
         internal bool ShowTradeOptions { get; set; }
 
         internal InspectionOptions(ModConfig config)
@@ -65,8 +67,12 @@ namespace ProbablyStolenTrainer
                     "Show true quality, durability, purity, or appraisal value where available.");
                 DrawToggle(itemIdentity, "Zeigt die ID für die Katalogsuche und die Anzahl im aktuellen Stapel.",
                     "Show the ID used in catalog searches and the quantity in the current stack.");
-                DrawToggle(lotteryDetails, "Zeigt für Lose gespeichertes Glück, Treffer und einlösbare Gewinne.",
-                    "Show stored luck, matching numbers, and claimable prizes for lottery tickets.");
+                if (lotteryDetailsUnavailable)
+                    GUILayout.Label(Text("Lotterie-Tooltips sind mit dieser Spielversion nicht kompatibel.",
+                        "Lottery tooltips are incompatible with this game version."));
+                else
+                    DrawToggle(lotteryDetails, "Zeigt für Lose gespeichertes Glück, Treffer und einlösbare Gewinne.",
+                        "Show stored luck, matching numbers, and claimable prizes for lottery tickets.");
             }
             GUILayout.EndVertical();
             GUILayout.BeginVertical(card);
@@ -114,7 +120,8 @@ namespace ProbablyStolenTrainer
                 SetOption(authenticity, value);
                 SetOption(quality, value);
                 SetOption(itemIdentity, value);
-                SetOption(lotteryDetails, value);
+                if (!lotteryDetailsUnavailable)
+                    SetOption(lotteryDetails, value);
             }
         }
 
@@ -175,10 +182,37 @@ namespace ProbablyStolenTrainer
             GUI.Box(bounds, string.Join("\n", lines));
         }
 
-        internal void AppendItemDetails(RichTextBuilder builder, GameItem item)
+        internal void SetTooltipHook(bool subscribe)
+        {
+            if (subscribe == tooltipHooked || (subscribe && tooltipUnavailable))
+                return;
+
+            try
+            {
+                UpdateTooltipHook(subscribe);
+                tooltipHooked = subscribe;
+            }
+            catch (Exception error) when (IsGameApiError(error))
+            {
+                tooltipUnavailable = true;
+                Debug.LogWarning($"Probably Stolen Trainer: item tooltip hook unavailable. {error}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void UpdateTooltipHook(bool subscribe)
+        {
+            if (subscribe)
+                ModHook.OnCreateTooltipLate += AppendItemDetails;
+            else
+                ModHook.OnCreateTooltipLate -= AppendItemDetails;
+        }
+
+        private void AppendItemDetails(RichTextBuilder builder, GameItem item)
         {
             if (tooltipUnavailable || builder == null || item == null ||
-                (!authenticity.Value && !quality.Value && !itemIdentity.Value && !lotteryDetails.Value))
+                (!authenticity.Value && !quality.Value && !itemIdentity.Value &&
+                    (lotteryDetailsUnavailable || !lotteryDetails.Value)))
                 return;
 
             try
@@ -196,8 +230,20 @@ namespace ProbablyStolenTrainer
         private void AppendTooltipDetails(RichTextBuilder builder, GameItem item)
         {
             List<string> details = BuildItemDetails(item, authenticity.Value, quality.Value, itemIdentity.Value);
-            if (lotteryDetails.Value)
-                GamblingTools.AddLotteryDetails(details, item);
+            if (!lotteryDetailsUnavailable && lotteryDetails.Value)
+            {
+                int baseCount = details.Count;
+                try
+                {
+                    GamblingTools.AddLotteryDetails(details, item);
+                }
+                catch (Exception error) when (IsGameApiError(error))
+                {
+                    details.RemoveRange(baseCount, details.Count - baseCount);
+                    lotteryDetailsUnavailable = true;
+                    Debug.LogWarning($"Probably Stolen Trainer: lottery tooltip details disabled. {error}");
+                }
+            }
             if (details.Count == 0)
                 return;
 
