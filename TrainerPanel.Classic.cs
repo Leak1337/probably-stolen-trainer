@@ -56,7 +56,7 @@ namespace ProbablyStolenTrainer
                 GUI.Label(new Rect(ClassicPadding, 30, right - ClassicPadding, 24), Text("Sprache", "Language"));
 
             string[] labels = IsGerman ? GermanTabs : EnglishTabs;
-            if (window.width >= 430 && !findingTool)
+            if (window.width >= 430 && !ShowingToolPanel)
             {
                 var toolbar = new Rect(ClassicPadding, ClassicTabTop, window.width - 2 * ClassicPadding, ClassicTabHeight);
                 int current = (int)selectedTab;
@@ -72,7 +72,7 @@ namespace ProbablyStolenTrainer
                 for (int index = 0; index < labels.Length; index++)
                 {
                     var tab = (PanelTab)index;
-                    bool selected = !findingTool && selectedTab == tab;
+                    bool selected = !ShowingToolPanel && selectedTab == tab;
                     if (DrawChromeButton(GetClassicTabBounds(window.width, index), TabHint(tab, labels[index]), selected) && !selected)
                         NavigateTo(tab);
                 }

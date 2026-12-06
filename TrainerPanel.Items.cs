@@ -78,7 +78,7 @@ namespace ProbablyStolenTrainer
                 if (!TryOpenCatalogItem(id))
                 {
                     selectedItem = null;
-                    message = Text("Dieser Gegenstand ist im Spawner nicht verfügbar.", "This item is unavailable in the spawner.");
+                    Feedback = Text("Dieser Gegenstand ist im Spawner nicht verfügbar.", "This item is unavailable in the spawner.");
                 }
             }
 
@@ -175,7 +175,7 @@ namespace ProbablyStolenTrainer
             if (selectedItem?.Id != item.Id && itemQuantities.TryGetValue(item.Id, out int savedQuantity))
                 quantity = savedQuantity.ToString(CultureInfo.InvariantCulture);
             selectedItem = item;
-            message = "";
+            Feedback = "";
             GUI.FocusControl("");
             GUIUtility.ExitGUI();
         }
@@ -198,7 +198,7 @@ namespace ProbablyStolenTrainer
                 "Kopiert die interne Gegenstands-ID in die Zwischenablage.", "Copy the internal item ID to the clipboard.")))
             {
                 GUIUtility.systemCopyBuffer = selectedItem.Id;
-                message = Text("Item-ID kopiert.", "Item ID copied.");
+                Feedback = Text("Item-ID kopiert.", "Item ID copied.");
             }
             GUILayout.Space(SectionGap);
             bool saved = favorites.Contains(selectedItem.Id);
@@ -303,7 +303,7 @@ namespace ProbablyStolenTrainer
                 itemQuantities.Remove(id);
 
             savedItemQuantities.Set(WriteItemQuantities(itemQuantities));
-            message = amount.HasValue
+            Feedback = amount.HasValue
                 ? Text($"Menge gespeichert · {Number(amount.Value)}", $"Quantity saved · {Number(amount.Value)}")
                 : Text("Gespeicherte Menge entfernt.", "Saved quantity removed.");
         }
@@ -332,14 +332,14 @@ namespace ProbablyStolenTrainer
                 matches = matches.Where(entry => favorites.Contains(entry.Id)).ToList();
             selectedItem = selectedId == null ? null : matches.FirstOrDefault(entry => entry.Id == selectedId);
             page = selectedItem == null ? 0 : matches.IndexOf(selectedItem) / PageSize;
-            message = "";
+            Feedback = "";
         }
 
         private void RecallLastItem()
         {
             if (!TryOpenCatalogItem(lastAddedId, lastAddedCount))
             {
-                message = Text("Der letzte Gegenstand ist nicht mehr verfügbar.", "The last item is no longer available.");
+                Feedback = Text("Der letzte Gegenstand ist nicht mehr verfügbar.", "The last item is no longer available.");
             }
         }
 
@@ -402,14 +402,14 @@ namespace ProbablyStolenTrainer
             try
             {
                 StockRiskSummary risks = CountStockRisks(ReadMatchingStock(inventory, id));
-                message = risks.AffectedUnits == 0
+                Feedback = risks.AffectedUnits == 0
                     ? Text("Keine unterstützten Risiken im Bestand gefunden.", "No supported risks found in stock.")
                     : risks.Describe();
             }
             catch (Exception error) when (IsGameApiError(error))
             {
                 Debug.LogWarning($"Probably Stolen Trainer: stock inspection unavailable. {error}");
-                message = Text("Bestandsanalyse nicht verfügbar. Details im Spielprotokoll.",
+                Feedback = Text("Bestandsanalyse nicht verfügbar. Details im Spielprotokoll.",
                     "Stock inspection is unavailable. See the game log for details.");
             }
         }
@@ -423,7 +423,7 @@ namespace ProbablyStolenTrainer
             if (needed == 0)
             {
                 stockItemId = null;
-                message = Text("Der gewünschte Bestand ist bereits erreicht.", "The shop already has the target quantity.");
+                Feedback = Text("Der gewünschte Bestand ist bereits erreicht.", "The shop already has the target quantity.");
                 return;
             }
 
@@ -435,7 +435,7 @@ namespace ProbablyStolenTrainer
             string id = selection.Id;
             if (!DirectoryMaster.Has<GameItem>(id))
             {
-                message = Text("Der Gegenstand ist nicht mehr verfügbar.", "This item is no longer available.");
+                Feedback = Text("Der Gegenstand ist nicht mehr verfügbar.", "This item is no longer available.");
                 return;
             }
 
@@ -467,7 +467,7 @@ namespace ProbablyStolenTrainer
             catch (Exception failure) when (!IsGameApiError(failure))
             {
                 UnityEngine.Debug.LogException(failure);
-                message = Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Details im Spielprotokoll.",
+                Feedback = Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Details im Spielprotokoll.",
                     $"Added {Number(added)}/{Number(requested)} × {selection.Name}. See the game log for details.");
                 return;
             }
@@ -481,7 +481,7 @@ namespace ProbablyStolenTrainer
                 }
             }
 
-            message = added == requested
+            Feedback = added == requested
                 ? Text($"{Number(added)} × {selection.Name} hinzugefügt.", $"Added {Number(added)} × {selection.Name}.")
                 : Text($"{Number(added)}/{Number(requested)} × {selection.Name} hinzugefügt. Kein passender Platz.",
                     $"Added {Number(added)}/{Number(requested)} × {selection.Name}. No suitable space for more.");

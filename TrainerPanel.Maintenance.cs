@@ -31,7 +31,7 @@ namespace ProbablyStolenTrainer
                     if (map != null)
                         map.UpdateScavUI();
 
-                    message = Text("Verletzungen behandelt.", "Wounds treated.");
+                    Feedback = Text("Verletzungen behandelt.", "Wounds treated.");
                 }
             }
 
@@ -54,7 +54,7 @@ namespace ProbablyStolenTrainer
             if (selectedOnly != serviceSelectedItem)
             {
                 serviceSelectedItem = selectedOnly;
-                message = "";
+                Feedback = "";
             }
             string itemId = serviceSelectedItem ? selectedItem?.Id : null;
             bool scopeAvailable = !serviceSelectedItem || itemId != null;
@@ -142,7 +142,7 @@ namespace ProbablyStolenTrainer
                 ? Text($"Aufladen nötig: {Number(recharged)}", $"Need recharge: {Number(recharged)}")
                 : Text($"Aufgeladen: {Number(recharged)}", $"Recharged: {Number(recharged)}");
             string result = repair && recharge ? $"{repairs} · {charges}" : repair ? repairs : charges;
-            message = result + status;
+            Feedback = result + status;
         }
 
         private static IEnumerable<GameItem> MaintenanceScope(IEnumerable<GameItem> stock, string itemId) =>

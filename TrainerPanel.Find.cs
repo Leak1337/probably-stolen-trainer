@@ -12,6 +12,8 @@ namespace ProbablyStolenTrainer
         private const int RecentToolLimit = 5;
         private static readonly ToolEntry[] Tools =
         {
+            new ToolEntry("session-activity", PanelTab.Balances, "View session activity and recent trainer messages",
+                "Sitzungsprotokoll und letzte Trainer-Meldungen anzeigen", ToolOptions.Activity),
             new ToolEntry("balance-set", PanelTab.Balances, "Change credits or Wild Favor", "Credits oder Wild Favor ändern"),
             new ToolEntry("balance-adjust", PanelTab.Balances, "Add or subtract an amount", "Betrag addieren oder abziehen", ToolOptions.BalanceAdjustments),
             new ToolEntry("balance-undo", PanelTab.Balances, "Undo a balance change or hold a minimum", "Guthabenänderung rückgängig machen oder Mindeststand halten"),
@@ -51,14 +53,22 @@ namespace ProbablyStolenTrainer
             pinnedTools.UnionWith((savedToolPins.Value ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
         }
 
-        private void HandleFinderShortcut()
+        private void HandleMenuShortcut()
         {
             Event current = Event.current;
-            if (current.type != EventType.KeyDown || !current.control || current.keyCode != KeyCode.K)
+            if (current.type != EventType.KeyDown || !current.control)
                 return;
 
-            current.Use();
-            ToggleToolFinder();
+            if (current.keyCode == KeyCode.K)
+            {
+                current.Use();
+                ToggleToolFinder();
+            }
+            else if (current.keyCode == KeyCode.H)
+            {
+                current.Use();
+                ToggleActivity();
+            }
         }
 
         private void ToggleToolFinder()
@@ -66,6 +76,7 @@ namespace ProbablyStolenTrainer
             findingTool = !findingTool;
             if (findingTool)
             {
+                showingActivity = false;
                 toolQuery = "";
                 toolMatches = FindTools(toolQuery, pinnedTools, recentTools);
                 focusFinder = true;
@@ -113,7 +124,11 @@ namespace ProbablyStolenTrainer
             foreach (ToolEntry tool in toolMatches)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(TabHint(tool.Tab, Text(tool.German, tool.English)), theme.ToolResult))
+                string label = Text(tool.German, tool.English);
+                GUIContent result = tool.Options == ToolOptions.Activity
+                    ? Hint(label, "Letzte Trainer-Meldungen öffnen (Strg+H).", "Open recent trainer messages (Ctrl+H).")
+                    : TabHint(tool.Tab, label);
+                if (GUILayout.Button(result, theme.ToolResult))
                     OpenTool(tool);
                 bool pinned = pinnedTools.Contains(tool.Id);
                 string pinLabel = pinned ? Text("Lösen", "Unpin") : Text("Anheften", "Pin");
@@ -146,9 +161,21 @@ namespace ProbablyStolenTrainer
                         return index < 0 ? int.MaxValue : index;
                     }).ToList();
             }
+            string phrase = string.Join(" ", words);
             return Tools.Where(tool => words.All(word =>
-                comparer.IndexOf(tool.English, word, comparison) >= 0 ||
-                comparer.IndexOf(tool.German, word, comparison) >= 0)).ToList();
+                    comparer.IndexOf(tool.English, word, comparison) >= 0 ||
+                    comparer.IndexOf(tool.German, word, comparison) >= 0))
+                .OrderBy(tool => Math.Min(MatchRank(tool.English), MatchRank(tool.German)))
+                .ToList();
+
+            int MatchRank(string label)
+            {
+                if (comparer.Compare(label, phrase, comparison) == 0)
+                    return 0;
+                if (comparer.IsPrefix(label, phrase, comparison))
+                    return 1;
+                return comparer.IndexOf(label, phrase, comparison) >= 0 ? 2 : 3;
+            }
         }
 
         private void OpenTool(ToolEntry tool)
@@ -156,6 +183,9 @@ namespace ProbablyStolenTrainer
             RememberTool(recentTools, tool.Id);
             switch (tool.Options)
             {
+                case ToolOptions.Activity:
+                    ToggleActivity();
+                    return;
                 case ToolOptions.BalanceHistory:
                     credits.ShowHistory = true;
                     favor.ShowHistory = true;
@@ -182,7 +212,7 @@ namespace ProbablyStolenTrainer
                 recent.RemoveAt(recent.Count - 1);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, Maintenance }
+        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, TradeWarnings, Maintenance, Activity }
 
         private sealed class ToolEntry
         {

@@ -43,7 +43,7 @@ namespace ProbablyStolenTrainer
             if (EnabledButton(Hint(Text("Eigene Lose prüfen", "Check owned tickets"),
                 "Zählt aktuelle, einlösbare und übrige Lose im Ladenbestand.",
                 "Count current, redeemable, and other tickets in shop stock."), inventory != null, GUI.skin.button))
-                message = DescribeLotteryStock(OwnedTickets(inventory), edition);
+                Feedback = DescribeLotteryStock(OwnedTickets(inventory), edition);
             int luck = LotteryHelper.GAMBLERS_COIN_LUCK;
             if (EnabledButton(Hint(Text($"Aktuellen Losen mindestens +{Number(luck)} Glück geben", $"Give current tickets at least +{Number(luck)} luck"),
                 "Verwendet den Glückswert der Spielermünze für offene eigene Lose. Höhere Werte bleiben erhalten.",
@@ -72,7 +72,7 @@ namespace ProbablyStolenTrainer
                 LotteryHelper.SetSpawnLuck(ticket, luck);
                 changed++;
             }
-            message = Text($"Lose mit erhöhtem Glück · {Number(changed)}", $"Tickets with raised luck · {Number(changed)}");
+            Feedback = Text($"Lose mit erhöhtem Glück · {Number(changed)}", $"Tickets with raised luck · {Number(changed)}");
         }
 
         private static bool CanBoostTicket(GameItem ticket, int edition, int luck) =>
@@ -117,9 +117,10 @@ namespace ProbablyStolenTrainer
                 if (LotteryHelper.TryRedeemPrize(ticket))
                     redeemed++;
             }
-            message = Text($"Gewinnlose eingelöst · {Number(redeemed)}", $"Winning tickets redeemed · {Number(redeemed)}");
+            string result = Text($"Gewinnlose eingelöst · {Number(redeemed)}", $"Winning tickets redeemed · {Number(redeemed)}");
             if (reachedLimit)
-                message += Text(" | Weitere Gewinne passen nicht ins Guthaben.", " | Remaining prizes exceed the balance limit.");
+                result += Text(" | Weitere Gewinne passen nicht ins Guthaben.", " | Remaining prizes exceed the balance limit.");
+            Feedback = result;
         }
 
         private static bool PrizeFitsBalance(int balance, long prize) =>

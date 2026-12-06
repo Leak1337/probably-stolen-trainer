@@ -57,7 +57,7 @@ namespace ProbablyStolenTrainer
             {
                 factionIndex += next ? 1 : -1;
                 reputationInput = "";
-                message = "";
+                Feedback = "";
                 GUIUtility.ExitGUI();
             }
 
@@ -83,7 +83,7 @@ namespace ProbablyStolenTrainer
                 if (TryParseReputation(reputationInput, out int value))
                     SetReputation(faction, value);
                 else
-                    message = Text("Ganze Zahl von −200 bis 200 eingeben.", "Enter a whole number from −200 to 200.");
+                    Feedback = Text("Ganze Zahl von −200 bis 200 eingeben.", "Enter a whole number from −200 to 200.");
             }
             GUILayout.EndHorizontal();
             if (EnabledButton(Text("Rufänderung rückgängig", "Undo reputation change"), reputationUndo.ContainsKey(faction)))
@@ -101,7 +101,7 @@ namespace ProbablyStolenTrainer
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
             {
-                message = Text("Der aktuelle Ruf ist ungültig. Gib einen neuen Wert ein.", "The current reputation is invalid. Enter a new value.");
+                Feedback = Text("Der aktuelle Ruf ist ungültig. Gib einen neuen Wert ein.", "The current reputation is invalid. Enter a new value.");
                 return;
             }
 
@@ -114,7 +114,7 @@ namespace ProbablyStolenTrainer
             else if (delta != 0)
                 reputationUndo[faction] = delta;
             string amount = DecimalNumber(current);
-            message = Text($"Ruf gesetzt · {amount}", $"Reputation set · {amount}");
+            Feedback = Text($"Ruf gesetzt · {amount}", $"Reputation set · {amount}");
         }
 
         private void UndoReputation(StoreReputation faction)
@@ -122,14 +122,14 @@ namespace ProbablyStolenTrainer
             double previous = faction.GetReputationExact() - reputationUndo[faction];
             if (double.IsNaN(previous) || previous < MinReputation || previous > MaxReputation)
             {
-                message = Text("Rückgängig würde den Rufbereich überschreiten.", "Undo would exceed the reputation range.");
+                Feedback = Text("Rückgängig würde den Rufbereich überschreiten.", "Undo would exceed the reputation range.");
                 return;
             }
 
             faction.SetReputation(previous);
             reputationUndo.Remove(faction);
             string amount = DecimalNumber(faction.GetReputationExact());
-            message = Text($"Ruf rückgängig · {amount}", $"Reputation undone · {amount}");
+            Feedback = Text($"Ruf rückgängig · {amount}", $"Reputation undone · {amount}");
         }
 
         private void DrawScavenging(PlayerStore store)
@@ -157,13 +157,13 @@ namespace ProbablyStolenTrainer
             {
                 store.scavengingAttempts--;
                 map.UpdateScavUI();
-                message = Text("Ein Suchversuch aufgefüllt.", "One scavenging attempt restored.");
+                Feedback = Text("Ein Suchversuch aufgefüllt.", "One scavenging attempt restored.");
             }
             if (EnabledButton(Text("Alle Versuche auffüllen", "Refill all attempts"), canRefill))
             {
                 ScavHelper.ResetScavenging();
                 map.UpdateScavUI();
-                message = Text("Suchversuche aufgefüllt.", "Scavenging attempts refilled.");
+                Feedback = Text("Suchversuche aufgefüllt.", "Scavenging attempts refilled.");
             }
             GUILayout.EndHorizontal();
         }

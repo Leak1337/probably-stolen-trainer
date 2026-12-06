@@ -110,7 +110,6 @@ namespace ProbablyStolenTrainer
         private readonly HashSet<PanelTab> unavailableTabs = new HashSet<PanelTab>();
         private bool visible;
         private PanelTab selectedTab;
-        private string message = "";
         private string visibleMessage = "";
         private Rect window = DefaultWindow;
         private Vector2 scrollPosition;
@@ -141,6 +140,8 @@ namespace ProbablyStolenTrainer
             TradeWarnings.Reset();
             selectedTab = PanelTab.Balances;
             findingTool = false;
+            showingActivity = false;
+            activity.Clear();
             recentTools.Clear();
             showMaintenanceOptions = false;
             serviceSelectedItem = false;
@@ -148,7 +149,7 @@ namespace ProbablyStolenTrainer
             stockRiskInventory = null;
             scrollPosition = Vector2.zero;
             visible = false;
-            message = "";
+            Feedback = "";
         }
 
         private void Update()
@@ -163,8 +164,11 @@ namespace ProbablyStolenTrainer
                 }
                 visible = resetPosition || !visible;
                 if (!visible || resetPosition)
+                {
                     findingTool = false;
-                message = "";
+                    showingActivity = false;
+                }
+                Feedback = "";
             }
         }
 
@@ -257,7 +261,7 @@ namespace ProbablyStolenTrainer
                 GUI.color = GUI.contentColor = GUI.backgroundColor = Color.white;
                 bool classic = UsesClassicMenu;
                 ApplyPanelTheme(classic, previousSkin);
-                HandleFinderShortcut();
+                HandleMenuShortcut();
                 Rect content;
                 Rect dragRegion;
                 if (classic)
@@ -276,14 +280,16 @@ namespace ProbablyStolenTrainer
 
                 GUILayout.BeginArea(content);
                 if (Event.current.type == EventType.Layout)
-                    visibleMessage = message;
+                    visibleMessage = Feedback;
                 scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.ExpandHeight(true));
                 if (findingTool)
                     DrawToolFinder();
+                else if (showingActivity)
+                    DrawActivity();
                 else
                     DrawSelectedTab();
                 GUILayout.EndScrollView();
-                if (!findingTool && !string.IsNullOrEmpty(visibleMessage))
+                if (!ShowingToolPanel && !string.IsNullOrEmpty(visibleMessage))
                     GUILayout.Label(visibleMessage, theme.Feedback);
                 GUILayout.EndArea();
 
@@ -338,7 +344,7 @@ namespace ProbablyStolenTrainer
         private void ToggleLanguage()
         {
             german.Set(!IsGerman);
-            message = "";
+            Feedback = "";
             GUIUtility.ExitGUI();
         }
 
@@ -346,6 +352,7 @@ namespace ProbablyStolenTrainer
         {
             visible = false;
             findingTool = false;
+            showingActivity = false;
             GUIUtility.ExitGUI();
         }
 
@@ -355,8 +362,8 @@ namespace ProbablyStolenTrainer
             for (int index = 0; index < labels.Length; index++)
             {
                 var tab = (PanelTab)index;
-                if (!DrawChromeButton(GetTabBounds(window.width, index), TabHint(tab, labels[index]), selectedTab == tab && !findingTool) ||
-                    (selectedTab == tab && !findingTool))
+                bool selected = selectedTab == tab && !ShowingToolPanel;
+                if (!DrawChromeButton(GetTabBounds(window.width, index), TabHint(tab, labels[index]), selected) || selected)
                     continue;
 
                 NavigateTo(tab);
@@ -367,8 +374,9 @@ namespace ProbablyStolenTrainer
         {
             selectedTab = tab;
             findingTool = false;
+            showingActivity = false;
             scrollPosition = Vector2.zero;
-            message = "";
+            Feedback = "";
             GUI.FocusControl("");
             GUIUtility.ExitGUI();
         }
@@ -418,7 +426,7 @@ namespace ProbablyStolenTrainer
             catch (Exception error) when (IsGameApiError(error))
             {
                 MarkTabUnavailable(selectedTab, error);
-                message = "";
+                Feedback = "";
                 // A failed tab can leave a GUILayout group open.
                 GUIUtility.ExitGUI();
             }
@@ -565,12 +573,12 @@ namespace ProbablyStolenTrainer
         {
             if (!BalanceControl.TryParse(control.Input, out int minimum))
             {
-                message = Text("Ganze Zahl von 0 bis 2.147.483.647 eingeben.", "Enter an integer from 0 to 2,147,483,647.");
+                Feedback = Text("Ganze Zahl von 0 bis 2.147.483.647 eingeben.", "Enter an integer from 0 to 2,147,483,647.");
                 return;
             }
 
             control.SetMinimum(ref balance, minimum);
-            message = Text($"Mindeststand für {name} auf {Number(minimum)} gesetzt.", $"{name} minimum set to {Number(minimum)}.");
+            Feedback = Text($"Mindeststand für {name} auf {Number(minimum)} gesetzt.", $"{name} minimum set to {Number(minimum)}.");
         }
 
         private void AddBalance(string name, ref int balance, BalanceControl control, int amount)
@@ -578,31 +586,31 @@ namespace ProbablyStolenTrainer
             int next = BalanceControl.Increase(balance, amount);
             int added = next - balance;
             control.ApplyManualChange(ref balance, next);
-            message = added == 0 ? Text("Obergrenze erreicht", "Upper limit reached") : $"+{Number(added)} {name}";
+            Feedback = added == 0 ? Text("Obergrenze erreicht", "Upper limit reached") : $"+{Number(added)} {name}";
         }
 
         private void ChangeBalance(string name, ref int balance, BalanceControl control, BalanceChange change)
         {
             if (!BalanceControl.TryParse(control.Input, out int amount))
             {
-                message = Text("Ganze Zahl von 0 bis 2.147.483.647 eingeben.", "Enter an integer from 0 to 2,147,483,647.");
+                Feedback = Text("Ganze Zahl von 0 bis 2.147.483.647 eingeben.", "Enter an integer from 0 to 2,147,483,647.");
                 return;
             }
 
             if (!BalanceControl.TryGetTarget(balance, amount, change, out int value))
             {
-                message = Text("Das Ergebnis muss zwischen 0 und 2.147.483.647 liegen.", "The resulting balance must be between 0 and 2,147,483,647.");
+                Feedback = Text("Das Ergebnis muss zwischen 0 und 2.147.483.647 liegen.", "The resulting balance must be between 0 and 2,147,483,647.");
                 return;
             }
 
             if (control.Minimum is int minimum && value < minimum)
             {
-                message = Text("Schalte zuerst den Mindeststand aus.", "Turn off the minimum first.");
+                Feedback = Text("Schalte zuerst den Mindeststand aus.", "Turn off the minimum first.");
                 return;
             }
 
             control.ApplyManualChange(ref balance, value);
-            message = Text($"{name} auf {Number(value)} gesetzt", $"{name} set to {Number(value)}");
+            Feedback = Text($"{name} auf {Number(value)} gesetzt", $"{name} set to {Number(value)}");
         }
 
         private void UndoBalance(string name, ref int balance, BalanceControl control, bool allRecorded = false)
@@ -611,16 +619,16 @@ namespace ProbablyStolenTrainer
             switch (allRecorded ? control.UndoRecorded(ref balance) : control.Undo(ref balance))
             {
                 case BalanceUndoResult.Applied:
-                    message = allRecorded
+                    Feedback = allRecorded
                         ? Text($"{name} · {Number(count)} Änderungen rückgängig. Stand: {Number(balance)}.",
                             $"{name} · Undid {Number(count)} recorded changes. Balance: {Number(balance)}.")
                         : Text($"{name} rückgängig · {Number(balance)}", $"{name} undone · {Number(balance)}");
                     break;
                 case BalanceUndoResult.Minimum:
-                    message = Text("Schalte zuerst den Mindeststand aus.", "Turn off the minimum first.");
+                    Feedback = Text("Schalte zuerst den Mindeststand aus.", "Turn off the minimum first.");
                     break;
                 case BalanceUndoResult.Limit:
-                    message = Text("Rückgängig würde den Wertebereich überschreiten.", "Undo would exceed the balance range.");
+                    Feedback = Text("Rückgängig würde den Wertebereich überschreiten.", "Undo would exceed the balance range.");
                     break;
             }
         }

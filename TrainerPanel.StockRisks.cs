@@ -70,7 +70,7 @@ namespace ProbablyStolenTrainer
                 {
                     stockRiskReport = null;
                     Debug.LogWarning($"Probably Stolen Trainer: stock inspection unavailable. {error}");
-                    message = Text("Bestandsanalyse nicht verfügbar. Details im Spielprotokoll.",
+                    Feedback = Text("Bestandsanalyse nicht verfügbar. Details im Spielprotokoll.",
                         "Stock inspection is unavailable. See the game log for details.");
                 }
                 GUIUtility.ExitGUI();
@@ -94,7 +94,7 @@ namespace ProbablyStolenTrainer
             stockRiskReport = report;
             stockRiskInventory = inventory;
             stockRiskPage = 0;
-            message = "";
+            Feedback = "";
         }
 
         private void DrawStockRiskReportPage()
