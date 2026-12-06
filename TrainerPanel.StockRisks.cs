@@ -112,7 +112,12 @@ namespace ProbablyStolenTrainer
                 StockRiskEntry entry = stockRiskReport[index];
                 string count = Number(entry.Risks.AffectedUnits);
                 string heading = $"{entry.Name ?? entry.Id} · {Text($"{count} betroffen", $"{count} affected")}";
-                GUILayout.Label(new GUIContent(heading, entry.Id), theme.ItemTitle);
+                if (GUILayout.Button(Hint(heading, "Diesen Gegenstand im Katalog öffnen.",
+                    "Open this item in the catalog."), theme.ToolResult))
+                {
+                    catalogItemToOpen = entry.Id;
+                    NavigateTo(PanelTab.Items);
+                }
                 GUILayout.Label(entry.Risks.Describe());
             }
 

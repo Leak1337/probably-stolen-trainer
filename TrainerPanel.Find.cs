@@ -20,6 +20,7 @@ namespace ProbablyStolenTrainer
             new ToolEntry("item-add", PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
             new ToolEntry("item-favorites", PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
             new ToolEntry("item-presets", PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
+            new ToolEntry("item-saved-quantity", PanelTab.Items, "Save a preferred item quantity", "Bevorzugte Gegenstandsmenge speichern"),
             new ToolEntry("item-stock", PanelTab.Items, "Check and top up shop stock", "Ladenbestand prüfen und auffüllen"),
             new ToolEntry("inspect-overlays", PanelTab.Inspection, "Inspect customers and item tooltips", "Kunden und Gegenstands-Tooltips analysieren"),
             new ToolEntry("inspect-lottery", PanelTab.Inspection, "Show lottery ticket details in tooltips", "Lotteriedetails im Tooltip anzeigen"),

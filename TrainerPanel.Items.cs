@@ -18,6 +18,8 @@ namespace ProbablyStolenTrainer
         private static readonly string[] QuantityPresets = { "1", "5", "10", "25", "50" };
         private static ConfigEntry<string> savedFavorites;
         private static HashSet<string> favorites;
+        private static ConfigEntry<string> savedItemQuantities;
+        private static Dictionary<string, int> itemQuantities;
 
         private List<ItemCatalogEntry> catalog;
         private Locale catalogLocale;
@@ -26,6 +28,7 @@ namespace ProbablyStolenTrainer
         private string search = "";
         private string quantity = "1";
         private int page;
+        private string catalogItemToOpen;
         private bool favoritesOnly;
         private string lastAddedId;
         private int lastAddedCount;
@@ -39,6 +42,9 @@ namespace ProbablyStolenTrainer
             savedFavorites = config.Define("favorite_items", "", "Items", () => Text("Gespeicherte Favoriten", "Saved favorites"));
             favorites = new HashSet<string>((savedFavorites.Value ?? "").Split(new[] { '\n' },
                 StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+            savedItemQuantities = config.Define("item_quantities", "", "Items",
+                () => Text("Gespeicherte Gegenstandsmengen", "Saved item quantities"));
+            itemQuantities = ReadItemQuantities(savedItemQuantities.Value);
         }
 
         private void ResetItems()
@@ -50,6 +56,7 @@ namespace ProbablyStolenTrainer
             search = "";
             quantity = "1";
             page = 0;
+            catalogItemToOpen = null;
             favoritesOnly = false;
             lastAddedId = null;
             lastAddedCount = 0;
@@ -64,6 +71,16 @@ namespace ProbablyStolenTrainer
             Locale locale = LocalizationSettings.SelectedLocale;
             if (catalog == null || (Event.current.type == EventType.Layout && catalogLocale != locale))
                 LoadCatalog(locale);
+            if (catalogItemToOpen != null && Event.current.type == EventType.Layout)
+            {
+                string id = catalogItemToOpen;
+                catalogItemToOpen = null;
+                if (!TryOpenCatalogItem(id))
+                {
+                    selectedItem = null;
+                    message = Text("Dieser Gegenstand ist im Spawner nicht verfügbar.", "This item is unavailable in the spawner.");
+                }
+            }
 
             float width = GetContentBounds(window.width, window.height).width;
             bool split = width >= 600;
@@ -155,6 +172,8 @@ namespace ProbablyStolenTrainer
 
         private void SelectItem(ItemCatalogEntry item)
         {
+            if (selectedItem?.Id != item.Id && itemQuantities.TryGetValue(item.Id, out int savedQuantity))
+                quantity = savedQuantity.ToString(CultureInfo.InvariantCulture);
             selectedItem = item;
             message = "";
             GUI.FocusControl("");
@@ -209,6 +228,13 @@ namespace ProbablyStolenTrainer
             GUILayout.EndHorizontal();
 
             bool valid = TryGetSpawnQuantity(quantity, out int requested);
+            bool quantitySaved = itemQuantities.TryGetValue(selectedItem.Id, out int savedQuantity) && savedQuantity == requested;
+            string saveQuantityLabel = quantitySaved ? Text("Gespeicherte Menge entfernen", "Forget saved quantity")
+                : Text("Menge für diesen Gegenstand speichern", "Save quantity for this item");
+            if (EnabledButton(Hint(saveQuantityLabel, "Der Spawner übernimmt die gespeicherte Menge bei der nächsten Auswahl.",
+                "The next time you select this item, the spawner uses the saved quantity."), valid, GUI.skin.button))
+                SaveItemQuantity(selectedItem.Id, quantitySaved ? (int?)null : requested);
+
             GameGridInventory inventory = GetShopInventory();
             if (inventory != null)
             {
@@ -251,6 +277,37 @@ namespace ProbablyStolenTrainer
         private static bool TryGetSpawnQuantity(string input, out int amount) =>
             BalanceControl.TryParse(input, out amount) && amount >= 1 && amount <= MaximumQuantity;
 
+        private static Dictionary<string, int> ReadItemQuantities(string saved)
+        {
+            var quantities = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (string row in (saved ?? "").Split('\n'))
+            {
+                int separator = row.IndexOf('=');
+                if (separator <= 0 || !TryGetSpawnQuantity(row.Substring(separator + 1), out int amount))
+                    continue;
+
+                quantities[Uri.UnescapeDataString(row.Substring(0, separator))] = amount;
+            }
+            return quantities;
+        }
+
+        private static string WriteItemQuantities(Dictionary<string, int> quantities) =>
+            string.Join("\n", quantities.OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                .Select(entry => $"{Uri.EscapeDataString(entry.Key)}={entry.Value.ToString(CultureInfo.InvariantCulture)}"));
+
+        private void SaveItemQuantity(string id, int? amount)
+        {
+            if (amount.HasValue)
+                itemQuantities[id] = amount.Value;
+            else
+                itemQuantities.Remove(id);
+
+            savedItemQuantities.Set(WriteItemQuantities(itemQuantities));
+            message = amount.HasValue
+                ? Text($"Menge gespeichert · {Number(amount.Value)}", $"Quantity saved · {Number(amount.Value)}")
+                : Text("Gespeicherte Menge entfernt.", "Saved quantity removed.");
+        }
+
         private void LoadCatalog(Locale locale)
         {
             StringTable names = LocalizationSettings.StringDatabase.GetTable("Item", locale);
@@ -280,18 +337,25 @@ namespace ProbablyStolenTrainer
 
         private void RecallLastItem()
         {
-            ItemCatalogEntry previous = catalog.Find(entry => entry.Id == lastAddedId);
-            if (previous == null)
+            if (!TryOpenCatalogItem(lastAddedId, lastAddedCount))
             {
                 message = Text("Der letzte Gegenstand ist nicht mehr verfügbar.", "The last item is no longer available.");
-                return;
             }
+        }
+
+        private bool TryOpenCatalogItem(string id, int? amount = null)
+        {
+            ItemCatalogEntry entry = catalog.Find(candidate => candidate.Id == id);
+            if (entry == null)
+                return false;
 
             favoritesOnly = false;
-            search = previous.Id;
-            selectedItem = previous;
-            quantity = lastAddedCount.ToString(CultureInfo.InvariantCulture);
+            search = entry.Id;
+            selectedItem = entry;
+            int requested = amount ?? (itemQuantities.TryGetValue(entry.Id, out int savedQuantity) ? savedQuantity : 1);
+            quantity = requested.ToString(CultureInfo.InvariantCulture);
             FilterItems();
+            return true;
         }
 
         private void ToggleFavorite(string id)
