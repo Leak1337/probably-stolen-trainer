@@ -6,7 +6,9 @@ An in-game single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim*
 
 ## English
 
-The download contains the latest published trainer, **v1.7**. The feature guide describes the source in this repository. For these tools, use the [source build instructions](#build-from-source). The supported game build is **100-Rev13 (1.0.0.13)**.
+**Game compatibility:** The current release, **v1.7**, was built for **100-Rev13 (1.0.0.13)**. The [Junker update](https://store.steampowered.com/news/app/4348910/view/676265139769446361) is live, but v1.7 has not been verified on it.
+
+See the [v1.7 release notes](https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v1.7) for what is in the download. The feature guide below describes the current source, including unreleased changes. See [Build from source](#build-from-source).
 
 Press **F7** after loading a save. **Modern** and **Classic** share the same tools and settings. Use **Ctrl+K** to find and pin tools, **Ctrl+H** to open or copy recent trainer messages, or **Shift+F7** to reset the window position.
 
@@ -67,7 +69,9 @@ After a game update, run this build against the new installation folder. A clean
 
 ## Deutsch
 
-Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. Der Download enthält die zuletzt veröffentlichte Trainer-Version **v1.7**. Die Funktionsübersicht beschreibt den Quellcode in diesem Repository. Für diese Werkzeuge nutze den [Build aus dem Quellcode](#build-from-source). Unterstützt wird **100-Rev13 (1.0.0.13)**.
+Singleplayer-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**. **Spielkompatibilität:** Die aktuelle Veröffentlichung **v1.7** wurde für **100-Rev13 (1.0.0.13)** gebaut. Das [Junker-Update](https://store.steampowered.com/news/app/4348910/view/676265139769446361) ist verfügbar, aber v1.7 wurde darauf noch nicht geprüft.
+
+Was im Download steckt, steht in den [Release-Notizen zu v1.7](https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v1.7). Die folgende Übersicht beschreibt den aktuellen Quellcode einschließlich unveröffentlichter Änderungen. Siehe [Build aus dem Quellcode](#build-from-source).
 
 Im geladenen Spiel öffnet und schließt **F7** das Menü. **Modern** und **Klassik** teilen sich Funktionen und Einstellungen. Mit **Strg+K** findest und heftest du Werkzeuge an. Mit **Strg+H** öffnest du die letzten Trainer-Meldungen und kannst sie kopieren. **Umschalt+F7** setzt die Fensterposition zurück.
 
