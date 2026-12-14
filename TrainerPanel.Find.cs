@@ -62,7 +62,7 @@ namespace ProbablyStolenTrainer
         {
             savedToolPins = config.Define("pinned_tools", "", "Trainer", () => Text("Angeheftete Werkzeuge", "Pinned tools"));
             pinnedTools.Clear();
-            pinnedTools.UnionWith((savedToolPins.Value ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            pinnedTools.UnionWith((savedToolPins.Value ?? "").Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
         }
 
         private void HandleMenuShortcut()

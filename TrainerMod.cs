@@ -724,7 +724,7 @@ namespace ProbablyStolenTrainer
             long previous = balance;
             for (int index = first; index < changes.Count; index++)
                 previous -= changes[index];
-            if (previous < int.MinValue || previous > int.MaxValue)
+            if (previous < 0 || previous > int.MaxValue)
                 return BalanceUndoResult.Limit;
             if (Minimum is int minimum && previous < minimum)
                 return BalanceUndoResult.Minimum;

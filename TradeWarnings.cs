@@ -20,6 +20,8 @@ namespace ProbablyStolenTrainer
         internal static ConfigEntry<bool> Purchases { get; private set; }
         internal static ConfigEntry<bool> Sales { get; private set; }
         internal static bool ApiUnavailable { get; private set; }
+        internal static bool SingleAvailable { get; private set; }
+        internal static bool BulkAvailable { get; private set; }
 
         internal static void Initialize(ModConfig config)
         {
@@ -48,7 +50,9 @@ namespace ProbablyStolenTrainer
         private static bool CanPatch(string methodName, Type[] parameters)
         {
             var method = AccessTools.DeclaredMethod(typeof(NegociationUIManager), methodName, parameters);
-            if (method != null && !method.IsStatic && method.ReturnType == typeof(void))
+            if (method != null && !method.IsStatic && !method.ContainsGenericParameters &&
+                method.ReturnType == typeof(void) &&
+                method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(parameters))
                 return true;
 
             UnityEngine.Debug.LogWarning($"Probably Stolen Trainer: trade warning hook {methodName} has an unsupported signature.");
@@ -60,7 +64,7 @@ namespace ProbablyStolenTrainer
         {
             [HarmonyPrepare]
             private static bool Prepare() =>
-                CanPatch(nameof(NegociationUIManager.OnOfferAcceptClick), Type.EmptyTypes);
+                SingleAvailable = CanPatch(nameof(NegociationUIManager.OnOfferAcceptClick), Type.EmptyTypes);
 
             private static bool Prefix(NegociationUIManager __instance) =>
                 CheckPrefix(() => CheckOffer(__instance));
@@ -83,7 +87,7 @@ namespace ProbablyStolenTrainer
         {
             [HarmonyPrepare]
             private static bool Prepare() =>
-                CanPatch(nameof(NegociationUIManager.SellMultiple), new[] { typeof(List<GameItem>), typeof(bool) });
+                BulkAvailable = CanPatch(nameof(NegociationUIManager.SellMultiple), new[] { typeof(List<GameItem>), typeof(bool) });
 
             private static bool Prefix(NegociationUIManager __instance, List<GameItem> __0, bool __1) =>
                 CheckPrefix(() => CheckOffer(__instance, __0, __1));

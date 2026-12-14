@@ -41,7 +41,7 @@ namespace ProbablyStolenTrainer
         internal static void ConfigureFavorites(ModConfig config)
         {
             savedFavorites = config.Define("favorite_items", "", "Items", () => Text("Gespeicherte Favoriten", "Saved favorites"));
-            favorites = new HashSet<string>((savedFavorites.Value ?? "").Split(new[] { '\n' },
+            favorites = new HashSet<string>((savedFavorites.Value ?? "").Split(new[] { '\r', '\n' },
                 StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
             savedItemQuantities = config.Define("item_quantities", "", "Items",
                 () => Text("Gespeicherte Gegenstandsmengen", "Saved item quantities"));
@@ -178,12 +178,18 @@ namespace ProbablyStolenTrainer
 
         private void SelectItem(ItemCatalogEntry item)
         {
-            if (selectedItem?.Id != item.Id && itemQuantities.TryGetValue(item.Id, out int savedQuantity))
-                quantity = savedQuantity.ToString(CultureInfo.InvariantCulture);
-            selectedItem = item;
+            if (selectedItem?.Id != item.Id)
+                SetItemSelection(item);
             Feedback = "";
             GUI.FocusControl("");
             GUIUtility.ExitGUI();
+        }
+
+        private void SetItemSelection(ItemCatalogEntry item, int? amount = null)
+        {
+            selectedItem = item;
+            int requested = amount ?? (itemQuantities.TryGetValue(item.Id, out int savedQuantity) ? savedQuantity : 1);
+            quantity = requested.ToString(CultureInfo.InvariantCulture);
         }
 
         private void DrawItemActions(GUILayoutOption width)
@@ -316,6 +322,8 @@ namespace ProbablyStolenTrainer
             else
                 itemQuantities.Remove(id);
 
+            if (favorites.Contains(id))
+                restockPlan = null;
             savedItemQuantities.Set(WriteItemQuantities(itemQuantities));
             Feedback = amount.HasValue
                 ? Text($"Menge gespeichert · {Number(amount.Value)}", $"Quantity saved · {Number(amount.Value)}")
@@ -334,6 +342,7 @@ namespace ProbablyStolenTrainer
                 .ThenBy(entry => entry.Id, StringComparer.Ordinal)
                 .ToList();
             catalogLocale = locale;
+            restockPlan = null;
             FilterItems();
         }
 
@@ -410,9 +419,7 @@ namespace ProbablyStolenTrainer
             favoritesOnly = false;
             stockOnly = false;
             search = entry.Id;
-            selectedItem = entry;
-            int requested = amount ?? (itemQuantities.TryGetValue(entry.Id, out int savedQuantity) ? savedQuantity : 1);
-            quantity = requested.ToString(CultureInfo.InvariantCulture);
+            SetItemSelection(entry, amount);
             FilterItems();
             return true;
         }
@@ -422,6 +429,7 @@ namespace ProbablyStolenTrainer
             bool added = favorites.Add(id);
             if (!added)
                 favorites.Remove(id);
+            restockPlan = null;
             savedFavorites.Set(string.Join("\n", favorites.OrderBy(itemId => itemId, StringComparer.Ordinal)));
 
             if (favoritesOnly && !added)
@@ -550,7 +558,7 @@ namespace ProbablyStolenTrainer
                 stockItemId = null;
                 if (added > 0)
                 {
-                    catalogStockPending = true;
+                    InvalidateStockSnapshots(id);
                     RecordAddition(id, added);
                 }
             }

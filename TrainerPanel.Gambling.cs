@@ -296,12 +296,16 @@ namespace ProbablyStolenTrainer
                 Debug.LogWarning($"Probably Stolen Trainer: prize payout interrupted. {error}");
             }
 
-            Feedback = Text($"Bestätigte Auszahlungen · {Number(redeemed)}/{Number(count)} Lose · {Number(paid)} Credits",
+            if (redeemed > 0 || failed)
+                InvalidateStockSnapshots();
+
+            string message = Text($"Bestätigte Auszahlungen · {Number(redeemed)}/{Number(count)} Lose · {Number(paid)} Credits",
                 $"Confirmed payouts · {Number(redeemed)}/{Number(count)} tickets · {Number(paid)} credits");
             if (failed)
-                Feedback += Text(" Auszahlung unterbrochen. Prüfe Guthaben und Lose.", " Payout interrupted. Check your balance and tickets.");
+                message += Text(" Auszahlung unterbrochen. Prüfe Guthaben und Lose.", " Payout interrupted. Check your balance and tickets.");
             else if (redeemed < count)
-                Feedback += Text(" Vorschau für die übrigen Lose neu berechnen.", " Refresh the preview for remaining tickets.");
+                message += Text(" Vorschau für die übrigen Lose neu berechnen.", " Refresh the preview for remaining tickets.");
+            Feedback = message;
             GUIUtility.ExitGUI();
         }
 

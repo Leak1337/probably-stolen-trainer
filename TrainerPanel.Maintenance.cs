@@ -152,7 +152,7 @@ namespace ProbablyStolenTrainer
                 Debug.LogWarning($"Probably Stolen Trainer: service report unavailable. {failure}");
                 string message = Text("Wartungsbericht nicht verfügbar. Details im Spielprotokoll.",
                     "Service report unavailable. See the game log for details.");
-                Feedback = string.IsNullOrEmpty(Feedback) ? message : $"{Feedback}\n{message}";
+                Feedback = message;
             }
         }
 
@@ -272,7 +272,7 @@ namespace ProbablyStolenTrainer
         }
 
         private static IEnumerable<GameItem> MaintenanceScope(IEnumerable<GameItem> stock, string itemId) =>
-            itemId == null ? stock : stock.Where(item => item.identifier == itemId);
+            itemId == null ? stock : stock.Where(item => (item.identifier ?? "") == itemId);
 
         private static int RepairTarget(GameItem item)
         {

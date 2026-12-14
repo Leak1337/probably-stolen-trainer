@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="210" viewBox="0 0 1000 210" role="img" aria-labelledby="title">
+  <title id="title">Probably Stolen Trainer</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".5">
+      <stop stop-color="#10151e"/><stop offset=".62" stop-color="#142934"/><stop offset="1" stop-color="#41315b"/>
+    </linearGradient>
+    <pattern id="windows" width="16" height="20" patternUnits="userSpaceOnUse">
+      <path fill="#426278" d="M2 3h7v10H2z"/>
+    </pattern>
+    <pattern id="awning" width="36" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#7af0c5" d="M0 0h18v24H0z"/><path fill="#309787" d="M18 0h18v24H18z"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="210" rx="14" fill="url(#sky)"/>
+  <circle cx="838" cy="93" r="68" fill="#ff987e"/>
+  <path stroke="#633852" stroke-width="4" d="M770 76h136m-136 12h136m-136 14h136m-136 16h136"/>
+  <path fill="#203849" d="M550 190V136h40V93h38V45h42v58h31V67h56v57h110V59h34V34h55v78h44v78z"/>
+  <path fill="url(#windows)" d="M632 53h35v91h-35zm75 22h45v38h-45zm199-34h43v90h-43z"/>
+  <path fill="#0c1722" d="M530 190v-21h80v-55h71v30h40v-39h184V79h60v70h35v41z"/>
+  <path stroke="#ff987e" stroke-width="4" d="M643 28v17m283-31v20M620 125h49m246-34h40"/>
+  <path fill="#4a968d" d="M736 134h155v56H736z"/>
+  <path fill="#132835" d="M744 144h81v37h-81zm94 0h44v46h-44z"/>
+  <path fill="#ffbd89" d="M750 163h22v12h-22zm27-8h14v20h-14zm18 9h23v11h-23zm49-14h32v18h-32z"/>
+  <rect x="720" y="112" width="180" height="24" fill="url(#awning)"/>
+  <rect x="772" y="79" width="80" height="30" rx="4" fill="#10151e" stroke="#7af0c5" stroke-width="3"/>
+  <g font-family="DejaVu Sans Mono,monospace" font-weight="bold" fill="#7af0c5">
+    <text x="812" y="101" text-anchor="middle" font-size="21">F7</text>
+    <text x="46" y="47" font-size="15" letter-spacing="3">SHOPKEEPER SIM  /  SINGLE PLAYER</text>
+  </g>
+  <g font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="57" letter-spacing="-2">
+    <text x="42" y="112" fill="#f3f7fa">PROBABLY STOLEN</text>
+    <text x="42" y="171" fill="#7af0c5">TRAINER</text>
+  </g>
+</svg>

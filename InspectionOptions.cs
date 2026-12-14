@@ -77,10 +77,16 @@ namespace ProbablyStolenTrainer
             GUILayout.EndVertical();
             GUILayout.BeginVertical(card);
             GUILayout.Label(Text("Beim Handeln", "When trading"), heading);
-            if (TradeWarnings.ApiUnavailable)
+            if (TradeWarnings.ApiUnavailable || (!TradeWarnings.SingleAvailable && !TradeWarnings.BulkAvailable))
                 DrawUnavailable();
             else
             {
+                if (!TradeWarnings.SingleAvailable)
+                    GUILayout.Label(Text("Warnungen sind nur für Sammelverkäufe verfügbar.",
+                        "Warnings are available for bulk sales only."));
+                if (!TradeWarnings.BulkAvailable)
+                    GUILayout.Label(Text("Für Sammelverkäufe sind keine Warnungen verfügbar.",
+                        "Warnings are unavailable for bulk sales."));
                 DrawToggle(TradeWarnings.Option, "Fragt vor dem Abschluss eines riskanten Handels nach.",
                     "Ask for confirmation before completing a risky trade.");
                 bool showOptions = GUILayout.Toggle(ShowTradeOptions,
@@ -96,8 +102,9 @@ namespace ProbablyStolenTrainer
                     GUI.enabled = enabled && TradeWarnings.Option.Value;
                     try
                     {
-                        DrawToggle(TradeWarnings.Purchases, "Warnt bei riskanten Einkäufen.", "Warn on risky purchases.");
-                        DrawToggle(TradeWarnings.Sales, "Warnt bei riskanten Einzel- und Sammelverkäufen.", "Warn on risky single and bulk sales.");
+                        if (TradeWarnings.SingleAvailable)
+                            DrawToggle(TradeWarnings.Purchases, "Warnt bei riskanten Einkäufen.", "Warn on risky purchases.");
+                        DrawToggle(TradeWarnings.Sales, "Warnt bei unterstützten riskanten Verkäufen.", "Warn on supported risky sales.");
                     }
                     finally
                     {

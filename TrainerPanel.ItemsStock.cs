@@ -89,6 +89,17 @@ namespace ProbablyStolenTrainer
             return (largestFirst ? available.OrderByDescending(entry => stock[entry.Id]) : available).ToList();
         }
 
+        private void InvalidateStockSnapshots(string changedId = null)
+        {
+            catalogStockPending = true;
+            stockItemId = null;
+            if (changedId == null || favorites.Contains(changedId))
+                restockPlan = null;
+            stockRiskReport = null;
+            stockRiskMatches = null;
+            ClearServiceReport();
+        }
+
         private void ResetCatalogStock()
         {
             stockOnly = false;
