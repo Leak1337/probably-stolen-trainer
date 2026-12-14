@@ -15,6 +15,8 @@
 
 ### Install
 
+You can extract the entire ZIP. The game only needs **`manifest.xml`** and **`ProbablyStolenTrainer.dll`** in `Mods\probably_stolen_trainer`. The two text files, `LICENSE` and `NOTICE`, contain the license and attribution and can stay in the same folder.
+
 1. Close the game. Extract the ZIP into the `Mods` folder next to `Probably Stolen.exe`.
 2. Start the game, enable **Probably Stolen Trainer** under **Mods** in the main menu, then restart.
 3. Load a save or start a new game. Press <kbd>F7</kbd>.
@@ -70,6 +72,8 @@ Once the lottery is unlocked, **Shop** counts open and redeemable tickets. Previ
 **v1.8** ist eine Einzelspieler-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut für **100-Rev13 (1.0.0.13)**. Das Menü startet auf Englisch. Mit **DE** wechselst du zu Deutsch.
 
 ### Installation
+
+Du kannst das komplette ZIP entpacken. Zum Spielen brauchst du nur **`manifest.xml`** und **`ProbablyStolenTrainer.dll`** im Ordner `Mods\probably_stolen_trainer`. Die beiden Textdateien `LICENSE` und `NOTICE` enthalten die Lizenz und den Herkunftshinweis. Sie können im selben Ordner bleiben.
 
 1. Schließe das Spiel. Entpacke die ZIP-Datei in den Ordner `Mods` neben `Probably Stolen.exe`.
 2. Starte das Spiel, aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
@@ -135,9 +139,9 @@ Mods/
 <details>
 <summary><strong>Build from source / Aus dem Quellcode bauen</strong></summary>
 
-Run the command in the repository with the .NET SDK. Set `GameDirectory` to the folder containing `Probably Stolen.exe`. Copy the DLL from `bin\Release\netstandard2.1` and the three other files shown above into the mod folder.
+Run the command in the repository with the .NET SDK. Set `GameDirectory` to the folder containing `Probably Stolen.exe`. For local use, copy `ProbablyStolenTrainer.dll` from `bin\Release\netstandard2.1` and `manifest.xml` from the repository root into the mod folder.
 
-Führe den Befehl mit dem .NET SDK im Repository aus. Setze `GameDirectory` auf den Ordner mit `Probably Stolen.exe`. Kopiere die DLL aus `bin\Release\netstandard2.1` und die drei weiteren oben aufgeführten Dateien in den Mod-Ordner.
+Führe den Befehl mit dem .NET SDK im Repository aus. Setze `GameDirectory` auf den Ordner mit `Probably Stolen.exe`. Für die lokale Nutzung kopierst du `ProbablyStolenTrainer.dll` aus `bin\Release\netstandard2.1` und `manifest.xml` aus dem Hauptverzeichnis des Repositorys in den Mod-Ordner.
 
 ```powershell
 dotnet build -c Release --no-incremental -warnaserror "-p:GameDirectory=D:\Path\to\Probably Stolen"
