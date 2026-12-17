@@ -22,6 +22,12 @@ namespace ProbablyStolenTrainer
                 "Beträge für Credits und Wild Favor speichern und wiederverwenden", ToolOptions.BalancePresets),
             new ToolEntry("balance-history", PanelTab.Balances, "Show balance change history and undo recorded changes", "Änderungsverlauf für Guthaben und Sammel-Rückgängig", ToolOptions.BalanceHistory),
             new ToolEntry("item-add", PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
+            new ToolEntry("junker-ammo", PanelTab.Items, "Junker ammo press and reloading supplies", "Junker-Munitionspresse und Ladezubehör", group: CatalogGroup.Ammo),
+            new ToolEntry("junker-print", PanelTab.Items, "3D printer chips and modules", "3D-Druckerchips und Module", group: CatalogGroup.Printing),
+            new ToolEntry("junker-guns", PanelTab.Items, "Junker guns and gun mods", "Junker-Waffen und Waffenmods", group: CatalogGroup.Guns),
+            new ToolEntry("junker-recycling", PanelTab.Items, "Junker recycler, deconstructor and tools", "Junker-Recycling, Demontage und Werkzeuge", group: CatalogGroup.Recycling),
+            new ToolEntry("junker-workshop", PanelTab.Maintenance, "Junker workshop · Upgrade ammo presses, refill components and charge module programmers",
+                "Junker-Werkstatt · Munitionspressen verbessern, Komponenten auffüllen und Modulprogrammierer laden", ToolOptions.Workshop),
             new ToolEntry("item-favorites", PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
             new ToolEntry("item-presets", PanelTab.Items, "Use item quantity presets", "Mengen-Voreinstellungen für Gegenstände"),
             new ToolEntry("item-saved-quantity", PanelTab.Items, "Save a preferred item quantity", "Bevorzugte Gegenstandsmenge speichern"),
@@ -68,15 +74,15 @@ namespace ProbablyStolenTrainer
         private void HandleMenuShortcut()
         {
             Event current = Event.current;
-            if (current.type != EventType.KeyDown || !current.control)
+            if (current.type != EventType.KeyDown)
                 return;
 
-            if (current.keyCode == KeyCode.K)
+            if (current.keyCode == KeyCode.F6)
             {
                 current.Use();
                 ToggleToolFinder();
             }
-            else if (current.keyCode == KeyCode.H)
+            else if (current.control && current.keyCode == KeyCode.H)
             {
                 current.Use();
                 ToggleActivity();
@@ -193,8 +199,21 @@ namespace ProbablyStolenTrainer
         private void OpenTool(ToolEntry tool)
         {
             RememberTool(recentTools, tool.Id);
+            if (tool.Group != CatalogGroup.All)
+            {
+                catalogGroup = tool.Group;
+                search = "";
+                favoritesOnly = stockOnly = false;
+                showFavoriteRestock = false;
+                catalogItemToOpen = null;
+                if (catalog != null)
+                    FilterItems();
+            }
             switch (tool.Options)
             {
+                case ToolOptions.Workshop:
+                    showWorkshop = true;
+                    break;
                 case ToolOptions.Activity:
                     ToggleActivity();
                     return;
@@ -245,17 +264,19 @@ namespace ProbablyStolenTrainer
                 recent.RemoveAt(recent.Count - 1);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, BalancePresets, TradeWarnings, FavoriteRestock, ItemStock, Maintenance, Activity, FactionOverview, ReputationHistory, ScavengingOptions }
+        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, BalancePresets, TradeWarnings, FavoriteRestock, ItemStock, Maintenance, Activity, FactionOverview, ReputationHistory, ScavengingOptions, Workshop }
 
         private sealed class ToolEntry
         {
-            internal ToolEntry(string id, PanelTab tab, string english, string german, ToolOptions options = ToolOptions.None)
+            internal ToolEntry(string id, PanelTab tab, string english, string german, ToolOptions options = ToolOptions.None,
+                CatalogGroup group = CatalogGroup.All)
             {
                 Id = id;
                 Tab = tab;
                 English = english;
                 German = german;
                 Options = options;
+                Group = group;
             }
 
             internal string Id { get; }
@@ -263,6 +284,7 @@ namespace ProbablyStolenTrainer
             internal string English { get; }
             internal string German { get; }
             internal ToolOptions Options { get; }
+            internal CatalogGroup Group { get; }
         }
     }
 }

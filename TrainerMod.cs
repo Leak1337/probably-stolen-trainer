@@ -145,6 +145,7 @@ namespace ProbablyStolenTrainer
             activity.Clear();
             recentTools.Clear();
             showMaintenanceOptions = false;
+            showWorkshop = false;
             serviceSelectedItem = false;
             ClearServiceReport();
             stockRiskReport = null;
@@ -328,7 +329,7 @@ namespace ProbablyStolenTrainer
                 Hint(Text("EN", "DE"), "Menüsprache wechseln.", "Switch the menu language."), false))
                 ToggleLanguage();
             if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 56 : 70, 9, 36),
-                Hint(Text("Suchen", "Find"), "Werkzeug per Namen finden (Strg+K).", "Find a tool by name (Ctrl+K)."), findingTool))
+                Hint(Text("Suchen", "Find"), "Werkzeug per Namen finden (F6).", "Find a tool by name (F6)."), findingTool))
                 ToggleToolFinder();
             if (DrawChromeButton(TakeHeaderButton(ref right, compact ? 69 : 88, 9, 36),
                 Hint(Text("Klassik", "Classic"), "Zur kompakten klassischen Ansicht wechseln.", "Switch to the compact classic layout."), false))

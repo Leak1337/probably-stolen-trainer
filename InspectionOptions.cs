@@ -65,8 +65,8 @@ namespace ProbablyStolenTrainer
                     "Flag supported counterfeits, replicas, stolen goods, and contraband in item tooltips.");
                 DrawToggle(quality, "Zeigt je nach Gegenstand wahre Qualität, Haltbarkeit, Reinheit oder Gutachterwert.",
                     "Show true quality, durability, purity, or appraisal value where available.");
-                DrawToggle(itemIdentity, "Zeigt die ID für die Katalogsuche und die Anzahl im aktuellen Stapel.",
-                    "Show the ID used in catalog searches and the quantity in the current stack.");
+                DrawToggle(itemIdentity, "Zeigt Katalog-ID, Stapelmenge und Werkstattwerte wie Ladungen und Maschinenausbeute.",
+                    "Show the catalog ID, stack size and workshop details such as charges and machine yield.");
                 if (lotteryDetailsUnavailable)
                     GUILayout.Label(Text("Lotterie-Tooltips sind mit dieser Spielversion nicht kompatibel.",
                         "Lottery tooltips are incompatible with this game version."));
@@ -272,6 +272,7 @@ namespace ProbablyStolenTrainer
                     details.Add(Text($"Item-ID · {item.identifier}", $"Item ID · {item.identifier}"));
                 if (item.unitCount > 0)
                     details.Add(Text($"Stapelmenge · {Number(item.unitCount)}", $"Stack size · {Number(item.unitCount)}"));
+                AddWorkshopDetails(details, item);
             }
             return details;
         }

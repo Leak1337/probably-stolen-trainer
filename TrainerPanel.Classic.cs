@@ -50,7 +50,7 @@ namespace ProbablyStolenTrainer
                 Hint(Text("EN", "DE"), "Menüsprache wechseln.", "Switch the menu language.")))
                 ToggleLanguage();
             if (GUI.Button(TakeHeaderButton(ref right, 64, 30, 24),
-                Hint(Text("Suchen", "Find"), "Werkzeug per Namen finden (Strg+K).", "Find a tool by name (Ctrl+K).")))
+                Hint(Text("Suchen", "Find"), "Werkzeug per Namen finden (F6).", "Find a tool by name (F6).")))
                 ToggleToolFinder();
             if (right >= 110)
                 GUI.Label(new Rect(ClassicPadding, 30, right - ClassicPadding, 24), Text("Sprache", "Language"));

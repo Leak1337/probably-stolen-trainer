@@ -1,31 +1,47 @@
-# Probably Stolen Trainer
-
 ![Probably Stolen Trainer](docs/banner.svg)
 
 <p align="center">
   <strong><a href="https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip">Download ZIP · Trainer herunterladen</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v1.8">v1.8</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v1.9">v1.9 · Release notes / Änderungen</a>
   &nbsp; · &nbsp; <a href="#english">English</a>
   &nbsp; · &nbsp; <a href="#deutsch">Deutsch</a>
 </p>
 
+<p align="center">
+  <strong>Junker Update &nbsp; · &nbsp; Game / Spiel 1.0.1.5 &nbsp; · &nbsp; <kbd>F7</kbd></strong>
+</p>
+
 ## English
 
-**v1.8** is a single-player mod for **Probably Stolen – Cyberpunk Shopkeeper Sim**. It was built against **100-Rev13 (1.0.0.13)**. The menu opens in English by default. Select **DE** to switch to German.
+**Trainer v1.9 targets the latest game version at release, 1.0.1.5 (Junker Update).** Manage your shop inventory, check risky trades and upgrade equipment in single-player.
 
-### Install
+### Get started
 
-You can extract the entire ZIP. The game only needs **`manifest.xml`** and **`ProbablyStolenTrainer.dll`** in `Mods\probably_stolen_trainer`. The two text files, `LICENSE` and `NOTICE`, contain the license and attribution and can stay in the same folder.
+1. Close the game and [download the trainer ZIP](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip).
+2. Extract it into `Mods` next to `Probably Stolen.exe`. When updating, replace the old files in `Mods\probably_stolen_trainer`.
+3. Start the game, enable **Probably Stolen Trainer** under **Mods** in the main menu and restart.
+4. Load a save or start a new game. Press <kbd>F7</kbd>. English is the default. Select **DE** for German.
 
-1. Close the game. Extract the ZIP into the `Mods` folder next to `Probably Stolen.exe`.
-2. Start the game, enable **Probably Stolen Trainer** under **Mods** in the main menu, then restart.
-3. Load a save or start a new game. Press <kbd>F7</kbd>.
+> **Menu missing?** Check that `manifest.xml` and `ProbablyStolenTrainer.dll` sit directly inside `Mods\probably_stolen_trainer`. These are the only two files the game needs. Leave `LICENSE` and `NOTICE` alongside them.
+
+### New in v1.9
+
+| Where | What to try |
+| --- | --- |
+| **Items** | Browse ammo crafting, guns and mods, 3D printing and modules, or recycling and tools with the arrows. Click the category name to show all categories. |
+| **Items → Full packs** | Add or top up packed materials with 20 units per new pack. Restocking favorites still uses regular packs. |
+| **Maintenance → Junker workshop** | Refill ammo components, add one charge per module programmer or maximize ammo press speed and efficiency without spending materials. |
+| **Inspection → Item IDs** | Hover over equipment to see charges, upgrades or machine yield. |
+
+Workshop actions affect **all eligible items you own in the shop**. To limit an action to one item ID, select it in **Items** and enable **Only service the selected item** under **Maintenance**.
+
+### Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
 | <kbd>F7</kbd> | Open or close the trainer |
 | <kbd>Shift</kbd> + <kbd>F7</kbd> | Open the trainer at its default position |
-| <kbd>Ctrl</kbd> + <kbd>K</kbd> | Search for tools in English or German and pin favorites in the open menu |
+| <kbd>F6</kbd> | Search for tools in English or German and pin favorites in the open menu |
 | <kbd>Ctrl</kbd> + <kbd>H</kbd> | View, copy or clear the session log in the open menu |
 
 Drag the title bar to move the window. **Modern** and **Classic** have the same tools. The trainer remembers the layout and language.
@@ -69,21 +85,35 @@ Once the lottery is unlocked, **Shop** counts open and redeemable tickets. Previ
 
 ## Deutsch
 
-**v1.8** ist eine Einzelspieler-Mod für **Probably Stolen – Cyberpunk Shopkeeper Sim**, gebaut für **100-Rev13 (1.0.0.13)**. Das Menü startet auf Englisch. Mit **DE** wechselst du zu Deutsch.
+**Trainer v1.9 ist für die bei Veröffentlichung neueste Spielversion 1.0.1.5 (Junker-Update) ausgelegt.** Verwalte im Einzelspielermodus deinen Ladenbestand, prüfe riskante Angebote und verbessere deine Ausrüstung.
 
-### Installation
+### Schnellstart
 
-Du kannst das komplette ZIP entpacken. Zum Spielen brauchst du nur **`manifest.xml`** und **`ProbablyStolenTrainer.dll`** im Ordner `Mods\probably_stolen_trainer`. Die beiden Textdateien `LICENSE` und `NOTICE` enthalten die Lizenz und den Herkunftshinweis. Sie können im selben Ordner bleiben.
+1. Schließe das Spiel und [lade den Trainer als ZIP herunter](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip).
+2. Entpacke die ZIP in den Ordner `Mods` neben `Probably Stolen.exe`. Bei einem Update ersetzt du die alten Dateien in `Mods\probably_stolen_trainer`.
+3. Starte das Spiel, aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
+4. Lade einen Spielstand oder starte eine neue Partie. Öffne den Trainer mit <kbd>F7</kbd> und wechsle mit **DE** von Englisch auf Deutsch.
 
-1. Schließe das Spiel. Entpacke die ZIP-Datei in den Ordner `Mods` neben `Probably Stolen.exe`.
-2. Starte das Spiel, aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
-3. Lade einen Spielstand oder starte eine neue Partie. Drücke <kbd>F7</kbd>.
+> **Das Menü fehlt?** Prüfe, ob `manifest.xml` und `ProbablyStolenTrainer.dll` direkt in `Mods\probably_stolen_trainer` liegen. Das Spiel braucht nur diese beiden Dateien. Lass `LICENSE` und `NOTICE` im selben Ordner.
+
+### Neu in v1.9
+
+| Wo | Was du ausprobieren kannst |
+| --- | --- |
+| **Gegenstände** | Blättere mit den Pfeilen durch Munition, Waffen und Mods, 3D-Druck und Module sowie Recycling und Werkzeuge. Ein Klick auf den Kategorienamen zeigt wieder alle Kategorien. |
+| **Gegenstände → Volle Pakete** | Beim Hinzufügen oder Auffüllen enthält jedes neue Materialpaket 20 Einheiten. Die Sammelfunktion für Favoriten verwendet weiterhin normale Pakete. |
+| **Wartung → Junker-Werkstatt** | Fülle Munitionskomponenten auf, gib jedem Modulprogrammierer eine Ladung oder maximiere Tempo und Effizienz der Munitionspressen ohne Materialverbrauch. |
+| **Analyse → Item-IDs** | Bewege den Mauszeiger über die Ausrüstung, um Ladungen, Ausbaustufen oder Maschinenausbeute zu sehen. |
+
+Die Werkstatt bearbeitet **alle passenden eigenen Artikel im Laden**. Für eine einzelne Item-ID wählst du den Artikel unter **Gegenstände** aus und aktivierst unter **Wartung** die Option **Nur ausgewählten Gegenstand warten**.
+
+### Tastenkürzel
 
 | Tastenkürzel | Funktion |
 | --- | --- |
 | <kbd>F7</kbd> | Trainer öffnen oder schließen |
 | <kbd>Umschalt</kbd> + <kbd>F7</kbd> | Trainer an der Standardposition öffnen |
-| <kbd>Strg</kbd> + <kbd>K</kbd> | Im offenen Menü auf Deutsch oder Englisch nach Werkzeugen suchen und Favoriten anheften |
+| <kbd>F6</kbd> | Im offenen Menü auf Deutsch oder Englisch nach Werkzeugen suchen und Favoriten anheften |
 | <kbd>Strg</kbd> + <kbd>H</kbd> | Im offenen Menü das Sitzungsprotokoll ansehen, kopieren oder leeren |
 
 Ziehe das Fenster an der Titelleiste. **Modern** und **Klassik** bieten dieselben Werkzeuge. Der Trainer speichert Ansicht und Sprache.

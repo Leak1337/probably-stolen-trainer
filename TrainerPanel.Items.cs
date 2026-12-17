@@ -58,6 +58,7 @@ namespace ProbablyStolenTrainer
             quantity = "1";
             page = 0;
             catalogItemToOpen = null;
+            catalogGroup = CatalogGroup.All;
             favoritesOnly = false;
             ResetCatalogStock();
             recentAdditions.Clear();
@@ -111,6 +112,7 @@ namespace ProbablyStolenTrainer
             GUILayout.BeginVertical(theme.Section, width);
             GUILayout.Label(Text("Katalog", "Catalog"), theme.Title);
             GUILayout.Space(SectionGap);
+            DrawCatalogGroup();
             GUILayout.Label(Text("Nach Name oder ID suchen", "Search by name or ID"));
             GUILayout.BeginHorizontal();
             Event current = Event.current;
@@ -188,6 +190,7 @@ namespace ProbablyStolenTrainer
         private void SetItemSelection(ItemCatalogEntry item, int? amount = null)
         {
             selectedItem = item;
+            fullPacks = false;
             int requested = amount ?? (itemQuantities.TryGetValue(item.Id, out int savedQuantity) ? savedQuantity : 1);
             quantity = requested.ToString(CultureInfo.InvariantCulture);
         }
@@ -256,6 +259,9 @@ namespace ProbablyStolenTrainer
             }
 
             GUILayout.Space(SectionGap);
+            if (IsMaterialPack(selectedItem.Id))
+                fullPacks = GUILayout.Toggle(fullPacks, Text($"Volle Pakete (je {MaterialCompactorHelper.MAX_STACK})",
+                    $"Full packs ({MaterialCompactorHelper.MAX_STACK} each)"));
             string addLabel = valid ? Text($"{Number(requested)} ins Inventar", $"Add {Number(requested)} to inventory")
                 : Text("Ins Inventar", "Add to inventory");
             if (EnabledButton(Hint(addLabel, "Fügt bis zur gewählten Stückzahl hinzu, soweit Platz ist.",
@@ -351,6 +357,8 @@ namespace ProbablyStolenTrainer
             string selectedId = selectedItem?.Id;
             string query = search.Trim();
             matches = ItemCatalogEntry.Search(catalog, query);
+            if (catalogGroup != CatalogGroup.All)
+                matches = matches.Where(entry => WorkshopGroup(entry.Id) == catalogGroup).ToList();
             if (favoritesOnly)
                 matches = matches.Where(entry => favorites.Contains(entry.Id)).ToList();
             if (stockOnly)
@@ -418,6 +426,7 @@ namespace ProbablyStolenTrainer
 
             favoritesOnly = false;
             stockOnly = false;
+            catalogGroup = CatalogGroup.All;
             search = entry.Id;
             SetItemSelection(entry, amount);
             FilterItems();
@@ -506,7 +515,7 @@ namespace ProbablyStolenTrainer
                 return;
             }
 
-            var result = PlaceStockItems(inventory, id, requested);
+            var result = PlaceStockItems(inventory, id, requested, fullPacks && IsMaterialPack(id));
             int added = result.Added;
             if (result.Failed)
             {
@@ -521,14 +530,14 @@ namespace ProbablyStolenTrainer
                     $"Added {Number(added)}/{Number(requested)} × {selection.Name}. No suitable space for more.");
         }
 
-        private (int Added, bool Failed) PlaceStockItems(GameGridInventory inventory, string id, int requested)
+        private (int Added, bool Failed) PlaceStockItems(GameGridInventory inventory, string id, int requested, bool fillPacks = false)
         {
             int added = 0;
             try
             {
                 while (added < requested)
                 {
-                    GameItem item = DirectoryMaster.Item(id, true);
+                    GameItem item = fillPacks ? MaterialCompactorHelper.CreateCompactedFull(id) : DirectoryMaster.Item(id, true);
                     if (item == null)
                         throw new InvalidOperationException($"Could not create game item '{id}'.");
 

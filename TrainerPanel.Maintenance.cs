@@ -73,6 +73,7 @@ namespace ProbablyStolenTrainer
                 ? (selectedItem?.Name ?? Text("Wähle zuerst einen Gegenstand im Katalog.", "Select an item in the catalog first."))
                 : Text("Gesamtes eigenes Ladeninventar", "All owned shop inventory");
             GUILayout.Label(scope);
+            DrawWorkshop(inventory, itemId, scopeAvailable);
 
             if (EnabledButton(Hint(serviceReport == null ? Text("Wartungsbedarf prüfen", "Check service needs") :
                 Text("Wartungsbericht aktualisieren", "Refresh service report"),
