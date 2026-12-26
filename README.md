@@ -17,7 +17,7 @@
 
 ### Get started
 
-1. Close the game and [download the trainer ZIP](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip).
+1. Close the game and [download the trainer ZIP](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) or [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
 2. Extract it into `Mods` next to `Probably Stolen.exe`. When updating, replace the old files in `Mods\probably_stolen_trainer`.
 3. Start the game, enable **Probably Stolen Trainer** under **Mods** in the main menu and restart.
 4. Load a save or start a new game. Press <kbd>F7</kbd>. English is the default. Select **DE** for German.
@@ -89,7 +89,7 @@ Once the lottery is unlocked, **Shop** counts open and redeemable tickets. Previ
 
 ### Schnellstart
 
-1. Schließe das Spiel und [lade den Trainer als ZIP herunter](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip).
+1. Schließe das Spiel und [lade den Trainer als ZIP herunter](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) oder [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
 2. Entpacke die ZIP in den Ordner `Mods` neben `Probably Stolen.exe`. Bei einem Update ersetzt du die alten Dateien in `Mods\probably_stolen_trainer`.
 3. Starte das Spiel, aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
 4. Lade einen Spielstand oder starte eine neue Partie. Öffne den Trainer mit <kbd>F7</kbd> und wechsle mit **DE** von Englisch auf Deutsch.
