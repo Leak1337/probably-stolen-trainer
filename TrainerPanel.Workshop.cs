@@ -7,7 +7,8 @@ namespace ProbablyStolenTrainer
 {
     public sealed partial class TrainerPanel
     {
-        private enum CatalogGroup { All, Ammo, Guns, Printing, Recycling }
+        private enum CatalogGroup { All, Ammo, Guns, Printing, Recycling, Posters }
+        private static readonly int CatalogGroupCount = Enum.GetValues(typeof(CatalogGroup)).Length;
         private CatalogGroup catalogGroup;
         private bool showWorkshop;
         private bool fullPacks;
@@ -15,6 +16,8 @@ namespace ProbablyStolenTrainer
         // These groups narrow the live catalog. They never register or unhide items.
         private static CatalogGroup WorkshopGroup(string id)
         {
+            if (id.StartsWith("poster_", StringComparison.Ordinal))
+                return CatalogGroup.Posters;
             if (id.StartsWith("printer_", StringComparison.Ordinal) || id == "programmable_printer_chip" ||
                 id.Contains("_module_") || id.StartsWith("module_", StringComparison.Ordinal) ||
                 id == "blank_module" || id == "printer" || id == "filament_spool")
@@ -72,6 +75,7 @@ namespace ProbablyStolenTrainer
                 CatalogGroup.Guns => Text("Waffen und Mods", "Guns and mods"),
                 CatalogGroup.Printing => Text("3D-Druck und Module", "3D printing and modules"),
                 CatalogGroup.Recycling => Text("Recycling und Werkzeuge", "Recycling and tools"),
+                CatalogGroup.Posters => Text("Ladenposter", "Shop posters"),
                 _ => Text("Alle Gegenstände", "All items")
             };
             GUILayout.BeginHorizontal();
@@ -81,7 +85,7 @@ namespace ProbablyStolenTrainer
             GUILayout.EndHorizontal();
             if (!previous && !next && !reset)
                 return;
-            int count = (int)CatalogGroup.Recycling + 1;
+            int count = CatalogGroupCount;
             catalogGroup = reset ? CatalogGroup.All : (CatalogGroup)(((int)catalogGroup + (next ? 1 : -1) + count) % count);
             FilterItems();
             GUIUtility.ExitGUI();

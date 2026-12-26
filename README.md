@@ -2,29 +2,36 @@
 
 <p align="center">
   <strong><a href="https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip">Download ZIP · Trainer herunterladen</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v1.9">v1.9 · Release notes / Änderungen</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v2.0">v2.0 · Release notes / Änderungen</a>
   &nbsp; · &nbsp; <a href="#english">English</a>
   &nbsp; · &nbsp; <a href="#deutsch">Deutsch</a>
 </p>
 
 <p align="center">
-  <strong>Junker Update &nbsp; · &nbsp; Game / Spiel 1.0.1.5 &nbsp; · &nbsp; <kbd>F7</kbd></strong>
+  <strong>Trainer v2.0 &nbsp; · &nbsp; Game / Spiel 1.0.2.2 (102-Rev2) &nbsp; · &nbsp; <kbd>F7</kbd></strong>
 </p>
 
 ## English
 
-**Trainer v1.9 targets the latest game version at release, 1.0.1.5 (Junker Update).** Manage your shop inventory, check risky trades and upgrade equipment in single-player.
+**Trainer v2.0 supports Probably Stolen 1.0.2.2 (102-Rev2).** Manage your shop inventory, check risky trades and upgrade equipment in single-player.
+
+### New in v2.0
+
+- Press **F6** and search for **Shop posters**. Opening the catalog or owned stock from Find clears old filters.
+- Item names and previews stay together when you switch between **EN** and **DE**. The catalog follows the trainer language independently of the game.
+- The panel blocks clicks on the shop behind it. Classic mode has wider balance fields.
+- While the game saves, the menu hides and minimum balance adjustments pause.
 
 ### Get started
 
-1. Close the game and [download the trainer ZIP](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) or [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
+1. Close the game and download the trainer ZIP from [GitHub](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) or [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
 2. Extract it into `Mods` next to `Probably Stolen.exe`. When updating, replace the old files in `Mods\probably_stolen_trainer`.
 3. Start the game, enable **Probably Stolen Trainer** under **Mods** in the main menu and restart.
 4. Load a save or start a new game. Press <kbd>F7</kbd>. English is the default. Select **DE** for German.
 
 > **Menu missing?** Check that `manifest.xml` and `ProbablyStolenTrainer.dll` sit directly inside `Mods\probably_stolen_trainer`. These are the only two files the game needs. Leave `LICENSE` and `NOTICE` alongside them.
 
-### New in v1.9
+### Workshop and stock tools
 
 | Where | What to try |
 | --- | --- |
@@ -85,18 +92,25 @@ Once the lottery is unlocked, **Shop** counts open and redeemable tickets. Previ
 
 ## Deutsch
 
-**Trainer v1.9 ist für die bei Veröffentlichung neueste Spielversion 1.0.1.5 (Junker-Update) ausgelegt.** Verwalte im Einzelspielermodus deinen Ladenbestand, prüfe riskante Angebote und verbessere deine Ausrüstung.
+**Trainer v2.0 unterstützt Probably Stolen 1.0.2.2 (102-Rev2).** Verwalte im Einzelspielermodus deinen Ladenbestand, prüfe riskante Angebote und verbessere deine Ausrüstung.
+
+### Neu in v2.0
+
+- Drücke **F6** und suche nach **Ladenposter**. Beim Öffnen des Katalogs oder des eigenen Bestands über die Suche werden alte Filter zurückgesetzt.
+- Beim Wechsel zwischen **EN** und **DE** bleibt die Vorschau beim ausgewählten Artikel. Der Katalog folgt unabhängig vom Spiel der Trainersprache.
+- Das Menü fängt Klicks auf den Laden dahinter ab. In der klassischen Ansicht haben Beträge mehr Platz.
+- Beim Speichern wird das Menü ausgeblendet und die Anpassung des Mindestguthabens pausiert.
 
 ### Schnellstart
 
-1. Schließe das Spiel und [lade den Trainer als ZIP herunter](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) oder [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
+1. Schließe das Spiel und lade die Trainer-ZIP von [GitHub](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) oder [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760) herunter.
 2. Entpacke die ZIP in den Ordner `Mods` neben `Probably Stolen.exe`. Bei einem Update ersetzt du die alten Dateien in `Mods\probably_stolen_trainer`.
 3. Starte das Spiel, aktiviere **Probably Stolen Trainer** im Hauptmenü unter **Mods** und starte das Spiel neu.
 4. Lade einen Spielstand oder starte eine neue Partie. Öffne den Trainer mit <kbd>F7</kbd> und wechsle mit **DE** von Englisch auf Deutsch.
 
 > **Das Menü fehlt?** Prüfe, ob `manifest.xml` und `ProbablyStolenTrainer.dll` direkt in `Mods\probably_stolen_trainer` liegen. Das Spiel braucht nur diese beiden Dateien. Lass `LICENSE` und `NOTICE` im selben Ordner.
 
-### Neu in v1.9
+### Werkstatt und Lagerbestand
 
 | Wo | Was du ausprobieren kannst |
 | --- | --- |

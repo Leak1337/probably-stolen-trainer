@@ -21,11 +21,12 @@ namespace ProbablyStolenTrainer
             new ToolEntry("balance-presets", PanelTab.Balances, "Save and reuse credit and Wild Favor amounts",
                 "Beträge für Credits und Wild Favor speichern und wiederverwenden", ToolOptions.BalancePresets),
             new ToolEntry("balance-history", PanelTab.Balances, "Show balance change history and undo recorded changes", "Änderungsverlauf für Guthaben und Sammel-Rückgängig", ToolOptions.BalanceHistory),
-            new ToolEntry("item-add", PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen"),
+            new ToolEntry("item-add", PanelTab.Items, "Find and add an item", "Gegenstand suchen und hinzufügen", ToolOptions.ItemCatalog),
             new ToolEntry("junker-ammo", PanelTab.Items, "Junker ammo press and reloading supplies", "Junker-Munitionspresse und Ladezubehör", group: CatalogGroup.Ammo),
             new ToolEntry("junker-print", PanelTab.Items, "3D printer chips and modules", "3D-Druckerchips und Module", group: CatalogGroup.Printing),
             new ToolEntry("junker-guns", PanelTab.Items, "Junker guns and gun mods", "Junker-Waffen und Waffenmods", group: CatalogGroup.Guns),
             new ToolEntry("junker-recycling", PanelTab.Items, "Junker recycler, deconstructor and tools", "Junker-Recycling, Demontage und Werkzeuge", group: CatalogGroup.Recycling),
+            new ToolEntry("shop-posters", PanelTab.Items, "Shop posters and Christmas poster", "Ladenposter und Weihnachtsposter", group: CatalogGroup.Posters),
             new ToolEntry("junker-workshop", PanelTab.Maintenance, "Junker workshop · Upgrade ammo presses, refill components and charge module programmers",
                 "Junker-Werkstatt · Munitionspressen verbessern, Komponenten auffüllen und Modulprogrammierer laden", ToolOptions.Workshop),
             new ToolEntry("item-favorites", PanelTab.Items, "Save and find favorite items", "Gegenstände als Favoriten speichern und finden"),
@@ -199,11 +200,13 @@ namespace ProbablyStolenTrainer
         private void OpenTool(ToolEntry tool)
         {
             RememberTool(recentTools, tool.Id);
-            if (tool.Group != CatalogGroup.All)
+            if (tool.Group != CatalogGroup.All || tool.Options == ToolOptions.ItemCatalog || tool.Options == ToolOptions.ItemStock)
             {
                 catalogGroup = tool.Group;
                 search = "";
-                favoritesOnly = stockOnly = false;
+                favoritesOnly = false;
+                stockOnly = tool.Options == ToolOptions.ItemStock;
+                catalogStockPending = stockOnly;
                 showFavoriteRestock = false;
                 catalogItemToOpen = null;
                 if (catalog != null)
@@ -235,10 +238,6 @@ namespace ProbablyStolenTrainer
                 case ToolOptions.FavoriteRestock:
                     showFavoriteRestock = true;
                     break;
-                case ToolOptions.ItemStock:
-                    stockOnly = true;
-                    catalogStockPending = true;
-                    break;
                 case ToolOptions.Maintenance:
                     showMaintenanceOptions = true;
                     break;
@@ -264,7 +263,7 @@ namespace ProbablyStolenTrainer
                 recent.RemoveAt(recent.Count - 1);
         }
 
-        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, BalancePresets, TradeWarnings, FavoriteRestock, ItemStock, Maintenance, Activity, FactionOverview, ReputationHistory, ScavengingOptions, Workshop }
+        private enum ToolOptions { None, BalanceAdjustments, BalanceHistory, BalancePresets, TradeWarnings, FavoriteRestock, ItemCatalog, ItemStock, Maintenance, Activity, FactionOverview, ReputationHistory, ScavengingOptions, Workshop }
 
         private sealed class ToolEntry
         {

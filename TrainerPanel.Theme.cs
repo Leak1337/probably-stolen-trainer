@@ -106,7 +106,7 @@ namespace ProbablyStolenTrainer
                 Skin = skin,
                 Title = title,
                 ItemTitle = new GUIStyle(title) { wordWrap = true },
-                Balance = title,
+                Balance = new GUIStyle(title) { wordWrap = false, alignment = TextAnchor.MiddleRight },
                 Feedback = new GUIStyle(skin.label) { wordWrap = true },
                 Hint = MakeHintStyle(skin),
                 Control = skin.button,

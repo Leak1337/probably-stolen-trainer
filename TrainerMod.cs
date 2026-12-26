@@ -110,6 +110,7 @@ namespace ProbablyStolenTrainer
         private readonly BalanceControl favor = new BalanceControl();
         private readonly HashSet<PanelTab> unavailableTabs = new HashSet<PanelTab>();
         private bool visible;
+        private RectTransform pointerShield;
         private PanelTab selectedTab;
         private string visibleMessage = "";
         private Rect window = DefaultWindow;
@@ -182,8 +183,9 @@ namespace ProbablyStolenTrainer
 
         private void LateUpdate()
         {
+            UpdatePointerShield();
             if ((!credits.Minimum.HasValue && !favor.Minimum.HasValue) ||
-                unavailableTabs.Contains(PanelTab.Balances) || !PlayerStore.HasInstance)
+                unavailableTabs.Contains(PanelTab.Balances) || !PlayerStore.HasInstance || AutosaveHelper.IsSaveUnderWay)
                 return;
 
             try
@@ -194,6 +196,35 @@ namespace ProbablyStolenTrainer
             {
                 MarkTabUnavailable(PanelTab.Balances, error);
             }
+        }
+
+        // IMGUI consumes its own events, but Unity's separate EventSystem can still click the shop underneath.
+        private void UpdatePointerShield()
+        {
+            if (!visible || !PlayerStore.HasInstance || AutosaveHelper.IsSaveUnderWay)
+            {
+                if (pointerShield != null && pointerShield.gameObject.activeSelf)
+                    pointerShield.gameObject.SetActive(false);
+                return;
+            }
+            if (pointerShield == null)
+            {
+                var overlay = new GameObject("Trainer input", typeof(Canvas), typeof(UnityEngine.UI.GraphicRaycaster));
+                overlay.transform.SetParent(transform, false);
+                var canvas = overlay.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = short.MaxValue;
+                var area = new GameObject("Window", typeof(UnityEngine.UI.Image));
+                pointerShield = area.GetComponent<RectTransform>();
+                pointerShield.SetParent(overlay.transform, false);
+                pointerShield.anchorMin = pointerShield.anchorMax = pointerShield.pivot = Vector2.up;
+                area.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
+            }
+            if (!pointerShield.gameObject.activeSelf)
+                pointerShield.gameObject.SetActive(true);
+            float scale = GetMenuScale(Screen.width, Screen.height);
+            pointerShield.anchoredPosition = new Vector2(window.x, -window.y) * scale;
+            pointerShield.sizeDelta = window.size * scale;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -213,7 +244,7 @@ namespace ProbablyStolenTrainer
             {
                 GUI.depth = -100;
                 Inspection.DrawCustomer(PlayerStore.Instance);
-                if (visible)
+                if (visible && !AutosaveHelper.IsSaveUnderWay)
                     DrawTrainerWindow();
             }
             finally
@@ -483,9 +514,9 @@ namespace ProbablyStolenTrainer
 
         private void DrawBalance(string name, ref int balance, BalanceControl control, ConfigEntry<string> presets, int small, int large)
         {
-            GUILayout.BeginVertical(theme.Section, GUILayout.MinWidth(240));
+            GUILayout.BeginVertical(theme.Section, GUILayout.ExpandWidth(true));
             GUILayout.BeginHorizontal();
-            GUILayout.Label(name, theme.Title);
+            GUILayout.Label(name, theme.Title, GUILayout.MinWidth(110));
             GUILayout.FlexibleSpace();
             GUILayout.Label(Number(balance), theme.Balance);
             GUILayout.EndHorizontal();
@@ -500,7 +531,7 @@ namespace ProbablyStolenTrainer
             GUILayout.Space(SectionGap);
             GUILayout.BeginHorizontal();
             GUILayout.Label(Text("Betrag", "Amount"), GUILayout.Width(68));
-            control.Input = GUILayout.TextField(control.Input);
+            control.Input = GUILayout.TextField(control.Input, GUILayout.MinWidth(90), GUILayout.ExpandWidth(true));
             if (GUILayout.Button(Text("Setzen", "Set"), theme.Primary, GUILayout.Width(76)))
                 ChangeBalance(name, ref balance, control, BalanceChange.Set);
             if (EnabledButton(Text("Rückgängig", "Undo"), control.HasUndo, 98))

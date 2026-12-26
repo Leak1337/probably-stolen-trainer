@@ -75,7 +75,8 @@ namespace ProbablyStolenTrainer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void DrawItems()
         {
-            Locale locale = LocalizationSettings.SelectedLocale;
+            Locale locale = LocalizationSettings.AvailableLocales.GetLocale(IsGerman ? "de" : "en")
+                ?? LocalizationSettings.SelectedLocale;
             if (catalog == null || (Event.current.type == EventType.Layout && catalogLocale != locale))
                 LoadCatalog(locale);
             if (catalogItemToOpen != null && Event.current.type == EventType.Layout)
@@ -245,7 +246,7 @@ namespace ProbablyStolenTrainer
             bool valid = TryGetSpawnQuantity(quantity, out int requested);
             bool quantitySaved = itemQuantities.TryGetValue(selectedItem.Id, out int savedQuantity) && savedQuantity == requested;
             string saveQuantityLabel = quantitySaved ? Text("Gespeicherte Menge entfernen", "Forget saved quantity")
-                : Text("Menge für diesen Gegenstand speichern", "Save quantity for this item");
+                : Text("Menge speichern", "Save quantity for this item");
             if (EnabledButton(Hint(saveQuantityLabel, "Der Spawner übernimmt die gespeicherte Menge bei der nächsten Auswahl.",
                 "The next time you select this item, the spawner uses the saved quantity."), valid, GUI.skin.button))
                 SaveItemQuantity(selectedItem.Id, quantitySaved ? (int?)null : requested);
@@ -343,7 +344,13 @@ namespace ProbablyStolenTrainer
             catalog = DirectoryMaster.GetIdentifierList<GameItem>(null)
                 .Where(id => !string.IsNullOrEmpty(id) && !ItemSpawnerHiddenList.IsHidden(id))
                 .Distinct(StringComparer.Ordinal)
-                .Select(id => new ItemCatalogEntry(id, names?.GetEntry($"item_{id}_name")?.Value))
+                .Select(id =>
+                {
+                    string name = names?.GetEntry($"item_{id}_name")?.Value;
+                    if (id == "poster_nutrifruit_new" && string.IsNullOrWhiteSpace(name))
+                        name = Text("Nutrifrucht-Plakat (neu)", "Nutrifruit Poster (New)");
+                    return new ItemCatalogEntry(id, name);
+                })
                 .OrderBy(entry => entry.Name, nameOrder)
                 .ThenBy(entry => entry.Id, StringComparer.Ordinal)
                 .ToList();
