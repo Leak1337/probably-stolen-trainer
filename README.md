@@ -1,94 +1,239 @@
+# Probably Stolen Trainer
+
 ![Probably Stolen Trainer](docs/banner.svg)
 
-<p align="center">
-  <strong><a href="https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip">Download ZIP · Trainer herunterladen</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v2.0">v2.0 · Release notes / Änderungen</a>
-  &nbsp; · &nbsp; <a href="#english">English</a>
-  &nbsp; · &nbsp; <a href="#deutsch">Deutsch</a>
-</p>
+<div align="center">
 
-<p align="center">
-  <strong>Trainer v2.0 &nbsp; · &nbsp; Game / Spiel 1.0.2.2 (102-Rev2) &nbsp; · &nbsp; <kbd>F7</kbd></strong>
-</p>
+[![Download Probably Stolen Trainer v2.0](https://img.shields.io/badge/DOWNLOAD-v2.0%20ZIP-61E7BE?style=for-the-badge&labelColor=111923)](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip)
+
+[**Direct download (ZIP) · Trainer herunterladen**](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) · [v2.0 release notes / Änderungen](https://github.com/Leak1337/probably-stolen-trainer/releases/tag/v2.0) · [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760)
+
+[English](#english) · [Deutsch](#deutsch) · [Installation](#installation--updates) · [Features](#features) · [Development](#development) · [License](#license-and-attribution--lizenz-und-herkunft)
+
+</div>
+
+| | Details |
+| --- | --- |
+| Trainer version | **2.0** |
+| Supported game | **Probably Stolen 1.0.2.2 (102-Rev2)** |
+| Platform / mode | Windows · single-player |
+| Open menu | <kbd>F7</kbd> in a loaded game |
+| Languages | English (default) · Deutsch |
+| Installation | Native in-game mod · no separate trainer executable |
 
 ## English
 
-**Trainer v2.0 supports Probably Stolen 1.0.2.2 (102-Rev2).** Manage your shop inventory, check risky trades and upgrade equipment in single-player.
+### What it does
+
+Probably Stolen Trainer is an in-game management and inspection panel for your cyberpunk shop. Search for goods and previews, replenish stock, service workshop machines, adjust currencies or reputation, and check a trade before you commit to it. You can use the checks and stock reports without changing your money or applying any cheats.
+
+The trainer uses the game's own item catalog and inventory APIs. **Trade warnings are enabled by default**, while inspection overlays can be enabled individually. Inventory and balance changes are explicit actions; everything runs in the game rather than an external application.
 
 ### New in v2.0
 
-- Press **F6** and search for **Shop posters**. Opening the catalog or owned stock from Find clears old filters.
-- Item names and previews stay together when you switch between **EN** and **DE**. The catalog follows the trainer language independently of the game.
-- The panel blocks clicks on the shop behind it. Classic mode has wider balance fields.
-- While the game saves, the menu hides and minimum balance adjustments pause.
+- **Shop posters:** find the new catalog group straight from <kbd>F6</kbd>.
+- Item names and previews stay together when switching between English and German; the catalog follows the trainer language independently of the game's language.
+- Opening the catalog or owned stock from Find clears old filters.
+- The panel blocks clicks on the shop behind it, and Classic mode has wider balance fields.
+- While the game saves, the trainer window hides and automatic minimum-balance adjustments pause.
 
-### Get started
+### Features
 
-1. Close the game and download the trainer ZIP from [GitHub](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) or [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
-2. Extract it into `Mods` next to `Probably Stolen.exe`. When updating, replace the old files in `Mods\probably_stolen_trainer`.
-3. Start the game, enable **Probably Stolen Trainer** under **Mods** in the main menu and restart.
-4. Load a save or start a new game. Press <kbd>F7</kbd>. English is the default. Select **DE** for German.
-
-> **Menu missing?** Check that `manifest.xml` and `ProbablyStolenTrainer.dll` sit directly inside `Mods\probably_stolen_trainer`. These are the only two files the game needs. Leave `LICENSE` and `NOTICE` alongside them.
-
-### Workshop and stock tools
-
-| Where | What to try |
+| Tab | Main tools |
 | --- | --- |
-| **Items** | Browse ammo crafting, guns and mods, 3D printing and modules, or recycling and tools with the arrows. Click the category name to show all categories. |
-| **Items → Full packs** | Add or top up packed materials with 20 units per new pack. Restocking favorites still uses regular packs. |
-| **Maintenance → Junker workshop** | Refill ammo components, add one charge per module programmer or maximize ammo press speed and efficiency without spending materials. |
-| **Inspection → Item IDs** | Hover over equipment to see charges, upgrades or machine yield. |
+| **Balances** | Credits and Wild Favor editor, four saved amounts per currency, minimums and ten-change undo history. |
+| **Items** | Search names or IDs, available images, favorites and saved quantities, stock filters, inventory spawning and top-up targets. |
+| **Inspection** | Trade confirmations, customer wanted/augmentation status, item authenticity, true quality, appraisal value, IDs, stack sizes and lottery details. |
+| **Shop** | Faction reputation editor and history, Dumping Grounds attempts and injury risk, lottery tools. |
+| **Maintenance** | Wound treatment, stock repairs, charging, service reports, stock-risk analysis and Junker workshop actions. |
 
-Workshop actions affect **all eligible items you own in the shop**. To limit an action to one item ID, select it in **Items** and enable **Only service the selected item** under **Maintenance**.
+<a name="get-started"></a>
 
-### Shortcuts
+### Installation & updates
 
-| Shortcut | Action |
+1. Close the game and back up your important saves.
+2. Download [Probably-Stolen-Trainer.zip](https://github.com/Leak1337/probably-stolen-trainer/releases/latest/download/Probably-Stolen-Trainer.zip) from GitHub or choose **Manual Download** on [Nexus Mods](https://www.nexusmods.com/probablystolen/mods/1760).
+3. Extract the archive into the `Mods` directory next to `Probably Stolen.exe`. For an update, replace the existing files in `Mods\probably_stolen_trainer`.
+4. Start the game, enable **Probably Stolen Trainer** in **Mods** on the main menu, then restart.
+5. Start or load a save and press <kbd>F7</kbd>. English is the default; select **DE** to switch to German.
+
+Your folder should look like this:
+
+```text
+Probably Stolen/
+├── Probably Stolen.exe
+└── Mods/
+    └── probably_stolen_trainer/
+        ├── manifest.xml
+        ├── ProbablyStolenTrainer.dll
+        ├── LICENSE
+        └── NOTICE
+```
+
+The manifest and DLL must be directly inside the mod ID folder; avoid an extra nested `probably_stolen_trainer` directory. Keep the license and attribution notice alongside them. No developer-mode switch is needed for normal use.
+
+**Uninstall:** disable the mod, close the game and remove `Mods\probably_stolen_trainer`. Changes already written to your game save are not reverted by removal.
+
+<a name="shortcuts"></a>
+
+### Keyboard shortcuts
+
+| Key | Action |
 | --- | --- |
-| <kbd>F7</kbd> | Open or close the trainer |
-| <kbd>Shift</kbd> + <kbd>F7</kbd> | Open the trainer at its default position |
-| <kbd>F6</kbd> | Search for tools in English or German and pin favorites in the open menu |
-| <kbd>Ctrl</kbd> + <kbd>H</kbd> | View, copy or clear the session log in the open menu |
+| <kbd>F7</kbd> | Open or close the trainer in-game. |
+| <kbd>Shift</kbd> + <kbd>F7</kbd> | Open the trainer at its default position. |
+| <kbd>F6</kbd> | Search for tools in English or German and pin favorites in the open menu. |
+| <kbd>Ctrl</kbd> + <kbd>H</kbd> | View, copy or clear the session log in the open menu. |
 
-Drag the title bar to move the window. **Modern** and **Classic** have the same tools. The trainer remembers the layout and language.
+Drag the title bar to move the window. **Modern** and **Classic** provide the same tools. The selected layout and language persist.
 
-### Tools
+### Screenshots
 
-| Tab | What you can do |
-| --- | --- |
-| **Balances** | Set, add or subtract Credits and Wild Favor. Save four amounts per currency, set a minimum or undo up to ten recorded changes. |
-| **Items** | Search by name or ID, preview available images, copy IDs and filter by favorites or stock. Add 1–50 units or top up to a target. |
-| **Inspection** | Check trade risks, wanted status and augmentation level. Show authenticity, quality, appraisal value, IDs, stack sizes and lottery details in tooltips. |
-| **Shop** | Set faction reputation from −200 to +200, undo changes, refill scavenging attempts at the Dumping Grounds and manage lottery tickets. |
-| **Maintenance** | Treat wounds, repair goods and recharge power sources. Check service needs by item or filter and copy a report of risky stock. |
+See the in-game screenshots on the [Nexus Mods listing](https://www.nexusmods.com/probablystolen/mods/1760). The header artwork above is a project banner, not a gameplay screenshot.
+
+<a name="tools"></a>
+<a name="workshop-and-stock-tools"></a>
+
+### Detailed feature reference
 
 <details>
-<summary><strong>How trade warnings work</strong></summary>
+<summary><strong>Balances — currencies, minimums, presets and undo</strong></summary>
 
-Warnings are on by default for single purchases, single sales and bulk sales. The trainer checks container contents too. It flags counterfeits, replicas, stolen goods, contraband and false durability readings.
-
-Choose **Cancel** or **Trade anyway**. If the items, quantities, prices or container contents change, the offer needs fresh confirmation. Under **Inspection**, you can switch purchase and sale warnings on or off separately.
+- Set, add and subtract **Credits** and **Wild Favor** separately.
+- Enter whole numbers from 0 to 2,147,483,647 without thousands separators. Large increases are capped at the integer limit.
+- Save up to four frequently used amounts per currency; apply or recall a preset without retyping the value.
+- Set an optional minimum balance that remains active with the trainer window closed. It pauses during a save.
+- Undo up to ten recorded manual trainer changes. Loading a new save or starting a new game clears session history and minimums.
+- Saved preset amounts persist in the mod configuration; minimums are not stored across gameplay sessions.
 
 </details>
 
 <details>
-<summary><strong>Restock favorites and manage balances</strong></summary>
+<summary><strong>Items — live catalog, pictures, shop inventory and favorites</strong></summary>
 
-- **Add** puts the requested number of units into the shop if space allows. **Top up** adds only the missing units. With 3 in stock and a target of 10, it adds up to 7.
-- Save an item as a favorite and save its quantity. Open **Restock favorites → Preview restock**, select the items and confirm. Each batch adds up to 50 units. The trainer checks stock again before adding items.
-- Enter balances as whole numbers from 0 to 2,147,483,647 without separators. A minimum stays active with the menu closed. Loading a save or starting a new game clears minimums and undo history.
+- Search by localized item name or internal ID; inspect an available standard-item preview and copy its ID. Item variants can look different from the standard preview.
+- Browse **Ammo crafting**, **Guns and mods**, **3D printing and modules**, **Recycling and tools**, and **Shop posters** with the category arrows. Click the category name to return to all items. The categories filter the game's catalog; they do not register or unhide unavailable items.
+- **In-stock items only** reads your owned stock, including owned items inside containers. Sort by highest quantity and refresh the stock snapshot if it changes.
+- **Add** puts the selected number of units into your inventory, if space permits. The normal quantity range is 1–50.
+- **Top up** adds only what is missing: if there are 3 in stock and the target is 10, it adds up to 7, not another 10.
+- Enable **Full packs** for supported material packs to place 20 units in each new pack. Favorite restocking uses regular packs.
+- Save item favorites and quantities. Open **Restock favorites → Preview restock**, include or exclude individual items, and confirm the batch. Each batch plans up to 50 units and rechecks the stock before adding them.
+- Use the recent-additions list to recall an item and amount, inspect the selected stock for risks, or open Maintenance scoped to that item.
 
 </details>
 
 <details>
-<summary><strong>Lottery and scratch cards</strong></summary>
+<summary><strong>Inspection — trade warnings, customer data and item tooltips</strong></summary>
 
-Once the lottery is unlocked, **Shop** counts open and redeemable tickets. Preview the Gambler’s Coin luck boost before applying it to eligible tickets. The payout preview lists up to ten prizes that fit your balance. Claim the largest prize or the eligible batch. The larger scratch brush doubles the brush size.
+**Trade warnings** cover supported single purchases, single sales and bulk sales, including container contents. They flag counterfeits, replicas, stolen goods, contraband and false durability readings.
+
+When a risky trade is detected, choose **Cancel** or **Trade anyway**. Changing the items, quantities, prices or container contents invalidates the previously confirmed offer; the trainer requires fresh confirmation. The global warning toggle and separate purchase/sale options are under **Inspection**.
+
+Optional overlays and tooltips include:
+
+- Wanted status and augmentation level for the current customer.
+- Authenticity, supported risk indicators, actual quality, true durability or purity, and appraisal value where available.
+- Catalog IDs, stack sizes, workshop charges, upgrades and machine yield.
+- Lottery ticket luck, matching numbers and claimable prizes.
+
+Enable or disable the overlays as a group without changing the trade-warning setting. If a game API is incompatible, the affected overlay or warning can report that it is unavailable. These checks are aids, not a guarantee that every item variant or other mod's changes will be recognized.
 
 </details>
 
-**Uninstall** by disabling the mod, closing the game and removing `Mods\probably_stolen_trainer`. Changes already saved in the game remain.
+<details>
+<summary><strong>Shop — faction reputation, scavenging and lottery</strong></summary>
+
+- Set a faction's reputation to a whole-number value from **−200 to +200**. Open the faction overview and undo recorded trainer reputation changes without undoing unrelated changes made by the game.
+- At the **Dumping Grounds**, restore one or all scavenging attempts or refill to a chosen remaining-attempt target, up to the game's current maximum. Inspect injury risk. Injury can prevent scavenging and refill controls may be unavailable away from the grounds.
+- Once the lottery is unlocked in the current save, inspect owned tickets and see open or redeemable entries for the draw.
+- Preview the Gambler's Coin luck boost before applying it to eligible tickets. If the draw or inventory changes, recalculate the preview.
+- Preview up to ten eligible prizes that fit the current balance, then redeem the largest or claim the previewed eligible batch. The trainer checks the inventory and winnings before paying out.
+- The optional larger scratch brush doubles the brush size independently of the lottery payout tools.
+
+</details>
+
+<details>
+<summary><strong>Maintenance — health, stock reports and Junker workshop</strong></summary>
+
+- Treat existing wounds from the Health section.
+- Inspect owned stock for repair and recharge needs; refresh the report after changes. Service the whole owned inventory or only a selected item ID.
+- Restore durability and recharge power sources separately or use one combined service action.
+- Inspect shop inventory for supported quality and authenticity risks, filter by risk category or name/ID and copy the matching report. Select a result to inspect it in the catalog.
+- In **Junker workshop**, refill ammo components, add one charge per module programmer, or maximize ammo press speed and efficiency without consuming materials.
+
+Workshop operations affect **all eligible items you own in the shop** by default. To restrict them, select an item in **Items** and enable **Only service the selected item** in **Maintenance**; this scopes the action to the selected catalog ID, not necessarily one physical item.
+
+</details>
+
+### Compatibility & troubleshooting
+
+Supported game version is the one declared in [manifest.xml](manifest.xml): **1.0.2.2**. A different game build may change API signatures. A working menu alone does not establish that every hook is compatible.
+
+<details>
+<summary><strong>Menu not appearing or a feature not working?</strong></summary>
+
+| Symptom | What to check |
+| --- | --- |
+| Mod absent from the game menu | Confirm the manifest and DLL are directly in `Mods\probably_stolen_trainer`, and the correct game version is installed. |
+| F7 does nothing | Ensure the mod is enabled, restart the game, and load a save. Try Shift+F7 if the window was moved off-screen. |
+| A tab or warning says the API is incompatible | Inspect the game log; the affected component can mark itself unavailable if references or runtime signatures change. Check both single-trade and bulk-trade warning status separately. |
+| Item names or catalog search look wrong | Switch the trainer language, reopen the catalog from Find, and clear the category, stock or favorites filters. Refresh the owned-stock snapshot. |
+| An item cannot be added | Check that the selected item is currently spawnable and there is room in your inventory. Top-up only adds missing stock. |
+| Minimum balances seem inactive | Minimums are game-session values; set them again after loading a save and wait until an active save operation ends. |
+
+The trainer logs messages with the prefix `Probably Stolen Trainer:`. Copy the session log with Ctrl+H when reporting an issue, and include relevant lines from the game's log.
+
+</details>
+
+## Development
+
+<details>
+<summary><strong>Build from source, test and package a local copy</strong></summary>
+
+The trainer is a C# Unity mod targeting **.NET Standard 2.1** using the game's native mod API and Harmony. It has no separate launcher. The source references your locally installed game's managed assemblies; those game files are not included in the repository or release.
+
+**Requirements**
+
+- .NET SDK with support for `netstandard2.1`.
+- Local installation of the supported game version, **1.0.2.2**.
+- The game's `Probably Stolen_Data\Managed` folder. The project automatically validates the game directory and required DLLs.
+
+**Build**
+
+Open a terminal from the repository root:
+
+```powershell
+dotnet build -c Release --no-incremental -warnaserror "-p:GameDirectory=D:\Path\to\Probably Stolen"
+```
+
+The output is `bin\Release\netstandard2.1\ProbablyStolenTrainer.dll`. Copy the DLL, `manifest.xml`, `LICENSE` and `NOTICE` into `Mods\probably_stolen_trainer` for local testing, then restart the game.
+
+| Source | Purpose |
+| --- | --- |
+| [ProbablyStolenTrainer.csproj](ProbablyStolenTrainer.csproj) | Framework and local build dependencies. |
+| [manifest.xml](manifest.xml) | Mod metadata and supported game version. |
+| [TrainerMod.cs](TrainerMod.cs), `TrainerPanel.*.cs` | Main entry point and trainer panels. |
+| [InspectionOptions.cs](InspectionOptions.cs), [TradeWarnings.cs](TradeWarnings.cs) | Inspection and trade-warning features. |
+
+**Validate a local change**
+
+Use a disposable game save. Confirm that the mod loads and the menu opens, then test the affected feature and both available languages. For UI changes, check both Classic and Modern layouts. For trade warnings, check clean offers, cancellation and re-confirmation of a changed risky offer.
+
+There is no standalone automated test suite committed to this source revision; the steps above are recommended checks, not results from a new build.
+
+To make a local installable ZIP, package the four files shown in [Installation](#installation--updates) under one top-level `probably_stolen_trainer/` directory. Keep the matching license and notice from the source revision. Do not include game DLLs or saves.
+
+For mod API usage, see the game's [modding documentation](https://github.com/dragonpan2/probably-stolen-modding).
+
+</details>
+
+### Contributing & support
+
+Report reproducible issues in [GitHub Issues](https://github.com/Leak1337/probably-stolen-trainer/issues). Include the **full game version**, trainer version, language and layout, what you clicked, expected vs. actual behavior, and relevant log lines. Remove private data before sharing a log; use a test save for destructive gameplay actions.
+
+Suggestions and source contributions are welcome. Keep English first, maintain the German translation, keep changes focused, and preserve the license/notice requirements below.
+
+---
 
 ## Deutsch
 
@@ -169,31 +314,17 @@ Sobald die Lotterie freigeschaltet ist, zählt der Trainer unter **Laden** offen
 
 **Deinstallation** · Deaktiviere die Mod, schließe das Spiel und entferne `Mods\probably_stolen_trainer`. Bereits gespeicherte Änderungen bleiben erhalten.
 
-## Files / Dateien
+### Entwicklung
 
-```text
-Mods/
-└── probably_stolen_trainer/
-    ├── manifest.xml
-    ├── ProbablyStolenTrainer.dll
-    ├── LICENSE
-    └── NOTICE
-```
-
-<details>
-<summary><strong>Build from source / Aus dem Quellcode bauen</strong></summary>
-
-Run the command in the repository with the .NET SDK. Set `GameDirectory` to the folder containing `Probably Stolen.exe`. For local use, copy `ProbablyStolenTrainer.dll` from `bin\Release\netstandard2.1` and `manifest.xml` from the repository root into the mod folder.
-
-Führe den Befehl mit dem .NET SDK im Repository aus. Setze `GameDirectory` auf den Ordner mit `Probably Stolen.exe`. Für die lokale Nutzung kopierst du `ProbablyStolenTrainer.dll` aus `bin\Release\netstandard2.1` und `manifest.xml` aus dem Hauptverzeichnis des Repositorys in den Mod-Ordner.
+Die englische Sektion [Development](#development) enthält die Build-Voraussetzungen, den Build-Befehl, Hinweise zum lokalen Test und die Struktur des ZIP-Pakets. Die .NET-SDK-Installation und eine lokale Spielinstallation der unterstützten Version werden benötigt. Setze `GameDirectory` auf das Verzeichnis mit `Probably Stolen.exe`. Kopiere nach dem Release-Build die DLL aus `bin\Release\netstandard2.1` sowie Manifest und Lizenzhinweise in den Mod-Ordner.
 
 ```powershell
 dotnet build -c Release --no-incremental -warnaserror "-p:GameDirectory=D:\Path\to\Probably Stolen"
 ```
 
-[Modding documentation / Modding-Dokumentation](https://github.com/dragonpan2/probably-stolen-modding)
+[Modding-Dokumentation](https://github.com/dragonpan2/probably-stolen-modding) · [Fehler melden](https://github.com/Leak1337/probably-stolen-trainer/issues)
 
-</details>
+<a name="files--dateien"></a>
 
 ## License and attribution / Lizenz und Herkunft
 
