@@ -39,13 +39,30 @@ The trainer uses the game's own item catalog and inventory APIs. **Trade warning
 
 ### Features
 
-| Tab | Main tools |
+| Area | Available features |
 | --- | --- |
-| **Balances** | Credits and Wild Favor editor, four saved amounts per currency, minimums and ten-change undo history. |
-| **Items** | Search names or IDs, available images, favorites and saved quantities, stock filters, inventory spawning and top-up targets. |
-| **Inspection** | Trade confirmations, customer wanted/augmentation status, item authenticity, true quality, appraisal value, IDs, stack sizes and lottery details. |
-| **Shop** | Faction reputation editor and history, Dumping Grounds attempts and injury risk, lottery tools. |
-| **Maintenance** | Wound treatment, stock repairs, charging, service reports, stock-risk analysis and Junker workshop actions. |
+| **Balances — currencies** | **Credits editor** · **Wild Favor editor** · set, add or subtract amounts |
+| **Balances — advanced controls** | **Automatic minimum balances** · four saved amounts per currency · undo up to ten recorded manual changes |
+| **Items — catalog** | Search by name or internal ID · item image previews · copy item ID · category filters |
+| **Items — categories** | Ammo crafting · guns and mods · 3D printing and modules · recycling and tools · shop posters |
+| **Items — spawner** | **Add to inventory** · quantities of 1–50 · **Top up to target** · full material packs (20 units per new pack) |
+| **Items — inventory tools** | In-stock items filter (including owned contents of containers) · largest stock first · refresh stock count · recent additions |
+| **Items — favorites** | Favorite items · saved quantities · **batch restock preview** · choose which favorites to refill · confirm up to 50 units |
+| **Inspection — trade warnings** | **Single-purchase warnings** · **single-sale warnings** · **bulk-sale warnings** · nested container checks · cancel or trade anyway · separate buy/sell toggles |
+| **Inspection — risk detection** | Counterfeits · replicas · stolen goods · contraband · false durability readings |
+| **Inspection — customers** | Wanted status · augmentation tier |
+| **Inspection — item tooltips** | Authenticity · true quality · durability · purity · appraisal value · IDs · stack sizes · workshop charge and yield details |
+| **Inspection — lottery details** | Ticket luck · matching lottery numbers · claimable prizes |
+| **Shop — reputation** | Faction overview · reputation editor (−200 to +200) · trainer-change history and undo |
+| **Shop — Dumping Grounds** | Restore one attempt · restore all attempts · remaining-attempt target · show injury risk |
+| **Shop — lottery** | Check open/redeemable tickets · preview Gambler's Coin luck boost · apply to eligible tickets · preview payout · redeem largest or eligible batch · larger scratch brush |
+| **Maintenance — health** | **Treat wounds** |
+| **Maintenance — inventory service** | Service report · restore durability · recharge power sources · combined service · all owned goods or scope to one selected item ID |
+| **Maintenance — stock analysis** | Inspect supported risks · filter report by risk or name/ID · copy report · open item in the catalog |
+| **Maintenance — Junker workshop** | Refill ammo components · add one charge per module programmer · maximize ammo press speed and efficiency |
+| **Interface & accessibility** | Modern and Classic layouts · English and German · draggable menu and position reset · bilingual tool finder · pinned tools · session activity log |
+
+Detailed usage instructions, limits and compatibility notes for these features are provided in the [feature reference](#detailed-feature-reference) below.
 
 <a name="get-started"></a>
 
